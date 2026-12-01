@@ -1,0 +1,36 @@
+name: 거울 시계
+
+on:
+  schedule:
+    - cron: '7 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: mirror-clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: 15분마다 화면 동기화·허용 목록 지킴이를 깨운다(깃허브 예약이 제때 안 와서)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="$GITHUB_REPOSITORY"
+          active() { [ "$(gh api "repos/$R/actions/workflows/$1" -q .state 2>/dev/null)" = active ]; }
+          active screen-sync.yml || { echo "화면 동기화가 꺼져 있어 시계를 끝낸다(저장소 전환 뒤)"; exit 0; }
+          gh workflow run mirror-clock.yml -R "$R" --ref main && echo "다음 회차를 대기열에 걸었다"
+          END=$((SECONDS+19800))
+          while [ $SECONDS -lt $END ]; do
+            if ! active screen-sync.yml; then echo "화면 동기화가 꺼짐 — 끝"; break; fi
+            for w in screen-sync.yml allow-guard.yml; do
+              if active "$w"; then gh workflow run "$w" -R "$R" --ref main && echo "$(date -u +%H:%M) 깨움 $w" || echo "깨우기 실패 $w"; fi
+            done
+            sleep 900
+          done
