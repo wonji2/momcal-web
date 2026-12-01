@@ -1,0 +1,49 @@
+name: 클라우드플레어 운영 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows:
+      - 배너 파생본 만들기
+      - 아침 인스타 카드 만들기
+      - 검색 노출 페이지 매일 갱신
+      - PC 작업 클라우드 실행
+      - 손님 제보 클라우드 처리
+      - 화면 되돌림 감시
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 비공개 코드 받기
+        uses: actions/checkout@v4
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: |
+            server/cf
+            tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - name: 배포
+        env:
+          CF_TOKEN: ${{ secrets.CF_TOKEN }}
+        run: |
+          [ -n "$CF_TOKEN" ] || { echo "::error::CF_TOKEN 비밀값이 없다"; exit 1; }
+          export ST="$RUNNER_TEMP/cf" CF="$GITHUB_WORKSPACE/_code/server/cf" CODE_DIR="$GITHUB_WORKSPACE/_code"
+          export SRC_REPO="https://github.com/${GITHUB_REPOSITORY}.git"
+          mkdir -p "$ST"
+          FORCE=1 bash "$CF/cflive_once.sh"

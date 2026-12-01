@@ -1,0 +1,44 @@
+name: 정상 판 기록
+
+on:
+  schedule:
+    - cron: '19 */3 * * *'
+  workflow_run:
+    workflows:
+      - 배너 파생본 만들기
+      - 아침 인스타 카드 만들기
+      - 검색 노출 페이지 매일 갱신
+      - PC 작업 클라우드 실행
+      - 손님 제보 클라우드 처리
+      - 화면 되돌림 감시
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: last-good
+  cancel-in-progress: false
+
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 라이브가 정상이면 지금 판을 backup/last-good 으로
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          read -r CODE SIZE <<<"$(curl -s -o /tmp/i.html -w '%{http_code} %{size_download}' --max-time 60 https://momcalendar.com/)"
+          echo "라이브 $CODE ${SIZE}B"
+          [ "$CODE" = 200 ] && [ "$SIZE" -ge 500000 ] || { echo "라이브가 정상이 아니라 기록하지 않는다"; exit 1; }
+          git init -q r; cd r
+          git remote add web "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 --no-tags --filter=blob:none web main; H=$(git rev-parse FETCH_HEAD)
+          N=$(git ls-tree -r --name-only "$H" | wc -l)
+          W=$(git ls-tree -r --name-only "$H" -- .github/workflows | grep -c '\.yml$' || true)
+          echo "판 ${H:0:8} · 파일 $N · 워크플로 $W"
+          [ "$N" -ge 45000 ] && [ "$W" -ge 10 ] || { echo "파일이 모자라 기록하지 않는다"; exit 1; }
+          git push -q --force web "$H:refs/heads/backup/last-good" && echo "기록 완료"

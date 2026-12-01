@@ -1,26 +1,17 @@
-name: 구글 순위 주간 측정
+name: 배너 파생본 만들기
 on:
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: '읽기만 하고 기록·경보는 하지 않는다'
-        type: boolean
-        default: false
 permissions:
-  contents: read
+  contents: write
 concurrency:
-  group: seo-rank-weekly
+  group: banner-variants
   cancel-in-progress: false
 jobs:
-  measure:
+  make:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            tools/seo
-          sparse-checkout-cone-mode: false
       - name: 비공개 코드 받기 (site-ci)
         uses: actions/checkout@v4
         continue-on-error: true
@@ -38,10 +29,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: 순위 측정
-        run: node tools/seo/rank_weekly.mjs ${{ github.event.inputs.dry_run == 'true' && '--dry' || '' }}
+      - name: Pillow 준비
+        run: python3 -m pip install --quiet pillow
+      - name: 파생본 만들기
+        id: mk
+        continue-on-error: true
         env:
-          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
-          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
-          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BANNER_TOOL: python3
+        run: node tools/img/make_banner_variants.mjs
+      - name: 올리기
+        run: |
+          git config user.name "momcal-bot"
+          git config user.email "noreply@momcalendar.com"
+          git add banners/v
+          if git diff --cached --quiet; then echo "바뀐 파생본 없음"; exit 0; fi
+          git commit -m "배너 파생본 자동 갱신 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M'))"
+          for i in 1 2 3; do
+            if git push; then break; fi
+            git pull --rebase origin main || exit 1
+            sleep 5
+          done
+      - name: 결과
+        if: ${{ steps.mk.outcome == 'failure' }}
+        run: |
+          echo "::warning::파생본 단계 실패(150KB 초과 또는 변환 실패) — 로그 확인. 화면은 index.json 에 없는 배너를 원본으로 보인다"
+          exit 1
