@@ -4145,7 +4145,54 @@ function _appJoin(cards) {
   }
   return cards.join('');
 }
+// ── TOP100 랭킹 시안 (사장님 12-01 「랭킹 테스트에 넣어 봐」 · test 만) ──
+const RK_ON=true;
+function _rkMode(){ try{ const q=new URLSearchParams(location.search).get('rank'); if(q==='a'||q==='abox'||q==='b') return q; }catch(_){} try{ const v=localStorage.getItem('mc_rank_view'); if(v==='a'||v==='b') return v; }catch(_){} return 'a'; }
+function rkView(v){ try{ localStorage.setItem('mc_rank_view',v); }catch(_){} try{ const u=new URL(location.href); if(u.searchParams.has('rank')){ u.searchParams.delete('rank'); history.replaceState(null,'',u.toString()); } }catch(_){} renderList(); }
+function _rkGo(it){ const _pay=(it.payLink||'').trim(); const go=/^https?:\/\//i.test(_pay)?_pay:(it.insta?'https://instagram.com/'+it.insta:'https://cafe.naver.com/momcal'); return 'goCard('+(+it.id||0)+','+_jsqA(go)+')'; }
+function _rkPh(it,big){   // 사진 칸 — 상품 사진 → 셀러 프로필 → 분류 아이콘(빈 칸 0)
+  const src=_ggThumb[it.id], tone=GG_TONE[it.major]||['#F6F3FA','#6B45B3'], ins=String(it.insta||'').replace('@','').trim();
+  const pic=ins==='momcal_'?'https://momcalendar.com/momcal-appicon.png':(ins&&_ggPic[ins]);
+  if(!src&&ins&&_ggPic[ins]===undefined) _ggPicAsk(ins);
+  if(src) return '<img src="'+escHtml(_ggSrc(src).replace('w=160',big?'w=320':'w=160'))+'" alt="" loading="lazy" decoding="async" onerror="_rkErr(this)">';
+  return '<span class="rk-av" data-ins="'+escHtml(ins)+'" data-m="'+escHtml(it.major||'')+'" style="color:'+tone[1]+'">'+(pic?'<img src="'+escHtml(pic)+'" alt="" onerror="_ggAvErr(this)">':_ggIcon(it.major))+'</span>';
+}
+function _rkErr(img){ const b=img&&img.parentNode; if(!b) return; const it=DATA.find(x=>String(x.id)===b.dataset.id); img.remove(); if(it){ delete _ggThumb[it.id]; b.innerHTML=_rkPh(it); b.style.background=(GG_TONE[it.major]||['#F6F3FA'])[0]; } }
+function _rkSub(it){   // 셀러 · 마감
+  const seller=(it.influencer&&!String(it.influencer).startsWith('@'))?it.influencer:normHandle(it.insta);
+  const e=realEnd(it); let dd='';
+  if(it.always) dd='상시'; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
+  return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
+}
+function _rkHtml(arr){
+  const m=_rkMode(), grid=m==='b';
+  const tog='<span class="rk-tog"><button class="'+(grid?'':'on')+'" onclick="rkView(\'a\')" aria-label="줄로 보기"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="'+(grid?'on':'')+'" onclick="rkView(\'b\')" aria-label="격자로 보기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button></span>';
+  let h='<div class="rk-hd"><b>인기 순위</b><span class="rk-n">'+arr.length+'</span>'+tog+'</div>';
+  if(!arr.length) return h+'<div class="empty">진행 중인 공구가 없어요</div>';
+  if(grid){
+    h+='<div class="rk-grid">'+arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0];
+      return '<div class="rkg" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span></div>'
+        +'<div class="rkg-nm">'+escHtml(it.name)+'</div><div class="rkg-sl">'+_rkSub(it).replace(/<span class="rk-dd">[\s\S]*$/,'')+'</div></div>'; }).join('')+'</div>';
+  } else {
+    h+='<div class="rk-list'+(m==='abox'?' box':'')+'">'+arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0];
+      return '<div class="rkr'+(effPartner(it)?' pt':'')+'" onclick="'+_rkGo(it)+'"><span class="rkr-no'+(i<3?' t':'')+'">'+(i+1)+'</span>'
+        +'<span class="rkr-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it)+'</span>'
+        +'<span class="rkr-tx"><span class="rkr-nm">'+escHtml(it.name)+'</span><span class="rkr-sub">'+_rkSub(it)+'</span></span>'
+        +'<button class="rkr-ht wbtn" data-wid="'+it.id+'" onclick="toggleWish('+it.id+',this,event)" aria-label="찜하기">'+heartSvg(isWished(it.id))+'</button></div>'; }).join('')+'</div>';
+  }
+  return h;
+}
 function renderList(){
+  if(RK_ON && fSt==='top100' && !dayFilter && !fSearch){
+    const el=document.getElementById('cardList'); try{ _listStop(); }catch(_){} updateStatCounts();
+    document.querySelectorAll('.cchip').forEach(b=>b.classList.toggle('on', b.dataset.cat===fMajor)); try{ paintCatChips(); buildSubCats(); }catch(_){}
+    const arr=getFiltered(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr);
+    if(!renderList._rkMedia){ renderList._rkMedia=1; _ggMediaLoad().then(()=>{ if(fSt==='top100') renderList(); }); }
+    return;
+  }
+  return _renderListOrig();
+}
+function _renderListOrig(){
   const el=document.getElementById('cardList');
   _listStop(); const _gen=++_listGen; const _prevKey=_listKey; _listKey='';   // 나눠 그리기: 옛 감시자·늦게 온 콜백이 새 목록에 붙지 않게. 찜 탭·날짜 필터를 거치면 열쇠가 비어 120장부터(검증자 지적)
   updateStatCounts();
@@ -14200,6 +14247,46 @@ async function registerKeywordAlertFromSearch(kw) {
 .card-price{font-size:12px;font-weight:800;color:#6B45B3;margin-right:6px}
 .card-price em{font-style:normal;font-size:11px;font-weight:700;color:#E8445A;margin-right:3px}
 .card.wended .gth{filter:grayscale(.6);opacity:.55}
+</style>
+<style id="rk-css">
+/* TOP100 랭킹 시안 — 여백 0-G(S1 좌우 20 · 줄 사이 8 · 섹션 32) · 글자는 지금 카드 그대로(상품명 13.5/700 · 보조 11.5) · 색 0-DS */
+.rk-hd{display:flex;align-items:center;gap:6px;margin:6px 0 12px}
+.rk-hd b{font-size:16px;font-weight:700;color:#191F28;letter-spacing:-.02em}
+.rk-n{font-size:13px;font-weight:700;color:#7C54C4}
+.rk-tog{margin-left:auto;display:flex;background:#F2F4F6;border-radius:100px;padding:2px;height:30px;box-sizing:border-box}
+.rk-tog button{border:0;background:none;width:32px;height:26px;border-radius:100px;display:flex;align-items:center;justify-content:center;color:#8B95A1;padding:0;cursor:pointer}
+.rk-tog button.on{background:#fff;color:#7C54C4;box-shadow:0 1px 3px rgba(25,31,40,.12)}
+.rk-tog svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 안 A — 국민템랭킹 줄: 순위 28 · 사진 64 · 사이 12 · 줄 높이 80(위아래 8) · 줄 사이 상자 없이 여백 */
+.rk-list{display:flex;flex-direction:column;gap:4px;padding-bottom:24px}
+.rkr{position:relative;display:grid;grid-template-columns:28px 64px minmax(0,1fr) 40px;align-items:center;column-gap:12px;min-height:80px;padding:8px 0;box-sizing:border-box;cursor:pointer}
+.rkr:active{transform:scale(.99)}
+.rk-list.box{gap:6px}
+.rk-list.box .rkr{background:#fff;border:1px solid #EDE8F3;border-radius:12px;padding:8px 4px 8px 10px;column-gap:10px;grid-template-columns:24px 60px minmax(0,1fr) 40px;min-height:78px}
+.rk-list.box .rkr.pt{background:#F0E6FA;border-color:#C9A8E8}
+.rkr-no{font-size:17px;font-weight:800;color:#191F28;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rkr-no.t{color:#7C54C4}
+.rkr-ph{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F5F6F8}
+.rk-list.box .rkr-ph{width:60px;height:60px}
+.rkr-ph::after,.rkg-ph::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(25,25,25,.05);pointer-events:none}
+.rkr-ph>img,.rkg-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rk-av{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rk-av img{width:100%;height:100%;object-fit:cover}.rk-av svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rkr-tx{min-width:0;display:flex;flex-direction:column;gap:4px}
+.rkr-nm{font-size:13.5px;font-weight:700;color:#191F28;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.rkr-sub{display:flex;gap:6px;font-size:11.5px;color:#8B95A1;white-space:nowrap;overflow:hidden;min-width:0}
+.rk-sl{color:#5b4ba8;font-weight:700;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.rk-dd{flex:none}.rk-u{color:#E8445A;font-weight:700}
+.rkr-ht.wbtn{position:static;width:40px;height:40px;border:0;border-left:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+/* 안 B — 「이런 상품 찾으셨나요?」 3열: 칸 사이 10 · 줄 사이 20 · 사진↔이름 8 */
+.rk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;padding-bottom:24px}
+.rkg{min-width:0;cursor:pointer}.rkg:active{transform:scale(.98)}
+.rkg-ph{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F5F6F8}
+.rkg-ph .rk-av{width:40px;height:40px}.rkg-ph .rk-av svg{width:20px;height:20px}
+.rkg-no{position:absolute;left:6px;top:6px;z-index:2;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:rgba(25,25,25,.78);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.rkg-no.t{background:#7C54C4}
+.rkg-nm{font-size:13.5px;font-weight:700;color:#191F28;line-height:1.25;margin:8px 1px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+.rkg-sl{font-size:11.5px;color:#8B95A1;margin:0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </body>
 </html>
