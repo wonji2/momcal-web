@@ -3074,6 +3074,19 @@ window.slimAdClick=function(id){
   </div>
   <div class="my-card my-kid" id="myKid"></div>
   <div class="my-card">
+    <button type="button" class="my-row" onclick="myWishMenu()"><span class="my-ico">💜</span><span class="my-lab">내 찜 관리</span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" onclick="myNotiDetail()"><span class="my-ico">🔔</span><span class="my-lab">알림 세부 설정</span><span class="my-sub" id="myNotiSub"></span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" onclick="openNotiCenterSheet('kw')"><span class="my-ico">🔎</span><span class="my-lab">키워드 알림 설정</span><span class="my-sub" id="myKwSub"></span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" id="myCafeRow" style="display:none" onclick="cuOpenPick()"><span class="my-ico">☕</span><span class="my-lab">커뮤니티</span><span class="my-sub" id="myCafeSub"></span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" onclick="mcShare()"><span class="my-ico">🎁</span><span class="my-lab">친구에게 공유</span><span class="my-arr">›</span></button>
+  </div>
+  <div class="my-card">
+    <div class="my-sec">안내와 문의</div>
+    <button type="button" class="my-row" onclick="myGuide()"><span class="my-ico">📖</span><span class="my-lab">소개와 이용 방법</span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" onclick="myHelp()"><span class="my-ico">💬</span><span class="my-lab">문의와 오류 제보</span><span class="my-arr">›</span></button>
+    <script>/* 셀러 로그인 (제휴·입점 목록, 2026-11-23) — 한 번 로그인하면 셀러 페이지로 바로 */var SELLER_URL='/register-plan-test.html';function sellerRowHas(){try{return !!localStorage.getItem('mc_seller_tok');}catch(e){return false;}}function sellerRowGo(h){try{trackEvent('mypage_seller',h==='signup'?'signup':(sellerRowHas()?'page':'login'));}catch(e){}location.href=SELLER_URL+(h==='signup'?'#signup':(sellerRowHas()?'':'#login'));}</script>
+  </div>
+  <div class="my-card">
     <div class="my-sec">맘캘린더 공식 채널</div>
     <div class="my-ch">
       <a href="https://cafe.naver.com/momcal/" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;align-items:center;text-decoration:none;gap:5px;">
@@ -3101,17 +3114,6 @@ window.slimAdClick=function(id){
         <span style="font-size:11px;font-weight:600;color:#333D4B;">육아수다방</span>
       </a>
     </div>
-  </div>
-  <div class="my-card">
-    <button type="button" class="my-row" onclick="myWishList()"><span class="my-ico">💜</span><span class="my-lab">내 찜 관리</span><span class="my-arr">›</span></button>
-    <button type="button" class="my-row" onclick="myNotiDetail()"><span class="my-ico">🔔</span><span class="my-lab">알림 설정</span><span class="my-sub" id="myNotiSub"></span><span class="my-arr">›</span></button>
-    <button type="button" class="my-row" id="myCafeRow" style="display:none" onclick="cuOpenPick()"><span class="my-ico">☕</span><span class="my-lab">커뮤니티</span><span class="my-sub" id="myCafeSub"></span><span class="my-arr">›</span></button>
-  </div>
-  <div class="my-card">
-    <div class="my-sec">안내와 문의</div>
-    <button type="button" class="my-row" onclick="myGuide()"><span class="my-ico">📖</span><span class="my-lab">소개와 이용 방법</span><span class="my-arr">›</span></button>
-    <button type="button" class="my-row" onclick="myHelp()"><span class="my-ico">💬</span><span class="my-lab">문의와 오류 제보</span><span class="my-arr">›</span></button>
-    <script>/* 셀러 로그인 (제휴·입점 목록, 2026-11-23) — 한 번 로그인하면 셀러 페이지로 바로 */var SELLER_URL='/register-plan-test.html';function sellerRowHas(){try{return !!localStorage.getItem('mc_seller_tok');}catch(e){return false;}}function sellerRowGo(h){try{trackEvent('mypage_seller',h==='signup'?'signup':(sellerRowHas()?'page':'login'));}catch(e){}location.href=SELLER_URL+(h==='signup'?'#signup':(sellerRowHas()?'':'#login'));}</script>
   </div>
   <div class="my-foot"><button type="button" class="my-flnk" onclick="openPartnerModal()">제휴 입점 문의</button> <a href="terms.html" onclick="return myDoc('terms.html','이용약관')">이용약관</a> <a href="privacy.html" onclick="return myDoc('privacy.html','개인정보처리방침')">개인정보처리방침</a><div id="myFootAcct" class="my-acct" style="display:none"><button type="button" class="my-flnk" onclick="kkoLogout()">로그아웃</button> <button type="button" class="my-flnk" onclick="openWithdrawSheet()">회원탈퇴</button></div></div>
 </div>
@@ -6449,7 +6451,7 @@ function buildMineBars(y,m,grid){
   }
   grid.classList.add('mine'); grid.innerHTML=h;
   // 주 높이는 전부 같게(찜이 없는 주도 좁히지 않는다 — 사장님 2026-11-01 「한 장 크기 그대로 여백 벌려둬」)
-  { const ws=[...grid.querySelectorAll('.cweek:not(.lbl)')]; const mh=Math.max(74, ...ws.map(w=>parseInt(w.style.minHeight)||0)); ws.forEach(w=>{ w.style.minHeight=mh+'px'; }); }
+  { const ws=[...grid.querySelectorAll('.cweek:not(.lbl)')]; ws.forEach(w=>{ w.style.minHeight=Math.max(74, parseInt(w.style.minHeight)||0)+'px'; }); }   // 2026-12-01 사장님 「달력 하단 여백이 너무 길고」 — 주마다 자기 높이(최소 74). 전엔 가장 높은 주에 전부 맞췄다
   _calFitBars(grid);
 }
 // 막대 글자 맞추기(2026-11-24 사장님 「비비무 키」처럼 낱말 중간에서 뚝 잘림): 넘치면 뒤 낱말부터 빼고 「…」 → 첫 낱말도 안 들어가면 글자 단위 「…」(CSS) → 「…」 한 칸도 안 되면 글자를 숨긴다
@@ -7331,7 +7333,7 @@ async function _calShareOpen(){
     if(_li) mcToast(now.length?now.length+'개 공구를 담았어요':'이미 담겨 있어요');   // 로그인 창이 뜰 땐 알림 대신 창 제목에(알림이 카카오 버튼을 가렸다 2026-11-24)
     try{ goCalMine(); }catch(_){}
     try{ if(typeof renderMypage==='function') renderMypage(); }catch(_){}
-    if(!_li) setTimeout(()=>{ try{ openLoginSheet(now.length?now.length+'개 공구를 담았어요':'이미 내 맘캘에 담겨 있어요','오픈일 아침 9시에 알려드려요'); const _s=document.getElementById('kkoSub'); if(_s){ _s.textContent='로그인하면 오픈일 아침 9시에 알려 드려요'; _s.style.display=''; } trackEvent('cal_share_bar','login_sheet'); }catch(_){} },400);
+    if(!_li) setTimeout(()=>{ try{ openLoginSheet(now.length?now.length+'개 공구를 담았어요':'이미 내 공구 캘린더에 담겨 있어요','오픈일 아침 9시에 알려드려요'); const _s=document.getElementById('kkoSub'); if(_s){ _s.textContent='로그인하면 오픈일 아침 9시에 알려 드려요'; _s.style.display=''; } trackEvent('cal_share_bar','login_sheet'); }catch(_){} },400);
   };
   const list=()=>{
     sheetEl=mcSheet('calShared', `<div class="ip-h"><b class="mc-t">공유받은 공구 캘린더 ${items.length}개</b></div><div class="ip-list" style="max-height:52vh">${rows}</div><button class="mc-btn cs-go" type="button">${fresh.length?fresh.length+'개 내 찜에 담기':'내 공구 캘린더 보기'}</button>`);
@@ -7339,7 +7341,7 @@ async function _calShareOpen(){
   };
   try{ _calShared=items; calMine=false; const _f=items[0]&&items[0].openDate; if(_f&&_f.slice(0,7)>todayStr.slice(0,7)&&!items.some(it=>String(it.openDate).slice(0,7)<=todayStr.slice(0,7))){ const q=_f.split('-'); calMonth=new Date(+q[0],+q[1]-1,1); }   // 이번 달에 걸린 게 없으면 첫 공구의 달로
     if(document.body.classList.contains('srch-mode')) exitSearchMode(); switchContent('gonggu'); switchTab('cal'); document.getElementById('icsBar').style.display='none'; buildCalendar(); [150,700].forEach(ms=>setTimeout(()=>{ try{ document.getElementById('calView').scrollIntoView({block:'start'}); }catch(_){} },ms)); }catch(_){}
-  _calBarOn((by?by+'님이':'친구가')+' 공유한 공구 '+items.length+'개', fresh.length?'⭐️ 내 맘캘에도 한 번에 담기 ('+fresh.length+'개)':'내 맘캘 보기', add, list);
+  _calBarOn((by?by+'님이':'친구가')+' 공유한 공구 '+items.length+'개'+((fresh.length&&fresh.length<items.length)?' · '+(items.length-fresh.length)+'개는 이미 담음':''), fresh.length?'⭐️ 내 공구 캘린더에 담기 ('+fresh.length+'개)':'내 공구 캘린더 보기', add, list);
   if(_resume && fresh.length) setTimeout(()=>{ try{ _calShareToApp(items.map(it=>it.id), by); }catch(_){} },700);   // 스토어에 다녀온 손님 — 「앱 열기」 시트를 다시
   if(cadd && fresh.length && typeof _isNativeApp==='function' && _isNativeApp()){ const _w=()=>{ if(document.getElementById('appOnboardingWrap')) return setTimeout(_w,500); try{ trackEvent('cal_share_app','opened'); }catch(_){} list(); }; setTimeout(_w,600); }   // 웹에서 「앱에서 이어서 담기」로 넘어온 것 — 목록과 [N개 내 찜에 담기]를 바로 띄운다. 확인 없이 담지 않는다(남이 만든 링크로 대량 찜 방지, 검증자 2026-11-24) · 앱 첫 화면이 닫힌 뒤
   try{ trackEvent('cal_share_bar','show|'+fresh.length+(by?'|by':'')); }catch(_){}
@@ -10132,8 +10134,11 @@ function closeChatMenu(){
     <button class="chat-menu-item" onclick="closeChatMenu&&closeChatMenu();openAttendSheet()" style="border:none;cursor:pointer;font-family:inherit"><span class="chat-menu-ico">💜</span>출석 체크</button>
     <!-- 2026-10-24 사장님 「맘캘봇 이라고만 띄우고 그거 누르면 바로 친구추가 후 상담 가능하게해」 — 시트 없이 채널 친구 추가로 바로 간다(추가 화면에서 곧바로 채팅) -->
     <button class="chat-menu-item mcb-item" type="button" onclick="closeChatMenu&&closeChatMenu();openMomcalBot()" style="border:none;cursor:pointer;font-family:inherit"><span class="chat-menu-ico mcb-ico">💬</span>맘캘봇</button>
+    <!-- 2026-12-01 사장님 「+에 출석체크 맘캘봇 내 찜 친구에게공유 4개 넣어」 -->
+    <button class="chat-menu-item" type="button" onclick="closeChatMenu&&closeChatMenu();myWishList()" style="border:none;cursor:pointer;font-family:inherit"><span class="chat-menu-ico">💗</span>내 찜</button>
+    <button class="chat-menu-item" type="button" onclick="closeChatMenu&&closeChatMenu();mcShare()" style="border:none;cursor:pointer;font-family:inherit"><span class="chat-menu-ico">🎁</span>친구에게 공유</button>
   </div>
-  <button class="chat-fab" id="chatFab" onclick="toggleChatMenu()" aria-label="출석 체크·맘캘봇 메뉴">
+  <button class="chat-fab" id="chatFab" onclick="toggleChatMenu()" aria-label="출석 체크·맘캘봇·내 찜·친구에게 공유 메뉴">
     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </button>
 </div>
@@ -13072,9 +13077,9 @@ function mySubClose(){ var e=document.getElementById("mySub"); if(e) e.classList
 function myNotiDetail(){
   var p=notiPrefs();
   var kwN=0; try{ kwN=(window.getKwAlarms?getKwAlarms():[]).filter(function(a){ return a && a.kw; }).length; }catch(_){}
-  var h='<div class="my-card"><button type="button" class="my-row" onclick="mySubClose();openNotiCenterSheet(\'kw\')"><span class="my-ico">🔎</span><span class="my-lab">키워드 알림 설정</span><span class="my-sub">'+(kwN?kwN+"개":"")+'</span><span class="my-arr">›</span></button></div><div class="my-card">'+MY_KINDS.map(function(x){ return '<label class="my-row my-tg"><span class="my-lab">'+x[1]+'<small>'+x[2]+'</small></span><input type="checkbox" class="my-sw" data-k="'+x[0]+'"'+(p[x[0]]?" checked":"")+' onchange="myPrefSet(this.dataset.k,this.checked,this)"></label>'; }).join("")+'</div>'
+  var h='<div class="my-card">'+MY_KINDS.map(function(x){ return '<label class="my-row my-tg"><span class="my-lab">'+x[1]+'<small>'+x[2]+'</small></span><input type="checkbox" class="my-sw" data-k="'+x[0]+'"'+(p[x[0]]?" checked":"")+' onchange="myPrefSet(this.dataset.k,this.checked,this)"></label>'; }).join("")+'</div>'
     +myQuietCard(p)+'<div class="my-card">'+myPermRow()+'</div><div class="my-note">밤 9시 ~ 아침 9시에는 알림을 보내지 않아요</div>';
-  mySub("알림 및 키워드 설정", h); myPermPaint(); try{ trackEvent("my_open","noti"); }catch(_){}
+  mySub("알림 세부 설정", h); myPermPaint(); try{ trackEvent("my_open","noti"); }catch(_){}
 }
 // 내 공구 캘린더 속 화면 — 보기 · 친구 공유 · 내 폰 저장(.ics)
 function myCalMenu(){
@@ -13104,6 +13109,12 @@ function mySettings(){
 }
 // 저장된 화면 자료(CacheStorage)를 지우고 다시 불러온다 — 찜·로그인·키워드는 건드리지 않는다
 function myRefresh(){ var go=function(){ try{ trackEvent("my_refresh",""); }catch(_){} mcToast("새로 받는 중…"); setTimeout(function(){ location.reload(); }, 500); }; try{ if(window.caches && caches.keys){ caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(go, go); return; } }catch(_){} go(); }
+// 내 찜 관리 속 화면(2026-12-01) — 예전 마이페이지의 캘린더 세 줄(보기·친구 공유·폰 저장)과 내 찜 목록·사진 저장을 한 곳에
+function myWishMenu(){
+  var r=function(fn,ico,lab){ return '<button type="button" class="my-row" onclick="mySubClose();'+fn+'"><span class="my-ico">'+ico+'</span><span class="my-lab">'+lab+'</span><span class="my-arr">›</span></button>'; };
+  mySub("내 찜 관리", '<div class="my-card">'+r("myWishList()","💜","내 찜 목록")+r("window._myBack=1;goCalMine()","📅","내 공구 캘린더")+'</div><div class="my-card">'+r("_wishCalImg(null)","🖼️","사진 저장")+r("exportWishIcs()","📥","내 폰 캘린더 저장")+r("shareMyCal()","🔗","내 캘린더 친구에게 공유")+'</div>');
+  try{ trackEvent("my_open","wish"); }catch(_){}
+}
 function myWishList(){ try{ window._myBack=1; switchContent("gonggu"); switchTab("list"); if(fSt!=="wish") toggleStab("wish", document.getElementById("stab-wish")); mcScrollToContent(); }catch(e){ try{ console.error(e); }catch(_){} } }
 function myKakao(){ try{ trackEvent("my_kakao",""); }catch(_){} openLink("https://pf.kakao.com/_zGfxnX/chat"); }
 function myMail(){ var a="app@momcalendar.com", u="mailto:"+a; try{ trackEvent("my_mail",""); }catch(_){}
