@@ -498,10 +498,12 @@ body.srch-suggest #searchDrop{display:block}
 #calCatRow{margin:0 12px 2px;overflow:visible}
 #calCatRow .gs-chips{margin:0;flex:1}
 .cal-catrow::-webkit-scrollbar{display:none}
-#icsBar{gap:8px;margin:12px 12px 0}
+#icsBar{gap:8px;margin:12px 12px 10px}
 .cab-b{flex:1 1 0;min-width:0;height:44px;border:0;border-radius:100px;background:#F6F3FA;color:#6B45B3;font-size:13px;font-weight:700;font-family:inherit;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s ease}
 .cab-b:active{transform:scale(.97);background:#F0E6FA}
 .cab-b:disabled{color:#8B95A1}
+.cab-row{display:flex;gap:8px;margin:4px 6px 14px}   /* 내 찜 위 한 줄 — 캘린더 아래 #icsBar 와 같은 세 단추 */
+.cab-b.on{background:#7C54C4;color:#fff}
 .chip{flex-shrink:0;padding:7px 13px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid transparent;background:#EFECFB;color:#5B4BA8;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
 .chip.on{font-weight:700}
 .cal-box{background:#fff;border-radius:12px;padding:12px;border:1px solid var(--border)}
@@ -766,6 +768,41 @@ body.sheet-open{ overscroll-behavior-y: none; }
 .next-zone{padding:4px 16px 2px}
 .nx-head{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 8px}
 .nx-title{font-size:16px;font-weight:900;color:var(--t1);letter-spacing:-.02em}
+#topZone .nx-title{font-size:14px;font-weight:700;letter-spacing:normal;color:var(--t1)}
+#topZone .nx-head{margin:0 0 12px}
+/* 메인 구역 사이 간격 통일(2026-12-01): 스포 → 광고 배너 → 이웃셀러 → TOP 100, 사이 32px */
+#subZone,#sellerZone,#topZone{margin-top:32px;padding-top:0;padding-bottom:0}
+#nextZone + #slimAdSlot{margin-top:32px;padding:0 16px!important}
+body[data-ct="hotdeal"] #topZone,body[data-ct="sale"] #topZone,body[data-ct="community"] #topZone,body[data-ct="mypage"] #topZone{display:none!important}
+#nextZone{padding-bottom:0}#nextZone .nx-dots{margin-bottom:0}
+#topZone .tz-scroll{padding-bottom:0}
+/* 세 구역 카드 높이 통일(2026-12-01): 보증 배너 사진 = 스포 카드 = TOP 100 사진 */
+:root{--zc:124px}
+#mainSlider .main-slide-inner{aspect-ratio:auto;height:140px}   /* 보증 배너: 폭은 원래대로 한 쪽에 두 장, 높이만 140 */
+body.mc-top-wait .main-banner-section .main-slider-wrap{min-height:181px}
+#nextZone .nxd{height:var(--zc)}
+#topZone .tz-scroll{gap:9px}
+#topZone .tzc{flex:0 0 var(--zc)}
+#topZone .tzc .rkg-ph{width:var(--zc);height:var(--zc);border-radius:14px}
+#topZone .tzc .rkg-ph{border-radius:12px}
+#topZone,#sellerZone{margin-bottom:32px}
+body.srch-mode #topZone{display:none!important}
+.tz-scroll{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tz-scroll::-webkit-scrollbar{display:none}
+.tzc{flex:0 0 124px;min-width:0;cursor:pointer}
+.tzc .rkg-ph{width:124px;height:124px}
+.tzc .rkg-no{left:0;top:0;min-width:26px;height:24px;border-radius:12px 0 10px 0}
+.tzc .rkg-no.t{background:#7C54C4}
+.tzc .rkg-ph .tz-ht{position:absolute;top:auto;left:auto;right:5px;bottom:5px;z-index:2;width:28px;height:28px;border-radius:50%;border:none;padding:0;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tz-ht svg{width:18px;height:18px}
+.tz-sl{margin:7px 1px 0;font-size:11px;font-weight:700;color:#7C54C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tzc .rkg-nm{font-size:12px;line-height:1.3;height:46.8px;-webkit-line-clamp:3;margin:1px 1px 0}
+.tz-dd{position:absolute;right:5px;top:5px;z-index:2;height:20px;padding:0 7px;border-radius:100px;background:rgba(25,31,40,.72);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;white-space:nowrap}
+.tz-dd.e0{background:#E5484D}.tz-dd.e1{background:#F2780C}.tz-dd.o0{background:#7C54C4}.tz-dd.o1{background:#EFE7FB;color:#6B45B3}
+.tz-more{flex:0 0 96px;height:124px;border:none;border-radius:12px;background:#F6F3FA;color:#6B45B3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+.tz-more i{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.tz-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tz-more:active,.tzc:active{transform:scale(.97)}
 .nx-more{background:none;border:none;color:var(--t3);font:inherit;font-size:12px;cursor:pointer;padding:0}
 .nx-scroll{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 한 장씩 가로 캐러셀(맘맘 「두근두근 다음 핫딜 일정」 참고) — 2026-10-15 「손으로 밀 때만·자동 넘김 없음」 → 2026-10-23 사장님 "공구예고배너도 자동으로 넘어가게 해줘" 로 4초 자동 넘김(_nxAutoStart) */
 .nx-scroll::-webkit-scrollbar{display:none}
@@ -2312,23 +2349,29 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
         「찜」= 기존 찜 그대로(누르면 오픈 알림 시트 → 오픈 아침 푸시). 알림받기라는 별도 개념을 만들지 않는다(사장님 "찜하면 알람 받을거냐고 뜨잖아").
         사진은 banners(link=결제링크 또는 제목이 첫 낱말로 시작)에서, 없으면 이름 두 글자 자리표시. 전체일정 = 주차별 시트. 렌더 renderNextGonggu() -->
 <div class="next-zone" id="nextZone" style="display:none">
-  <div class="nx-head"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-more" onclick="openNextSheet()">전체일정 ›</button></div>
+  <div class="nx-head"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-more" onclick="openNextSheet()">더보기 ›</button></div>
   <div class="nx-scroll" id="nextScroll"></div>
   <div class="nx-dots" id="nextDots"></div>
 </div>
+<div id="slimAdSlot" style="padding:8px 14px 0;display:none"></div>
 <div class="nx-sheet" id="nextSheet" aria-hidden="true"><div class="nx-sheet-bg" onclick="closeNextSheet()"></div>
   <div class="nx-sheet-pnl"><div class="nx-sheet-h"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-x" onclick="closeNextSheet()" aria-label="닫기">✕</button></div><div id="nextSheetBody"></div></div></div>
 
 <!-- ⭐ 맘캘린더 이웃셀러 (메인배너 아래, 흰 배경) -->
+<div class="sub-zone" id="subZone" style="display:none">
+  <div class="sub-row" id="subRow"></div>
+</div>
 <div class="seller-zone" id="sellerZone" style="display:none">
   <div class="seller-title">⭐ 맘캘린더 이웃셀러</div>
   <div class="seller-scroll" id="sellerScroll"></div>
 </div>
+<!-- 🏆 TOP 100 가로 구역 (2026-12-01 · 앱 전용 · 20위까지 · 더보기 → TOP 100 화면) -->
+<div class="next-zone" id="topZone" style="display:none">
+  <div class="nx-head"><div class="nx-title">🏆 인기 공구 TOP 100</div><button class="nx-more" onclick="tzMore()">더보기 ›</button></div>
+  <div class="tz-scroll" id="topScroll"></div>
+</div>
 
 <!-- ⭐ 셀러배너존 (이웃셀러 동그라미 바로 아래) -->
-<div class="sub-zone" id="subZone" style="display:none">
-  <div class="sub-row" id="subRow"></div>
-</div>
 <script>
 // ⚡ 메인 윗부분 「한번에」 (사장님 2026-10-25) — scratchpad/_patch_fastload.py
 //   ① 자리 먼저: 메인배너·스포·이웃셀러·셀러배너 칸을 지난번 높이(처음이면 기본값)로 미리 잡는다 → 늦게 온 칸이 아래를 밀지 않는다
@@ -2429,7 +2472,7 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
   var KEY='mc_api_base', TTL=6*3600*1000, FIRST_TIMEOUT=15000, SECOND_TIMEOUT=15000;
   // 🪣 손님용 목록(GET·anon 키·공개 표)은 캐시 우회로부터 간다 — Supabase 무료 플랜 전송량 월 5GB 대응 (2026-09-29). Worker 가 5분~1시간 붙잡아 두어
   //    Supabase 는 캐시가 빌 때만 응답한다. 우회로가 죽거나 한도(1027)면 8초 안에 직행으로 넘어가 손님은 모른다. 표 목록은 Worker 의 CACHE_RE 와 같아야 한다
-  var CACHE_RE=/^\/rest\/v1\/(hotdeals|gonggu|banners_public|bot_alias|bot_alias_deny|sellers|experiences|brand_block|live_shows|community_posts|rpc\/wish_counts|rpc\/gonggu_click_counts)(?:\?|$)/, CACHE_TIMEOUT=8000;   // 2026-11-19: 커뮤니티 글·찜 수·클릭 수도 캐시로(전송량 절감)
+  var CACHE_RE=/^\/rest\/v1\/(hotdeals|gonggu|gonggu_thumb_pub|gonggu_price_live|banners_public|bot_alias|bot_alias_deny|sellers|experiences|brand_block|live_shows|community_posts|rpc\/wish_counts|rpc\/gonggu_click_counts)(?:\?|$)/, CACHE_TIMEOUT=8000;   // 2026-11-19: 커뮤니티 글·찜 수·클릭 수도 캐시로(전송량 절감)
   function cacheable(rest, init){ try{ if(init && init.method && String(init.method).toUpperCase()!=='GET') return false; if(!CACHE_RE.test(rest)) return false; var h=init&&init.headers; var a=''; if(h){ a=(typeof h.get==='function')?(h.get('Authorization')||h.get('authorization')||''):(h.Authorization||h.authorization||''); } return !a || a==='Bearer sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE'; }catch(_){ return false; } }
   var _fetch=window.fetch && window.fetch.bind(window);
   if(!_fetch) return;   // 아주 옛 브라우저는 원래대로
@@ -2525,7 +2568,6 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
   };
 })();
 </script>
-<div id="slimAdSlot" style="padding:8px 14px 0;display:none"></div>
 <script>
 // 🪣 배너는 한 번만 받는다 (2026-10-13) — 전엔 slim·main·promo·seller 를 각각 불러
 //   하루 GET 12,538 + CORS 사전요청 8,449 가 나갔다(10/12 Cloudflare 실측). 하나로 합치면 ¼ 이 된다.
@@ -2631,7 +2673,7 @@ try{ window._mcNxEarly(); }catch(_){}
     // 위치: banners.img_position = 'list'(분류 칩 아래·목록 바로 위) · 'hotdeal'(핫딜 탭 맨 위) · 그 밖 = 지금 자리(이웃셀러 아래)
     try{ var pos=String(b.img_position||'');
       if(pos==='list'){ var cl=document.getElementById('cardList'), pz=cl&&cl.parentNode?cl.parentNode.querySelector('.promo-zone'):null; if(pz&&pz.parentNode){ pz.parentNode.insertBefore(el,pz); el.style.padding='8px 14px 4px'; } }
-      else if(pos!=='hotdeal'){ var sg=document.getElementById('contentSeg'); if(sg&&sg.parentNode) sg.parentNode.insertBefore(el,sg); }
+      else if(pos!=='hotdeal'){ var nz=document.getElementById('nextZone'), sg=document.getElementById('contentSeg'); if(nz&&nz.parentNode) nz.parentNode.insertBefore(el,nz.nextSibling); else if(sg&&sg.parentNode) sg.parentNode.insertBefore(el,sg); }   // 2026-12-01 사장님: 스포 밑에 광고 배너 → 이웃셀러 → TOP 100
       if(pos==='hotdeal'){ var hv=document.getElementById('hotdealView'); if(hv){ hv.insertBefore(el,hv.firstChild); el.style.padding='0 0 10px'; var hs=document.createElement('style'); hs.textContent='#hotdealView #slimAdSlot{display:block!important}'; document.head.appendChild(hs); } }   // 공구 외 탭에서 위쪽 배너를 숨기는 규칙(body[data-ct] #slimAdSlot)보다 앞서게
     }catch(_){}
     el.style.display='block';
@@ -2858,6 +2900,12 @@ window.slimAdClick=function(id){
   <!-- 2026-11-24 「전체 / 내 찜만」 큰 토글 줄은 없앴다 → 아래 분류 줄의 [내 찜] 단추가 같은 일(setCalMine) -->
   <!-- 2026-11-24 사장님 「리스트에서 선택형으로 하는 거 동일하게」 — 리스트와 같은 [대분류 ⌄] 단추·목록(gsOpen 'cmaj'). 그리는 곳 _calCatPaint -->
   <div class="cal-catrow" id="calCatRow"><div class="gs-chips gs-bar" id="calCatBar" role="group" aria-label="분류"></div></div>
+  <!-- 2026-12-01 사장님 「캘린더로 해도 버튼 3개가 위로 뜨게」 — 달력 아래에 있던 세 단추를 달력 위로 -->
+  <div id="icsBar" style="display:none">
+    <button type="button" class="cab-b" onclick="exportWishIcs()">캘린더 추가</button>
+    <button type="button" class="cab-b" id="calImgBtn" onclick="saveCalImage()">사진 저장</button>
+    <button type="button" class="cab-b" id="calShareBtn" onclick="shareMyCal()">공유</button>
+  </div>
   <div class="cal-box">
     <div class="cal-head">
       <!-- 2026-11-01 사장님: 네모 상자형 < 2026.11 오늘 > 대신 좌측 큰 「11월」 + 오른쪽 ◀ 오늘 ▶ -->
@@ -2868,11 +2916,6 @@ window.slimAdClick=function(id){
   </div>
   <!-- 캘린더와 카드 사이: 찜한 공구를 폰 캘린더로 내보내기 -->
   <!-- 2026-11-24 사장님 「텍스트 다 줄이고 심플 버튼으로 캘린더 추가 / 사진 저장 / 공유 이렇게만」 — 한 줄 세 칸, 연보라 보조 단추. 누르면 하던 그대로(exportWishIcs·saveCalImage·shareMyCal) -->
-  <div id="icsBar" style="display:none">
-    <button type="button" class="cab-b" onclick="exportWishIcs()">캘린더 추가</button>
-    <button type="button" class="cab-b" id="calImgBtn" onclick="saveCalImage()">사진 저장</button>
-    <button type="button" class="cab-b" id="calShareBtn" onclick="shareMyCal()">공유</button>
-  </div>
   <div class="sel-box" id="selBox" style="display:none">
     <div class="sel-title" id="selTitle"></div>
     <div id="selCards"></div>
@@ -3497,7 +3540,7 @@ async function loadViewCounts(){
     const vc={};
     rows.forEach(r=>{ const id=parseInt(r.id,10); if(!isNaN(id)) vc[id]=Number(r.clicks)||0; });
     window.__viewCounts=vc;
-    if(fSt==='top100' && !dayFilter && !fSearch) renderList();
+    if((fSt==='top100' || (typeof RK_ON!=='undefined' && RK_ON && fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch) renderList();   // 웹 인기순(예전 목록)도 조회수가 오면 다시 그린다
     if(searchAllOn() && _saSort==='pop') renderSearchAll();   // 검색 인기순 정렬 중이면 반영 (2026-08-31)
   }catch(e){ /* 조회수 못 불러와도 TOP100은 파트너 우선 + 기본 정렬로 노출됨 */ }
 }
@@ -3760,7 +3803,75 @@ function openTimeTxt(item){
   return `${h}시${m?` ${m}분`:''} 오픈`;
 }
 // ── 카드 렌더 ──
+// ── 공구 카드 사진 (공구픽 오더 2026-11-30 작업 1~2 · test 먼저) ──
+//  사진 지도 gonggu_thumb_pub · 가격 지도 gonggu_price_live 는 첫 렌더 뒤 한 번(Worker 캐시 경로, 브라우저 60분)
+//  사진 없는 카드는 seller_pics 로 그 셀러 프로필 사진만(브라우저 6시간). 목록 gonggu 주소는 안 바꾼다
+const GG_THUMB=false;   // 라이브: 목록 카드 사진은 끈다(사진은 앱의 TOP 100 에서만 — 사장님 2026-12-01). 시험용 ?thumb=1 스위치는 test.html 에만
+var _ggThumb={}, _ggPriceMap={}, _ggPic={}, _ggPicWant=new Set(), _ggPicT=0;
+const GG_TONE={'육아':['#fff4d6','#9a5b00'],'뷰티':['#fdeaf2','#b4235f'],'패션':['#eceeff','#4338ca'],'식품':['#e6f6ec','#17733f'],'건강':['#ffecec','#b42318'],'리빙':['#f4efe8','#7a5230'],'인테리어':['#f4efe8','#7a5230'],'가전':['#e7f1ff','#1d4ed8'],'반려동물':['#f3eaff','#7e22ce'],'여행':['#e2f5f3','#0f766e']};
+function _ggDd(a,b){ try{ const x=Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)), y=Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10)); return Math.round((y-x)/864e5); }catch(_){ return NaN; } }
+function _ggBadge(item){   // [글자, 색 이름]
+  const o=item.openDate||'', e=(typeof realEnd==='function'?realEnd(item):item.endDate)||'';
+  if(item.always && o<=todayStr) return ['상시','up'];
+  if(e && e<todayStr) return ['종료','end'];
+  if(o && o>todayStr){ const d=_ggDd(todayStr,o); return d===1?['내일 오픈','up']:['오픈 D-'+d,'n']; }
+  if(e===todayStr) return ['오늘 마감','urgent'];   // 오픈과 마감이 같은 날이면 마감이 먼저(급한 표시)
+  if(o===todayStr) return ['오늘 오픈','up'];
+  if(e){ const d=_ggDd(todayStr,e); return d===1?['내일 마감','soon']:['마감 D-'+d,'n']; }
+  return ['진행중','n'];
+}
+function _ggSrc(u){ u=String(u||''); return /cloudfront\.net\//.test(u) ? (/[?&]w=\d+/.test(u)?u.replace(/([?&])w=\d+/,'$1w=160'):u+(u.includes('?')?'&':'?')+'w=160') : u; }
+const GG_ICON={'육아':'M9 3h6M10 3v3M14 3v3M8 8h8l-1 11.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 19.5z','식품':'M3 11h18a9 9 0 0 1-18 0zM9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4','뷰티':'M9 21h6V11H9zM10 11V7l4-3v7','패션':'M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z','리빙':'M3 11l9-7 9 7v10h-6v-6H9v6H3z','인테리어':'M8 3h8l3 8H5zM12 11v8M8 21h8','가전':'M3 6h18v11H3zM8 21h8M12 17v4','건강':'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z','여행':'M2 13l20-8-8 20-3-9z','반려동물':'M8 17c0-3 2-5 4-5s4 2 4 5-1.5 3-4 3-4 0-4-3zM6 11.5a1.8 1.8 0 1 0 0-.1M18 11.5a1.8 1.8 0 1 0 0-.1M9.5 7a1.8 1.8 0 1 0 0-.1M14.5 7a1.8 1.8 0 1 0 0-.1'};
+function _ggIcon(major){ const d=GG_ICON[major]||'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2'; return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'; }
+function _ggAvErr(img){ const av=img&&img.parentNode; if(!av) return; img.remove(); av.innerHTML=_ggIcon(av.dataset.m); }
+function _ggThumbHtml(item,seller){
+  const src=_ggThumb[item.id], tone=GG_TONE[item.major]||['#F6F3FA','#6B45B3'], [bt,bc]=_ggBadge(item);
+  const ins=String(item.insta||'').replace('@','').trim(), pic=ins&&_ggPic[ins], ini=_ggIcon(item.major);
+  if(!src && ins && _ggPic[ins]===undefined) _ggPicAsk(ins);
+  return '<span class="gth'+(src?'':' ph')+'" data-gid="'+(+item.id||0)+'" style="background:'+tone[0]+'">'
+    +(src?'<img src="'+escHtml(_ggSrc(src))+'" alt="" loading="lazy" decoding="async" onerror="_ggImgErr(this)">':'')
+    +'<span class="gth-av" data-ins="'+escHtml(ins)+'" data-m="'+escHtml(item.major||'')+'" style="color:'+tone[1]+'">'+(pic?'<img src="'+escHtml(pic)+'" alt="" loading="lazy" onerror="_ggAvErr(this)">':ini)+'</span>'
+    +'<span class="gth-b b-'+bc+'">'+bt+'</span></span>';
+}
+function _ggPriceHtml(item){   // 셀러 줄 맨 앞 한 묶음 — 가격 보기(데이터부)에 값이 있을 때만. 배송비 모르면 총액은 안 만든다
+  const p=_ggPriceMap[item.id]; if(!p||!(+p.price>0)) return '';
+  const d=+p.discount||0;
+  return '<span class="card-price">'+(d>0?'<em>'+d+'%</em>':'')+(+p.price).toLocaleString()+'원</span>';
+}
+function _ggImgErr(img){ const b=img&&img.parentNode; if(!b) return; b.classList.add('ph'); img.remove(); const a=b.querySelector('.gth-av'); if(a&&a.dataset.ins&&_ggPic[a.dataset.ins]===undefined) _ggPicAsk(a.dataset.ins); }
+function _ggGet(path){ return fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}}).then(r=>r.ok?r.json():[]).catch(()=>[]); }
+function _ggMediaLoad(){
+  if(_ggMediaLoad.p) return _ggMediaLoad.p;
+  try{ const c=JSON.parse(localStorage.getItem('mc_thumb2')||'null'); if(c&&c.m&&Date.now()-c.t<60*60e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; return _ggMediaLoad.p=Promise.resolve(true); } }catch(_){}
+  try{ const c=JSON.parse(localStorage.getItem('mc_gpic')||'null'); if(c&&c.m&&Date.now()-c.t<6*3600e3) _ggPic=c.m; }catch(_){}
+  _ggMediaLoad.p=Promise.all([_ggGet('gonggu_thumb_pub?select=id,src'),_ggGet('gonggu_price_live?select=id,price,discount')]).then(([a,b])=>{
+      const m={}, pr={}; (a||[]).forEach(x=>{ if(x&&x.id&&x.src) m[x.id]=x.src; }); (b||[]).forEach(x=>{ if(x&&x.id&&+x.price>0) pr[x.id]={price:+x.price,discount:+x.discount||0}; });
+      _ggThumb=m; _ggPriceMap=pr; try{ localStorage.removeItem('mc_thumb'); localStorage.setItem('mc_thumb2',JSON.stringify({t:Date.now(),m:m,pr:pr})); }catch(_){}
+      _ggPatchThumbs(); return true; });
+  return _ggMediaLoad.p;
+}
+function _ggPatchThumbs(){   // 이미 그려진 카드에 사진·가격만 끼운다(목록을 다시 그리지 않는다 — 스크롤 위치 유지)
+  document.querySelectorAll('.gth[data-gid]').forEach(b=>{ const id=b.dataset.gid, s=_ggThumb[id];
+    if(s && b.classList.contains('ph') && !b.querySelector(':scope>img')){ const i=document.createElement('img'); i.alt=''; i.loading='lazy'; i.decoding='async'; i.onerror=function(){ _ggImgErr(this); }; i.src=_ggSrc(s); b.insertBefore(i,b.firstChild); b.classList.remove('ph'); }
+    const card=b.closest('.card'), sl=card&&card.querySelector('.card-sellerline');
+    if(sl && _ggPriceMap[id] && !sl.querySelector('.card-price')) sl.insertAdjacentHTML('afterbegin',_ggPriceHtml({id:id}));
+  });
+}
+function _ggPicAsk(ins){ _ggPicWant.add(ins); clearTimeout(_ggPicT); _ggPicT=setTimeout(_ggPicFetch,250); }
+function _ggPicFetch(){
+  const all=[..._ggPicWant].filter(h=>_ggPic[h]===undefined), hs=all.slice(0,120); hs.forEach(h=>_ggPicWant.delete(h)); [..._ggPicWant].forEach(h=>{ if(_ggPic[h]!==undefined) _ggPicWant.delete(h); });
+  if(_ggPicWant.size) _ggPicT=setTimeout(_ggPicFetch,400);   // 남은 셀러는 다음 묶음으로
+  if(!hs.length) return;
+  hs.forEach(h=>{ _ggPic[h]=''; });   // 다시 묻지 않게(없으면 첫 글자 그대로)
+  fetch(SUPABASE_URL+'/rest/v1/rpc/seller_pics',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({handles:hs})})
+    .then(r=>r.ok?r.json():[]).then(a=>{ (a||[]).forEach(x=>{ if(x&&x.insta&&x.pic) _ggPic[x.insta]=x.pic; });
+      try{ localStorage.setItem('mc_gpic',JSON.stringify({t:Date.now(),m:_ggPic})); }catch(_){}
+      document.querySelectorAll('.gth.ph .gth-av[data-ins]').forEach(av=>{ const p=_ggPic[av.dataset.ins]; if(!p||av.querySelector('img')) return;
+        const i=document.createElement('img'); i.alt=''; i.onerror=function(){ _ggAvErr(this); }; i.src=p; av.textContent=''; av.appendChild(i); }); })
+    .catch(()=>{});
+}
 function renderCard(item){
+  if(GG_THUMB) _ggMediaLoad();
   const c=cc(item.major);
   // 상태: 오늘오픈 / 오늘마감 / 진행중 / 예정
   let stTxt='', stColor='';
@@ -3769,12 +3880,12 @@ function renderCard(item){
   else if(isEndToday(item)){ stTxt='오늘마감'; stColor='#B8860B'; }
   else if(isOngoing(item)){ stTxt='진행중'; stColor='#2E7D32'; }
   else if(isUpcoming(item)){ stTxt='예정'; stColor='#E65100'; }
-  const stHtml = stTxt?`<span class="card-status-txt" style="color:${stColor}">${stTxt}</span>`:'';
+  const stHtml = (stTxt&&!GG_THUMB)?`<span class="card-status-txt" style="color:${stColor}">${stTxt}</span>`:'';
   // 상태텍스트("오늘마감" 등)와 상품명이 겹치지 않게 글자수만큼만 오른쪽 여백 확보.
   // 실측: 기본 pad 48px 에서 4글자는 9.2px 겹치고 3글자는 1.4px 남음 → 글자당 약 10.6px
   // ⚠️ 이 수정이 test.html 에만 있고 라이브에는 안 들어가 있었다 (2026-08-05 발견).
   //    8/3 에 사장님이 "카드 727장 전부 겹친다" 고 지적한 그 건이다.
-  const stPad = stTxt ? Math.max(48, Math.round(23 + stTxt.length*10.6)) : 48;
+  const stPad = GG_THUMB ? 0 : (stTxt ? Math.max(48, Math.round(23 + stTxt.length*10.6)) : 48);
 
   // ⚠️ 핸들이 없을 때 인스타 검색 주소로 보내면 안 된다.
   //    앱으로 전환되면서 검색어가 버려져 **인스타 메인 화면**만 열린다
@@ -3802,14 +3913,14 @@ function renderCard(item){
   const _pay=(item.payLink||'').trim();
   const goUrl=/^https?:\/\//i.test(_pay)?_pay:instaUrl;
   const oc = `goCard(${+item.id||0},${_jsqA(goUrl)})`;
-  return`<div class="card${partner?' card-partner':''}" onclick="${oc}" style="background:${cardBg};border:1px solid ${cardBorder}">
+  return`<div class="card${partner?' card-partner':''}${GG_THUMB?' has-th':''}" onclick="${oc}" style="background:${cardBg};border:1px solid ${cardBorder}">${GG_THUMB?_ggThumbHtml(item,seller):''}
     <div class="card-top">
       <span class="cat-tag" style="background:${c.tagBg};color:${c.tagTxt}">${escHtml(item.major)}</span>
       <span class="cat-sub">${escHtml(item.minor)}</span>
       ${partnerChip}
     </div>
     <div class="card-name" style="padding-right:${stPad}px">${escHtml(item.name)}</div>
-    <div class="card-sellerline" style="padding-right:${stPad}px">${sellerLine}</div>
+    <div class="card-sellerline" style="padding-right:${stPad}px">${GG_THUMB?_ggPriceHtml(item):''}${sellerLine}</div>
     <span class="card-right">${stHtml}<span class="card-go">›</span></span>
     <button class="wbtn" data-wid="${item.id}" onclick="toggleWish(${item.id},this,event)" aria-label="찜하기">${heartSvg(isWished(item.id))}</button>
   </div>`;
@@ -3832,7 +3943,90 @@ function _appJoin(cards) {
   }
   return cards.join('');
 }
+// ── TOP100 랭킹 시안 (사장님 12-01 「랭킹 테스트에 넣어 봐」 · test 만) ──
+const RK_ON=true;
+function _rkApp(){ try{ return (typeof _isNativeApp==='function'&&_isNativeApp()) || document.body.classList.contains('native-app'); }catch(_){ return false; } }   // 앱 전용(웹은 남이 긁어 가는 길 — 사장님 12-01)
+function _rkMode(){ try{ const q=new URLSearchParams(location.search).get('rank'); if(q==='a'||q==='abox'||q==='b') return q; }catch(_){} try{ const v=localStorage.getItem('mc_rank_view'); if(v==='a'||v==='b') return v; }catch(_){} return 'a'; }
+function rkView(v){ try{ localStorage.setItem('mc_rank_view',v); }catch(_){} try{ const u=new URL(location.href); if(u.searchParams.has('rank')){ u.searchParams.delete('rank'); history.replaceState(null,'',u.toString()); } }catch(_){} renderList(); }
+function _rkGo(it){ const _pay=(it.payLink||'').trim(); const go=/^https?:\/\//i.test(_pay)?_pay:(it.insta?'https://instagram.com/'+it.insta:'https://cafe.naver.com/momcal'); return 'goCard('+(+it.id||0)+','+_jsqA(go)+')'; }
+function _rkPh(it,big){   // 사진 칸 — 상품 사진 → 셀러 프로필 → 분류 아이콘(빈 칸 0)
+  const src=_ggThumb[it.id], tone=GG_TONE[it.major]||['#F6F3FA','#6B45B3'], ins=String(it.insta||'').replace('@','').trim();
+  const pic=ins==='momcal_'?'https://momcalendar.com/momcal-appicon.png':(ins&&_ggPic[ins]);
+  if(!src&&ins&&_ggPic[ins]===undefined) _ggPicAsk(ins);
+  if(src) return '<img src="'+escHtml(_ggSrc(src).replace('w=160',big?'w=320':'w=160'))+'" alt="" loading="lazy" decoding="async" onerror="_rkErr(this)">';
+  return '<span class="rk-av" data-ins="'+escHtml(ins)+'" data-m="'+escHtml(it.major||'')+'" style="color:'+tone[1]+'">'+(pic?'<img src="'+escHtml(pic)+'" alt="" onerror="_ggAvErr(this)">':_ggIcon(it.major))+'</span>';
+}
+function _rkErr(img){ const b=img&&img.parentNode; if(!b) return; const it=DATA.find(x=>String(x.id)===b.dataset.id); img.remove(); if(it){ delete _ggThumb[it.id]; b.innerHTML=_rkPh(it); b.style.background=(GG_TONE[it.major]||['#F6F3FA'])[0]; } }
+function _rkSub(it){   // 셀러 · 마감
+  const seller=(it.influencer&&!String(it.influencer).startsWith('@'))?it.influencer:normHandle(it.insta);
+  const e=realEnd(it); let dd='';
+  if(it.always) dd='상시'; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
+  return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
+}
+function _rkArr(){   // 진행 중 공구를 조회수+찜 수 순으로 100개(끼워 넣기 없음)
+  const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
+  return DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,100);
+}
+function _rkHtml(arr){
+  const m=_rkMode(), grid=m==='b';
+  const tog='<span class="rk-tog"><button class="'+(grid?'':'on')+'" onclick="rkView(\'a\')" aria-label="줄로 보기"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="'+(grid?'on':'')+'" onclick="rkView(\'b\')" aria-label="격자로 보기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button></span>';
+  let h='<div class="rk-hd"><b>TOP 100</b>'+tog+'</div>';
+  if(!arr.length) return h+'<div class="empty">진행 중인 공구가 없어요</div>';
+  if(grid){
+    h+='<div class="rk-grid">'+arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0];
+      return '<div class="rkg" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span></div>'
+        +'<div class="rkg-nm">'+escHtml(it.name)+'</div><div class="rkg-sl">'+_rkSub(it).replace(/<span class="rk-dd">[\s\S]*$/,'')+'</div></div>'; }).join('')+'</div>';
+  } else {
+    h+='<div class="rk-list'+(m==='abox'?' box':'')+'">'+arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0];
+      return '<div class="rkr'+(effPartner(it)?' pt':'')+'" onclick="'+_rkGo(it)+'"><span class="rkr-no'+(i<3?' t':'')+'">'+(i+1)+'</span>'
+        +'<span class="rkr-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it)+'</span>'
+        +'<span class="rkr-tx"><span class="rkr-nm">'+escHtml(it.name)+'</span><span class="rkr-sub">'+_rkSub(it)+'</span></span>'
+        +'<button class="rkr-ht wbtn" data-wid="'+it.id+'" onclick="toggleWish('+it.id+',this,event)" aria-label="찜하기">'+heartSvg(isWished(it.id))+'</button></div>'; }).join('')+'</div>';
+  }
+  return h;
+}
+// ── 🏆 TOP 100 가로 구역 (2026-12-01 사장님 「별도 구역으로 가로로 넘어가는 배너존 · 20개까지 · 더보기 누르면 탑백 화면」 「대분류 토글 없이 전체 · 앱 전용 · 오픈 예정 스포 밑」) ──
+//   순위 = 진행 중 공구의 조회수+찜 수(TOP 100 화면과 같은 식, 분류 거르기 없음). 사진은 TOP 100 과 같은 길(_rkPh). 웹·카톡 인앱에는 안 그린다(사진 데이터도 안 부른다)
+var TZ_N=20;
+function _tzArr(){ const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
+  return DATA.filter(it=>!isExpired(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,TZ_N); }
+function _tzDd(it){ if(it.always) return ''; const e=realEnd(it), o=it.openDate||''; const dE=e?_ggDd(todayStr,e):99, dO=o>todayStr?_ggDd(todayStr,o):(o===todayStr?0:-1); if(e===todayStr) return '<span class="tz-dd e0">오늘 마감</span>'; if(dE===1) return '<span class="tz-dd e1">내일 마감</span>'; if(dO===0) return '<span class="tz-dd o0">오늘 오픈</span>'; if(dO===1) return '<span class="tz-dd o1">내일 오픈</span>'; return ''; }   // 딱지는 이 넷만(상시·D-n 은 없음)
+function renderTopZone(){
+  const z=document.getElementById('topZone'), sc=document.getElementById('topScroll'); if(!z||!sc) return;
+  if(!(RK_ON && _rkApp())){ z.style.display='none'; return; }
+  if(!(typeof DATA!=='undefined' && DATA && DATA.length)) return;
+  if(!renderTopZone._ask){ renderTopZone._ask=1; try{ ensureViewCounts(); }catch(_){} try{ _ggMediaLoad().then(function(){ renderTopZone(); }); }catch(_){} }
+  const arr=_tzArr(); if(!arr.length){ z.style.display='none'; return; }
+  const sig=arr.map(it=>it.id+':'+(_ggThumb[it.id]?1:0)+':'+(isWished(it.id)?1:0)+':'+it.name).join('|');
+  if(sig===sc._tzSig && sc.children.length){ z.style.display=''; return; }
+  sc._tzSig=sig; const x=sc.scrollLeft;
+  sc.innerHTML=arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0]; const sub=_rkSub(it); const sl=(sub.match(/<span class="rk-sl">([\s\S]*?)<\/span>/)||[])[1]||'';
+    return '<div class="tzc" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span>'+_tzDd(it)
+      +'<button class="tz-ht wbtn" data-wid="'+it.id+'" onclick="toggleWish('+it.id+',this,event)" aria-label="찜하기">'+heartSvg(isWished(it.id))+'</button></div>'
+      +'<div class="tz-sl">'+sl+'</div><div class="rkg-nm">'+escHtml(it.name)+'</div></div>'; }).join('')
+    ;   // 끝의 「더보기」 칸은 없음 — 20장에서 멈추고, 더보기는 제목 오른쪽 하나만
+  if(x) sc.scrollLeft=x; z.style.display='';
+}
+// 더보기 → 아래 목록을 TOP 100 으로 바꾸고 그 자리로 내려간다
+function tzMore(){
+  try{ fSt='all'; if(_listSort!=='pop') setListSort('pop'); else renderList(); }catch(_){}
+  try{ const el=document.getElementById('cardList'); if(el) window.scrollTo({ top: el.getBoundingClientRect().top+window.scrollY-120, behavior:'smooth' }); }catch(_){}
+  try{ trackEvent('top_zone_more',''); }catch(_){}
+}
 function renderList(){
+  try{ renderTopZone(); }catch(_){}   // 🏆 TOP 100 가로 구역(앱 전용)
+  if(RK_ON && _rkApp()){ const o=SORT_OPTS.find(x=>x[0]==='pop'); if(o && o[1]!=='TOP 100') o[1]='TOP 100'; }   // 메뉴·칩·제목 같은 표기
+  if(RK_ON && !renderList._rkUrl){ renderList._rkUrl=1; try{ const q=new URLSearchParams(location.search).get('rank'); if((q==='a'||q==='abox'||q==='b') && _rkApp()){ fSt='all'; _listSort='pop'; ensureViewCounts(); } }catch(_){} }
+  if(RK_ON && _rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch){
+    const el=document.getElementById('cardList'); try{ _listStop(); }catch(_){} updateStatCounts();
+    document.querySelectorAll('.cchip').forEach(b=>b.classList.toggle('on', b.dataset.cat===fMajor)); try{ paintCatChips(); buildSubCats(); }catch(_){}
+    const arr=_rkArr(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr);
+    if(!renderList._rkMedia){ renderList._rkMedia=1; _ggMediaLoad().then(()=>{ if(_rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop'))) renderList(); }); }
+    return;
+  }
+  return _renderListOrig();
+}
+function _renderListOrig(){
   const el=document.getElementById('cardList');
   _listStop(); const _gen=++_listGen; const _prevKey=_listKey; _listKey='';   // 나눠 그리기: 옛 감시자·늦게 온 콜백이 새 목록에 붙지 않게. 찜 탭·날짜 필터를 거치면 열쇠가 비어 120장부터(검증자 지적)
   updateStatCounts();
@@ -3880,9 +4074,13 @@ function renderList(){
            <button onclick="exportWishIcs()">내보내기</button>
          </div>`
       : '';
-    const banner2 = loginStripHtml() + banner + icsBtn;   // 로그인 권유는 시트 대신 이 조용한 띠로
+    // 2026-12-01 사장님 「캘린더 밑에 버튼 3개로 한 줄로 해 놓은 것처럼 얘도 깔끔히 한 줄로」 — 위 두 상자 대신 캘린더 아래 세 단추(.cab-b)와 같은 부품으로 한 줄
+    // 2026-12-01 사장님 「캘린더 밑 3개랑 똑같이해 · 알람은 이제 앱에서 마이페이지에서 설정함 되니까」 — 같은 세 단추·같은 함수, 알림 단추 없음, 찜 0개면 줄 없음
+    const wrow = WISH.size ? '<div class="cab-row"><button type="button" class="cab-b" onclick="exportWishIcs()">캘린더 추가</button><button type="button" class="cab-b" id="wishImgBtn" onclick="_wishCalImg(this)">사진 저장</button><button type="button" class="cab-b" onclick="shareMyCal()">공유</button></div>' : '';
+    void banner; void icsBtn;
+    const banner2 = loginStripHtml() + wrow;   // 로그인 권유는 시트 대신 이 조용한 띠로
     if(!WISH.size){
-      el.innerHTML=_sortChipsHtml()+banner+`<div class="empty">아직 찜한 공구가 없어요 💜<br><span style="font-size:12px;color:#bbb">공구 카드의 하트를 눌러 찜해보세요</span></div>`;
+      el.innerHTML=_sortChipsHtml()+wrow+`<div class="empty">아직 찜한 공구가 없어요 💜<br><span style="font-size:12px;color:#bbb">공구 카드의 하트를 눌러 찜해보세요</span></div>`;
       return;
     }
     const pool=DATA.concat(_wishExtra.filter(x=>!DATA.some(d=>d.id===x.id)));
@@ -6062,10 +6260,20 @@ function pickCalDay(ds){
   const[,mo,dy]=ds.split('-');
   document.getElementById('selTitle').textContent=`${+mo}월 ${+dy}일 공구 목록`;
   // 캘린더 날짜 기준으로 D-day 계산
-  let h = evs.length
-    ? evs.map(item=>renderCard(item,ds)).join('')
-    : `<div class="empty" style="padding:16px 0">이 날은 ${calMine?'찜한 공구 오픈이':'공구 일정이'} 없어요</div>`;
-  if(ends.length) h += `<div class="wish-sec" style="color:#C0361F">오늘 마감</div>` + ends.map(item=>renderCard(item,ds)).join('');
+  let h;
+  if(calMine){   // 2026-12-01: 내 찜 달력은 그날 오픈 → 그날 진행 중 → 그날 마감 순으로 다 보여 준다(막대가 걸친 날인데 「없어요」가 뜨던 것)
+    const mids=calPool().filter(item=>!item.always&&item.openDate<ds&&realEnd(item)>ds).sort(cmpDatePartner);
+    const endLb=(ds===todayStr)?'오늘 마감':'이 날 마감';
+    h='';
+    if(evs.length) h+=((mids.length||ends.length)?`<div class="wish-sec">${ds===todayStr?'오늘 오픈':'이 날 오픈'}</div>`:'')+evs.map(item=>renderCard(item,ds)).join('');
+    if(mids.length) h+=`<div class="wish-sec">진행 중</div>`+mids.map(item=>renderCard(item,ds)).join('');
+    if(ends.length) h+=`<div class="wish-sec" style="color:#C0361F">${endLb}</div>`+ends.map(item=>renderCard(item,ds)).join('');
+    if(!h) h=`<div class="empty" style="padding:16px 0">이 날은 찜한 공구가 없어요</div>`;
+  } else {
+    h = evs.length
+      ? evs.map(item=>renderCard(item,ds)).join('')
+      : `<div class="empty" style="padding:16px 0">이 날은 공구 일정이 없어요</div>`;
+  }
   document.getElementById('selCards').innerHTML=h;
   document.getElementById('selBox').style.display='block';
   setTimeout(()=>document.getElementById('selBox').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
@@ -6590,6 +6798,22 @@ function _calImgOverlay(url){
   const close=()=>{ try{ URL.revokeObjectURL(url); }catch(_){} ov.remove(); };
   ov.querySelector('button').onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
   document.body.appendChild(ov);
+}
+async function _wishCalImg(b){
+  const cv=document.getElementById('calView'); if(!cv) return;
+  const was={mine:calMine, sh:_calShared, on:cv.classList.contains('on'), st:cv.getAttribute('style')||''};
+  const t0=b?b.textContent:''; if(b){ b.textContent='만드는 중…'; b.disabled=true; }
+  try{
+    calMine=true; _calShared=null; try{ fetchWishExtra(); }catch(_){}
+    if(!was.on){ cv.style.cssText='position:fixed;left:-10000px;top:0;width:'+Math.min(innerWidth,480)+'px;'; cv.classList.add('on'); }
+    buildCalendar(); await new Promise(r=>setTimeout(r,60));
+    await saveCalImage();
+  }finally{
+    calMine=was.mine; _calShared=was.sh;
+    if(!was.on){ cv.classList.remove('on'); cv.setAttribute('style',was.st); }
+    try{ buildCalendar(); }catch(_){}
+    if(b){ b.textContent=t0; b.disabled=false; }
+  }
 }
 async function saveCalImage(){
   const btn=document.getElementById('calImgBtn'); const box=document.querySelector('#calView .cal-box'); if(!box) return;
@@ -13393,5 +13617,72 @@ async function registerKeywordAlertFromSearch(kw) {
 
 <!-- 시안 비교 막대 제거(사장님 2026-11-11 「라이브 하단에 1안 2안 뜨는 건 뭐야? 없애」) — 손님 화면에 시안 고르는 막대가 나갔다. 확정 시안(2안)으로 고정 -->
 
+<style id="gg-thumb-css">
+/* 공구 카드 사진 — 공구픽 오더 2026-11-30 §2-2 P0-1 (76px 사진 · 위아래 8 · 모서리 12 · 배지 20px) */
+.card.has-th{padding:7px 52px 7px 80px!important;height:76px;display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box;overflow:hidden}
+.card.has-th .card-top{display:none!important}   /* 60px 칸엔 분류 줄까지 못 들어간다 — 분류는 칸 색·아이콘으로 */
+.gth{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.gth::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(25,25,25,.05);pointer-events:none}
+.gth>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gth:not(.ph) .gth-av{display:none}
+.gth-av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);font-size:13px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gth-av img{width:100%;height:100%;object-fit:cover;display:block}
+.gth.ph .gth-av{margin-top:16px}
+.gth-av svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}   /* 사진 없는 칸: 배지(위 6~26px)에 안 가리게 아래로 */
+.gth-b{position:absolute;left:4px;top:4px;z-index:2;height:18px;padding:0 4px;border-radius:5px;font-size:10px;font-weight:800;line-height:1;display:flex;align-items:center;white-space:nowrap;letter-spacing:-.02em}
+.b-urgent{background:#E8445A;color:#fff}
+.b-soon{background:#FDECEF;color:#E8445A;box-shadow:inset 0 0 0 1px #F3C7C2}
+.b-up{background:#7C54C4;color:#fff}
+.b-n{background:rgba(25,25,25,.78);color:#fff}
+.b-end{background:#999;color:#fff}
+.card.has-th .card-name{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25!important;padding-right:0!important;word-break:keep-all;overflow-wrap:anywhere}
+.card.has-th .card-sellerline{padding-right:0!important}
+.card.has-th .card-right{display:none}
+.card-price{font-size:12px;font-weight:800;color:#6B45B3;margin-right:6px}
+.card-price em{font-style:normal;font-size:11px;font-weight:700;color:#E8445A;margin-right:3px}
+.card.wended .gth{filter:grayscale(.6);opacity:.55}
+</style>
+<style id="rk-css">
+/* TOP100 랭킹 시안 — 여백 0-G(S1 좌우 20 · 줄 사이 8 · 섹션 32) · 글자는 지금 카드 그대로(상품명 13.5/700 · 보조 11.5) · 색 0-DS */
+.rk-hd{display:flex;align-items:center;gap:6px;margin:6px 0 12px}
+.rk-hd b{font-size:16px;font-weight:700;color:#191F28;letter-spacing:-.02em}
+.rk-n{font-size:13px;font-weight:700;color:#7C54C4}
+.rk-tog{margin-left:auto;display:flex;background:#F2F4F6;border-radius:100px;padding:2px;height:30px;box-sizing:border-box}
+.rk-tog button{border:0;background:none;width:32px;height:26px;border-radius:100px;display:flex;align-items:center;justify-content:center;color:#8B95A1;padding:0;cursor:pointer}
+.rk-tog button.on{background:#fff;color:#7C54C4;box-shadow:0 1px 3px rgba(25,31,40,.12)}
+.rk-tog svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 안 A — 국민템랭킹 줄: 순위 28 · 사진 64 · 사이 12 · 줄 높이 80(위아래 8) · 줄 사이 상자 없이 여백 */
+.rk-list{display:flex;flex-direction:column;gap:4px;padding-bottom:24px}
+.rkr{position:relative;display:grid;grid-template-columns:32px 64px minmax(0,1fr) 40px;align-items:center;column-gap:12px;min-height:80px;padding:8px 0;box-sizing:border-box;cursor:pointer}
+.rkr:active{transform:scale(.99)}
+.rk-list.box{gap:6px}
+.rk-list.box .rkr{background:#fff;border:1px solid #EDE8F3;border-radius:12px;padding:8px 4px 8px 10px;column-gap:10px;grid-template-columns:32px 60px minmax(0,1fr) 40px;min-height:78px}
+.rk-list.box .rkr.pt{background:#F0E6FA;border-color:#C9A8E8}
+.rkr-no{font-size:17px;font-weight:800;color:#191F28;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rkr-no.t{color:#7C54C4}
+.rkr-ph{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F5F6F8}
+.rk-list.box .rkr-ph{width:60px;height:60px}
+.rkr-ph::after,.rkg-ph::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(25,25,25,.05);pointer-events:none}
+.rkr-ph>img,.rkg-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rk-av{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rk-av img{width:100%;height:100%;object-fit:cover}.rk-av svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rkr-tx{min-width:0;display:flex;flex-direction:column;gap:4px}
+.rkr-nm{font-size:13.5px;font-weight:700;color:#191F28;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.rkr-sub{display:flex;gap:6px;font-size:11.5px;color:#8B95A1;white-space:nowrap;overflow:hidden;min-width:0}
+.rk-sl{color:#5b4ba8;font-weight:700;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.rk-dd{flex:none}.rk-u{color:#E8445A;font-weight:700}
+.rkr-ht.wbtn{position:static;width:40px;height:40px;border:0;border-left:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+/* 안 B — 「이런 상품 찾으셨나요?」 3열: 칸 사이 10 · 줄 사이 20 · 사진↔이름 8 */
+.rk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;padding-bottom:24px}
+body.native-app .rk-list,body.native-app .rk-grid{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}   /* 앱: 하단 탭바·+ 단추 위로 마지막 줄을 올린다(375 실측으로 정함) */
+.rkg{min-width:0;cursor:pointer}.rkg:active{transform:scale(.98)}
+.rkg-ph{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F5F6F8}
+.rkg-ph .rk-av{width:40px;height:40px}.rkg-ph .rk-av svg{width:20px;height:20px}
+.rkg-no{position:absolute;left:6px;top:6px;z-index:2;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:rgba(25,25,25,.78);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.rkg-no.t{background:#7C54C4}
+.rkg-nm{font-size:13.5px;font-weight:700;color:#191F28;line-height:1.25;margin:8px 1px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+.rkg-nm{height:34px}   /* 이름이 1줄이어도 셀러 줄 위치 같게(13.5×1.25×2) */
+.rkg-sl{font-size:11.5px;color:#8B95A1;margin:0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
 </body>
 </html>

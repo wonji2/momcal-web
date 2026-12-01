@@ -795,14 +795,14 @@ body.sheet-open{ overscroll-behavior-y: none; }
 #topZone .nx-head{margin:0 0 12px}
 /* 메인 구역 사이 간격 통일(2026-12-01): 스포 → 광고 배너 → 이웃셀러 → TOP 100, 사이 32px */
 #subZone,#sellerZone,#topZone{margin-top:32px;padding-top:0;padding-bottom:0}
-#slimAdSlot{margin-top:32px;padding:0 16px!important}
+#nextZone + #slimAdSlot{margin-top:32px;padding:0 16px!important}
 body[data-ct="hotdeal"] #topZone,body[data-ct="sale"] #topZone,body[data-ct="community"] #topZone,body[data-ct="mypage"] #topZone{display:none!important}
 #nextZone{padding-bottom:0}#nextZone .nx-dots{margin-bottom:0}
 #topZone .tz-scroll{padding-bottom:0}
 /* 세 구역 카드 높이 통일(2026-12-01): 보증 배너 사진 = 스포 카드 = TOP 100 사진 */
 :root{--zc:124px}
 #mainSlider .main-slide-inner{aspect-ratio:auto;height:140px}   /* 보증 배너: 폭은 원래대로 한 쪽에 두 장, 높이만 140 */
-body.mc-top-wait .main-slider-wrap{min-height:181px}
+body.mc-top-wait .main-banner-section .main-slider-wrap{min-height:181px}
 #nextZone .nxd{height:var(--zc)}
 #topZone .tz-scroll{gap:9px}
 #topZone .tzc{flex:0 0 var(--zc)}
