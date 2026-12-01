@@ -9503,7 +9503,7 @@ function _nxAutoStart(sc){
     if(document.querySelector('#nxdAsk.open, #nextSheet.open')) return;
     const r=sc.getBoundingClientRect(); if(!r.width || r.bottom<0 || r.top>innerHeight) return;   // 화면 밖이면 그대로
     const k=_nxPage(); _nxGo(k>=n-1?0:k+1);
-  },1800);   // 2026-12-01 사장님 「좀 더 빨리 넘어가게」 2.5초→1.8초 · 2026-11-22 사장님 「방장보증배너보다 오픈알림 배너가 더 빨리 넘어가게」 — 메인배너(_mainTimer)는 4초 그대로, 이 띠만 2.5초
+  },2000);   // 2026-12-01 사장님 「넘어가는 건 2초로 해」(1.8초 판 정정) · 「좀 더 빨리 넘어가게」 2.5초→ · 2026-11-22 사장님 「방장보증배너보다 오픈알림 배너가 더 빨리 넘어가게」 — 메인배너(_mainTimer)는 4초 그대로, 이 띠만 2.5초
 }
 function renderNextGonggu(){
   const zone=document.getElementById('nextZone'); if(!zone) return;
