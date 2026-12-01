@@ -3104,13 +3104,11 @@ window.slimAdClick=function(id){
   </div>
   <div class="my-card">
     <div class="my-sec">내 활동</div>
-    <div class="my-row my-rw"><button type="button" class="my-rwm" onclick="window._myBack=1;goCalMine()"><span class="my-ico">📅</span><span class="my-lab">내 공구 캘린더</span></button><button type="button" class="my-pill" onclick="shareMyCal()">공유</button></div>
-    <button type="button" class="my-row" onclick="exportWishIcs()"><span class="my-ico">📥</span><span class="my-lab">내 폰 캘린더에 저장</span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" onclick="myWishList()"><span class="my-ico">💜</span><span class="my-lab">내 찜 관리</span><span class="my-arr">›</span></button>
   </div>
   <div class="my-card">
     <div class="my-sec">설정과 알림</div>
     <button type="button" class="my-row" onclick="myNotiDetail()"><span class="my-ico">🔔</span><span class="my-lab">알림 설정</span><span class="my-sub" id="myNotiSub"></span><span class="my-arr">›</span></button>
-    <div id="myPermSlot"></div>
     <button type="button" class="my-row" id="myCafeRow" style="display:none" onclick="cuOpenPick()"><span class="my-ico">☕</span><span class="my-lab">카페 글 여는 곳</span><span class="my-sub" id="myCafeSub"></span><span class="my-arr">›</span></button>
     <button type="button" class="my-row" onclick="myRefresh()"><span class="my-ico">🧹</span><span class="my-lab">화면 새로 받기</span><span class="my-arr">›</span></button>
   </div>
@@ -11059,6 +11057,9 @@ function _cuOpenPaint(){ const r=document.getElementById('myCafeRow'); if(!r) re
 // 화면이 안 가려졌으면(앱이 안 열림) 다음 길
 function _cuIfStay(ms,next){ let seen=false; const v=()=>{ if(document.hidden) seen=true; }, h=()=>{ seen=true; }; document.addEventListener('visibilitychange',v); window.addEventListener('pagehide',h); setTimeout(()=>{ document.removeEventListener('visibilitychange',v); window.removeEventListener('pagehide',h); if(!seen && !document.hidden) next(); },ms); }
 function _cuIframe(src){ try{ const f=document.createElement('iframe'); f.style.display='none'; f.src=src; document.body.appendChild(f); setTimeout(()=>{ try{ f.remove(); }catch(_){} },1500); }catch(_){} }
+// 카페 주소 → 네이버 카페 앱 스킴(글 보기·글쓰기·카페 첫 화면). 카페 이름은 주소에서, 못 읽으면 momcal
+function _cuCafeScheme(u){ let cafe='momcal', art='', menu=''; try{ const p=u.pathname, q=u.searchParams; const m1=p.match(/^\/([A-Za-z0-9_-]+)\/(\d+)\/?$/), m2=p.match(/\/articles\/(\d+)/); const mc=p.match(/^\/([A-Za-z0-9_-]+)(?:\/|$)/); if(mc && !/^(ca-fe|f-e|ArticleRead|ArticleList)/.test(mc[1])) cafe=mc[1]; art=(m1&&m1[2])||(m2&&m2[1])||q.get('articleid')||q.get('articleId')||''; menu=q.get('menuId')||q.get('search.menuid')||''; if(/write/i.test(p)) return 'navercafe://write?cafeUrl='+cafe+(menu?'&menuId='+menu:''); }catch(_){}
+  return art?('navercafe://read?cafeUrl='+cafe+'&articleId='+art):('navercafe://cafe?cafeUrl='+cafe); }
 function _cuNav(x){ location.href=x; }   // 이동 한 곳(시험에서 가로챈다)
 function _cuOpenRun(k,url,env,id){
   const u=new URL(url, location.href), enc=encodeURIComponent(u.href), br=String(env).split('|')[2], P=window._mcNative&&window._mcNative();
@@ -11067,7 +11068,11 @@ function _cuOpenRun(k,url,env,id){
   const naverI=fb=>'intent://inappbrowser?url='+enc+'&target=new&version=6#Intent;scheme=naversearchapp;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.search;S.browser_fallback_url='+encodeURIComponent(fb)+';end';
   try{ localStorage.setItem('mc_scroll_at', JSON.stringify({y: window.scrollY||0, t: Date.now()})); }catch(_){}
   if(P){   // 안드로이드 앱: 앱 코드(LinkRouter)가 intent 를 연다 — 카페 앱이 없으면 https 로 → 네이버 앱 → 앱 안 브라우저
-    if(k==='cafeapp'){ P.open({url:cafeI(u.href)}).catch(()=>openLink(u.href)); return; }
+    // 2026-12-01: intent·https 길은 앱이 「깔려 있나」 확인에 실패하면 기본 브라우저(모바일 웹)로 갔다 → 확인 없이 여는 앱 스킴으로 먼저, 2초 안에 화면이 안 넘어가면 다음 길
+    const naverS='naversearchapp://inappbrowser?url='+enc+'&target=new&version=6';
+    const go=x=>{ try{ P.open({url:x}).catch(()=>{}); }catch(_){} };
+    if(k==='cafeapp'){ go(_cuCafeScheme(u)); _cuIfStay(2000,()=>{ go(naverS); _cuIfStay(2000,()=>openLink(u.href)); }); return; }
+    if(k==='naverapp'){ go(naverS); _cuIfStay(2000,()=>openLink(u.href)); return; }
     openLink(u.href); return;
   }
   const inapp=['kakao','insta','threads','fb','line','wv'].includes(br);
@@ -13073,7 +13078,7 @@ function myNotiDetail(){
   var p=notiPrefs();
   var kwN=0; try{ kwN=(window.getKwAlarms?getKwAlarms():[]).filter(function(a){ return a && a.kw; }).length; }catch(_){}
   var h='<div class="my-card"><button type="button" class="my-row" onclick="mySubClose();openNotiCenterSheet(\'kw\')"><span class="my-ico">🔎</span><span class="my-lab">키워드 알림 설정</span><span class="my-sub">'+(kwN?kwN+"개":"")+'</span><span class="my-arr">›</span></button></div><div class="my-card">'+MY_KINDS.map(function(x){ return '<label class="my-row my-tg"><span class="my-lab">'+x[1]+'<small>'+x[2]+'</small></span><input type="checkbox" class="my-sw" data-k="'+x[0]+'"'+(p[x[0]]?" checked":"")+' onchange="myPrefSet(this.dataset.k,this.checked,this)"></label>'; }).join("")+'</div>'
-    +myQuietCard(p)+'<div class="my-card">'+myPermRow()+mySoundRow()+'</div><div class="my-note">밤 9시 ~ 아침 9시에는 알림을 보내지 않아요</div>';
+    +myQuietCard(p)+'<div class="my-card">'+myPermRow()+'</div><div class="my-note">밤 9시 ~ 아침 9시에는 알림을 보내지 않아요</div>';
   mySub("알림 및 키워드 설정", h); myPermPaint(); try{ trackEvent("my_open","noti"); }catch(_){}
 }
 // 내 공구 캘린더 속 화면 — 보기 · 친구 공유 · 내 폰 저장(.ics)
@@ -13097,7 +13102,7 @@ function myDoc(file, title){
 function myDocLoad(f){ try{ var d=f.contentDocument, s=d.createElement("style"); s.textContent=".back{display:none!important}"; d.head.appendChild(s); }catch(_){} }
 function mySettings(){
   var inn=false; try{ inn=isLoggedIn(); }catch(_){}
-  var h='<div class="my-card">'+myPermRow()+'<button type="button" class="my-row" onclick="myRefresh()"><span class="my-ico">🧹</span><span class="my-lab">화면 새로 받기</span><span class="my-arr">›</span></button></div>'
+  var h='<div class="my-card"><button type="button" class="my-row" onclick="myRefresh()"><span class="my-ico">🧹</span><span class="my-lab">화면 새로 받기</span><span class="my-arr">›</span></button></div>'
     +'<div class="my-card"><div class="my-sec">계정</div>'+(inn
       ?'<button type="button" class="my-row" onclick="mySubClose();kkoLogout()"><span class="my-ico">🚪</span><span class="my-lab">로그아웃</span><span class="my-arr">›</span></button><button type="button" class="my-row my-out" onclick="mySubClose();openWithdrawSheet()"><span class="my-ico">⚠️</span><span class="my-lab">회원 탈퇴</span><span class="my-arr">›</span></button>'
       :'<button type="button" class="my-row" onclick="mySubClose();openLoginSheet()"><span class="my-ico">🔑</span><span class="my-lab">로그인</span><span class="my-arr">›</span></button>')+'</div>';
@@ -13107,7 +13112,12 @@ function mySettings(){
 function myRefresh(){ var go=function(){ try{ trackEvent("my_refresh",""); }catch(_){} mcToast("새로 받는 중…"); setTimeout(function(){ location.reload(); }, 500); }; try{ if(window.caches && caches.keys){ caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(go, go); return; } }catch(_){} go(); }
 function myWishList(){ try{ window._myBack=1; switchContent("gonggu"); switchTab("list"); if(fSt!=="wish") toggleStab("wish", document.getElementById("stab-wish")); mcScrollToContent(); }catch(e){ try{ console.error(e); }catch(_){} } }
 function myKakao(){ try{ trackEvent("my_kakao",""); }catch(_){} openLink("https://pf.kakao.com/_zGfxnX/chat"); }
-function myMail(){ var a="app@momcalendar.com"; try{ trackEvent("my_mail",""); }catch(_){} try{ navigator.clipboard.writeText(a).then(function(){ mcToast("복사했어요 "+a); }, function(){ shareFallback(a); }); }catch(_){ shareFallback(a); } }
+function myMail(){ var a="app@momcalendar.com", u="mailto:"+a; try{ trackEvent("my_mail",""); }catch(_){}
+  // 2026-12-01 사장님 「앱문의메일 누르면 그 주소로 메일 바로 켜지게」 — 메일 앱을 연다. 1.5초 안에 화면이 안 넘어가면(메일 앱 없음) 주소를 복사해 알린다
+  var seen=false, v=function(){ if(document.hidden) seen=true; }; document.addEventListener("visibilitychange",v); window.addEventListener("pagehide",function(){ seen=true; },{once:true});
+  try{ var P=window._mcNative&&window._mcNative(); if(P&&P.open){ P.open({url:u}).catch(function(){}); } else { location.href=u; } }catch(_){ try{ location.href=u; }catch(__){} }
+  setTimeout(function(){ document.removeEventListener("visibilitychange",v); if(seen||document.hidden) return; try{ navigator.clipboard.writeText(a).then(function(){ mcToast("메일 주소를 복사했어요\n"+a); }, function(){ shareFallback(a); }); }catch(_){ shareFallback(a); } },1500);
+}
 // 서버 기기 표에 아직 없는 기기(알림 켜기 전)는 rows 0 → 표시를 남겨 두고 화면을 열 때 다시 보낸다(6시간에 한 번)
 function myPrefMark(n){ try{ localStorage.setItem("mc_noti_prefs_ok", n>0?"1":"0"); }catch(_){} }
 function myPrefResync(){ try{ if(localStorage.getItem("mc_noti_prefs_ok")!=="0" || !localStorage.getItem(MY_PREF_K)) return; var at=parseInt(localStorage.getItem("mc_noti_prefs_try")||"0",10)||0; if(Date.now()-at<21600000) return; localStorage.setItem("mc_noti_prefs_try", String(Date.now()));
