@@ -521,7 +521,7 @@ body.srch-suggest #searchDrop{display:block}
 #calCatRow{margin:0 12px 2px;overflow:visible}
 #calCatRow .gs-chips{margin:0;flex:1}
 .cal-catrow::-webkit-scrollbar{display:none}
-#icsBar{gap:8px;margin:12px 12px 0}
+#icsBar{gap:8px;margin:12px 12px 10px}
 .cab-b{flex:1 1 0;min-width:0;height:44px;border:0;border-radius:100px;background:#F6F3FA;color:#6B45B3;font-size:13px;font-weight:700;font-family:inherit;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s ease}
 .cab-b:active{transform:scale(.97);background:#F0E6FA}
 .cab-b:disabled{color:#8B95A1}
@@ -2904,6 +2904,12 @@ window.slimAdClick=function(id){
   <!-- 2026-11-24 「전체 / 내 찜만」 큰 토글 줄은 없앴다 → 아래 분류 줄의 [내 찜] 단추가 같은 일(setCalMine) -->
   <!-- 2026-11-24 사장님 「리스트에서 선택형으로 하는 거 동일하게」 — 리스트와 같은 [대분류 ⌄] 단추·목록(gsOpen 'cmaj'). 그리는 곳 _calCatPaint -->
   <div class="cal-catrow" id="calCatRow"><div class="gs-chips gs-bar" id="calCatBar" role="group" aria-label="분류"></div></div>
+  <!-- 2026-12-01 사장님 「캘린더로 해도 버튼 3개가 위로 뜨게」 — 달력 아래에 있던 세 단추를 달력 위로 -->
+  <div id="icsBar" style="display:none">
+    <button type="button" class="cab-b" onclick="exportWishIcs()">캘린더 추가</button>
+    <button type="button" class="cab-b" id="calImgBtn" onclick="saveCalImage()">사진 저장</button>
+    <button type="button" class="cab-b" id="calShareBtn" onclick="shareMyCal()">공유</button>
+  </div>
   <div class="cal-box">
     <div class="cal-head">
       <!-- 2026-11-01 사장님: 네모 상자형 < 2026.11 오늘 > 대신 좌측 큰 「11월」 + 오른쪽 ◀ 오늘 ▶ -->
@@ -2914,11 +2920,6 @@ window.slimAdClick=function(id){
   </div>
   <!-- 캘린더와 카드 사이: 찜한 공구를 폰 캘린더로 내보내기 -->
   <!-- 2026-11-24 사장님 「텍스트 다 줄이고 심플 버튼으로 캘린더 추가 / 사진 저장 / 공유 이렇게만」 — 한 줄 세 칸, 연보라 보조 단추. 누르면 하던 그대로(exportWishIcs·saveCalImage·shareMyCal) -->
-  <div id="icsBar" style="display:none">
-    <button type="button" class="cab-b" onclick="exportWishIcs()">캘린더 추가</button>
-    <button type="button" class="cab-b" id="calImgBtn" onclick="saveCalImage()">사진 저장</button>
-    <button type="button" class="cab-b" id="calShareBtn" onclick="shareMyCal()">공유</button>
-  </div>
   <div class="sel-box" id="selBox" style="display:none">
     <div class="sel-title" id="selTitle"></div>
     <div id="selCards"></div>
@@ -6506,10 +6507,20 @@ function pickCalDay(ds){
   const[,mo,dy]=ds.split('-');
   document.getElementById('selTitle').textContent=`${+mo}월 ${+dy}일 공구 목록`;
   // 캘린더 날짜 기준으로 D-day 계산
-  let h = evs.length
-    ? evs.map(item=>renderCard(item,ds)).join('')
-    : `<div class="empty" style="padding:16px 0">이 날은 ${calMine?'찜한 공구 오픈이':'공구 일정이'} 없어요</div>`;
-  if(ends.length) h += `<div class="wish-sec" style="color:#C0361F">오늘 마감</div>` + ends.map(item=>renderCard(item,ds)).join('');
+  let h;
+  if(calMine){   // 2026-12-01: 내 찜 달력은 그날 오픈 → 그날 진행 중 → 그날 마감 순으로 다 보여 준다(막대가 걸친 날인데 「없어요」가 뜨던 것)
+    const mids=calPool().filter(item=>!item.always&&item.openDate<ds&&realEnd(item)>ds).sort(cmpDatePartner);
+    const endLb=(ds===todayStr)?'오늘 마감':'이 날 마감';
+    h='';
+    if(evs.length) h+=((mids.length||ends.length)?`<div class="wish-sec">${ds===todayStr?'오늘 오픈':'이 날 오픈'}</div>`:'')+evs.map(item=>renderCard(item,ds)).join('');
+    if(mids.length) h+=`<div class="wish-sec">진행 중</div>`+mids.map(item=>renderCard(item,ds)).join('');
+    if(ends.length) h+=`<div class="wish-sec" style="color:#C0361F">${endLb}</div>`+ends.map(item=>renderCard(item,ds)).join('');
+    if(!h) h=`<div class="empty" style="padding:16px 0">이 날은 찜한 공구가 없어요</div>`;
+  } else {
+    h = evs.length
+      ? evs.map(item=>renderCard(item,ds)).join('')
+      : `<div class="empty" style="padding:16px 0">이 날은 공구 일정이 없어요</div>`;
+  }
   document.getElementById('selCards').innerHTML=h;
   document.getElementById('selBox').style.display='block';
   setTimeout(()=>document.getElementById('selBox').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
