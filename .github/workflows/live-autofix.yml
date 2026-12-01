@@ -45,7 +45,7 @@ jobs:
         run: |
           if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
           rm -rf _code
-          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ /daily/_alert.txt /daily/alert.json /daily/search_terms.json /data/offline_sales_aff.json /daily/cardnews/queue.json >> .git/info/exclude
           mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
       - uses: actions/setup-node@v4
         if: steps.mode.outputs.server == '1'

@@ -24,8 +24,8 @@ jobs:
           export WEB_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           cat > "$RUNNER_TEMP/sync.sh" <<'SYNC_END'
           set -euo pipefail
-          ALLOW='^(\.well-known/|banners/|c/|d/|daily/|data/|deal/|event/|g/|gg/|intro/|m/|p/|prize/|s/|sale/)|^[^/]+\.(html|xml|txt|json|png|jpg|jpeg|webp|ico|js|webmanifest)$|^\.nojekyll$'
-          DENY='^daily/.*\.txt$|^register-plan-test\.html$'
+          ALLOW='^(\.well-known/|banners/|c/|d/|daily/|data/|deal/|event/|g/|gg/|intro/|m/|p/|prize/|s/|sale/)|^[^/]+\.(html|xml|txt|json|png|jpg|jpeg|webp|ico|js|webmanifest|svg|gif|css)$|^\.nojekyll$'
+          DENY='^daily/.*\.txt$|^register-plan-test\.html$|^daily/(alert|search_terms)\.json$|^data/offline_sales_aff\.json$|^daily/cardnews/queue\.json$|^(g|gg|s|p|c|m|d|daily|banners|data|deal|event|intro|prize|sale)/.*\.(md|sql|mjs|cjs|py|sh|ps1|env|ts|bat|log|tsv|csv)$'
           export ALLOW DENY LC_ALL=C
           D=$(mktemp -d); cd "$D"
           git init -q r; cd r
