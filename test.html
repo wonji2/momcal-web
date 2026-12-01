@@ -3103,14 +3103,9 @@ window.slimAdClick=function(id){
     </div>
   </div>
   <div class="my-card">
-    <div class="my-sec">내 활동</div>
     <button type="button" class="my-row" onclick="myWishList()"><span class="my-ico">💜</span><span class="my-lab">내 찜 관리</span><span class="my-arr">›</span></button>
-  </div>
-  <div class="my-card">
-    <div class="my-sec">설정과 알림</div>
     <button type="button" class="my-row" onclick="myNotiDetail()"><span class="my-ico">🔔</span><span class="my-lab">알림 설정</span><span class="my-sub" id="myNotiSub"></span><span class="my-arr">›</span></button>
-    <button type="button" class="my-row" id="myCafeRow" style="display:none" onclick="cuOpenPick()"><span class="my-ico">☕</span><span class="my-lab">카페 글 여는 곳</span><span class="my-sub" id="myCafeSub"></span><span class="my-arr">›</span></button>
-    <button type="button" class="my-row" onclick="myRefresh()"><span class="my-ico">🧹</span><span class="my-lab">화면 새로 받기</span><span class="my-arr">›</span></button>
+    <button type="button" class="my-row" id="myCafeRow" style="display:none" onclick="cuOpenPick()"><span class="my-ico">☕</span><span class="my-lab">커뮤니티</span><span class="my-sub" id="myCafeSub"></span><span class="my-arr">›</span></button>
   </div>
   <div class="my-card">
     <div class="my-sec">안내와 문의</div>
@@ -11058,8 +11053,8 @@ function _cuOpenPaint(){ const r=document.getElementById('myCafeRow'); if(!r) re
 function _cuIfStay(ms,next){ let seen=false; const v=()=>{ if(document.hidden) seen=true; }, h=()=>{ seen=true; }; document.addEventListener('visibilitychange',v); window.addEventListener('pagehide',h); setTimeout(()=>{ document.removeEventListener('visibilitychange',v); window.removeEventListener('pagehide',h); if(!seen && !document.hidden) next(); },ms); }
 function _cuIframe(src){ try{ const f=document.createElement('iframe'); f.style.display='none'; f.src=src; document.body.appendChild(f); setTimeout(()=>{ try{ f.remove(); }catch(_){} },1500); }catch(_){} }
 // 카페 주소 → 네이버 카페 앱 스킴(글 보기·글쓰기·카페 첫 화면). 카페 이름은 주소에서, 못 읽으면 momcal
-function _cuCafeScheme(u){ let cafe='momcal', art='', menu=''; try{ const p=u.pathname, q=u.searchParams; const m1=p.match(/^\/([A-Za-z0-9_-]+)\/(\d+)\/?$/), m2=p.match(/\/articles\/(\d+)/); const mc=p.match(/^\/([A-Za-z0-9_-]+)(?:\/|$)/); if(mc && !/^(ca-fe|f-e|ArticleRead|ArticleList)/.test(mc[1])) cafe=mc[1]; art=(m1&&m1[2])||(m2&&m2[1])||q.get('articleid')||q.get('articleId')||''; menu=q.get('menuId')||q.get('search.menuid')||''; if(/write/i.test(p)) return 'navercafe://write?cafeUrl='+cafe+(menu?'&menuId='+menu:''); }catch(_){}
-  return art?('navercafe://read?cafeUrl='+cafe+'&articleId='+art):('navercafe://cafe?cafeUrl='+cafe); }
+function _cuCafeScheme(u){ let cafe='momcal', art='', menu=''; try{ const p=u.pathname, q=u.searchParams; const m1=p.match(/^\/([A-Za-z0-9_-]+)\/(\d+)\/?$/), m2=p.match(/\/articles\/(\d+)/); const mc=p.match(/^\/([A-Za-z0-9_-]+)(?:\/|$)/); if(mc && !/^(ca-fe|f-e|ArticleRead|ArticleList)/.test(mc[1])) cafe=mc[1]; art=(m1&&m1[2])||(m2&&m2[1])||q.get('articleid')||q.get('articleId')||''; menu=q.get('menuId')||q.get('search.menuid')||''; if(/write/i.test(p)) return 'navercafe://write?cafeUrl='+cafe+(menu?'&menuId='+menu:'')+'&appId=com.wantsb.momcalendar'; }catch(_){}
+  return (art?('navercafe://read?cafeUrl='+cafe+'&articleId='+art):('navercafe://cafe?cafeUrl='+cafe))+'&appId=com.wantsb.momcalendar'; }
 function _cuNav(x){ location.href=x; }   // 이동 한 곳(시험에서 가로챈다)
 function _cuOpenRun(k,url,env,id){
   const u=new URL(url, location.href), enc=encodeURIComponent(u.href), br=String(env).split('|')[2], P=window._mcNative&&window._mcNative();
@@ -13102,8 +13097,7 @@ function myDoc(file, title){
 function myDocLoad(f){ try{ var d=f.contentDocument, s=d.createElement("style"); s.textContent=".back{display:none!important}"; d.head.appendChild(s); }catch(_){} }
 function mySettings(){
   var inn=false; try{ inn=isLoggedIn(); }catch(_){}
-  var h='<div class="my-card"><button type="button" class="my-row" onclick="myRefresh()"><span class="my-ico">🧹</span><span class="my-lab">화면 새로 받기</span><span class="my-arr">›</span></button></div>'
-    +'<div class="my-card"><div class="my-sec">계정</div>'+(inn
+  var h='<div class="my-card"><div class="my-sec">계정</div>'+(inn
       ?'<button type="button" class="my-row" onclick="mySubClose();kkoLogout()"><span class="my-ico">🚪</span><span class="my-lab">로그아웃</span><span class="my-arr">›</span></button><button type="button" class="my-row my-out" onclick="mySubClose();openWithdrawSheet()"><span class="my-ico">⚠️</span><span class="my-lab">회원 탈퇴</span><span class="my-arr">›</span></button>'
       :'<button type="button" class="my-row" onclick="mySubClose();openLoginSheet()"><span class="my-ico">🔑</span><span class="my-lab">로그인</span><span class="my-arr">›</span></button>')+'</div>';
   mySub("설정", h); myPermPaint(); try{ trackEvent("my_open","settings"); }catch(_){}
