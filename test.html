@@ -11071,8 +11071,9 @@ function _cuOpenRun(k,url,env,id){
     // 2026-12-01: intent·https 길은 앱이 「깔려 있나」 확인에 실패하면 기본 브라우저(모바일 웹)로 갔다 → 확인 없이 여는 앱 스킴으로 먼저, 2초 안에 화면이 안 넘어가면 다음 길
     const naverS='naversearchapp://inappbrowser?url='+enc+'&target=new&version=6';
     const go=x=>{ try{ P.open({url:x}).catch(()=>{}); }catch(_){} };
-    if(k==='cafeapp'){ go(_cuCafeScheme(u)); _cuIfStay(2000,()=>{ go(naverS); _cuIfStay(2000,()=>openLink(u.href)); }); return; }
-    if(k==='naverapp'){ go(naverS); _cuIfStay(2000,()=>openLink(u.href)); return; }
+    const isWrite=u.pathname.toLowerCase().indexOf('/articles/write')>=0;   // 글쓰기 화면 주소는 카페 앱이 못 받는다(「지원하지 않는 요청입니다」 — 사장님 폰 12-01 18:45·19:01)
+    if(k==='cafeapp' && !isWrite){ P.open({url:cafeI(u.href)}).catch(()=>openLink(u.href)); return; }   // 글 보기: 글 주소를 카페 앱에(예전 길)
+    if(k==='cafeapp' || k==='naverapp'){ go(naverS); _cuIfStay(2000,()=>openLink(u.href)); return; }   // 글쓰기·네이버 앱: 네이버 앱 안 브라우저(로그인 유지) → 안 열리면 기본 브라우저
     openLink(u.href); return;
   }
   const inapp=['kakao','insta','threads','fb','line','wv'].includes(br);
