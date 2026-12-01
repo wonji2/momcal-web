@@ -2336,7 +2336,7 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
         「찜」= 기존 찜 그대로(누르면 오픈 알림 시트 → 오픈 아침 푸시). 알림받기라는 별도 개념을 만들지 않는다(사장님 "찜하면 알람 받을거냐고 뜨잖아").
         사진은 banners(link=결제링크 또는 제목이 첫 낱말로 시작)에서, 없으면 이름 두 글자 자리표시. 전체일정 = 주차별 시트. 렌더 renderNextGonggu() -->
 <div class="next-zone" id="nextZone" style="display:none">
-  <div class="nx-head"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-more" onclick="openNextSheet()">전체일정 ›</button></div>
+  <div class="nx-head"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-more" onclick="openNextSheet()">더보기 ›</button></div>
   <div class="nx-scroll" id="nextScroll"></div>
   <div class="nx-dots" id="nextDots"></div>
 </div>
@@ -2354,7 +2354,7 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
 </div>
 <!-- 🏆 TOP 100 가로 구역 (2026-12-01 · 앱 전용 · 20위까지 · 더보기 → TOP 100 화면) -->
 <div class="next-zone" id="topZone" style="display:none">
-  <div class="nx-head"><div class="nx-title">🏆 TOP 100</div><button class="nx-more" onclick="tzMore()">더보기 ›</button></div>
+  <div class="nx-head"><div class="nx-title">🏆 인기 공구 TOP 100</div><button class="nx-more" onclick="tzMore()">더보기 ›</button></div>
   <div class="tz-scroll" id="topScroll"></div>
 </div>
 
@@ -4239,7 +4239,7 @@ function renderTopZone(){
     return '<div class="tzc" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span>'+_tzDd(it)
       +'<button class="tz-ht wbtn" data-wid="'+it.id+'" onclick="toggleWish('+it.id+',this,event)" aria-label="찜하기">'+heartSvg(isWished(it.id))+'</button></div>'
       +'<div class="tz-sl">'+sl+'</div><div class="rkg-nm">'+escHtml(it.name)+'</div></div>'; }).join('')
-    +'<button type="button" class="tz-more" onclick="tzMore()"><i><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i>더보기</button>';
+    ;   // 끝의 「더보기」 칸은 없음 — 20장에서 멈추고, 더보기는 제목 오른쪽 하나만
   if(x) sc.scrollLeft=x; z.style.display='';
 }
 // 더보기 → 아래 목록을 TOP 100 으로 바꾸고 그 자리로 내려간다
