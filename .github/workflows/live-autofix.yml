@@ -1,0 +1,100 @@
+name: 화면 되돌림 감시
+on:
+  workflow_dispatch:
+concurrency:
+  group: live-autofix
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 담당 확인(서버가 맡는 중일 때만 계속)
+        id: mode
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then echo "시험 실행(push) — 담당 확인을 건너뛴다"; echo "server=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          out=""
+          for i in 1 2 3; do
+            out=$(curl -s -m 20 "https://hycaqsqeogjtbscmzrtm.supabase.co/rest/v1/ops_status?id=eq.live-host&select=payload" -H "apikey: $SITE_WATCH_KEY" -H "Authorization: Bearer $SITE_WATCH_KEY" 2>/dev/null) || out=""
+            case "$out" in *'"host":'*|'[]') break;; esac
+            sleep 5
+          done
+          if printf '%s' "$out" | grep -Eq '"host": *"server"'; then echo "server=1" >> "$GITHUB_OUTPUT"; else echo "화면 검사 담당이 서버가 아님(또는 읽기 실패) — 깃허브 live-watch 가 되돌림을 직접 돈다. 이 실행은 끝"; echo "server=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.mode.outputs.server == '1'
+        with:
+          sparse-checkout: |
+            tools/daily
+            .github/trigger
+          sparse-checkout-cone-mode: true
+      - name: 비공개 코드 받기 (site-ci)
+        if: steps.mode.outputs.server == '1'
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        if: steps.mode.outputs.server == '1'
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+      - uses: actions/setup-node@v4
+        if: steps.mode.outputs.server == '1'
+        with:
+          node-version: '20'
+      - name: 시험 종류 확인
+        id: kind
+        if: steps.mode.outputs.server == '1'
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "$(head -1 .github/trigger/live-autofix-test.txt 2>/dev/null)" = "selftest" ]; then echo "selftest=1" >> "$GITHUB_OUTPUT"; else echo "selftest=0" >> "$GITHUB_OUTPUT"; fi
+      - name: 되돌림 후보 확인(가볍게)
+        id: pre
+        if: steps.mode.outputs.server == '1' && steps.kind.outputs.selftest != '1'
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTOFIX_PRECHECK: '1'
+        run: |
+          rc=0; node tools/daily/watch_autofix.mjs || rc=$?
+          if [ "$rc" = "10" ]; then echo "need=1" >> "$GITHUB_OUTPUT"; elif [ "$rc" = "0" ]; then echo "need=0" >> "$GITHUB_OUTPUT"; else echo "need=0" >> "$GITHUB_OUTPUT"; echo "사전 점검 오류 종료코드 $rc — 이 실행은 실패로 끝낸다(G7 이 성공으로 오판하지 않게)"; exit "$rc"; fi
+      - name: 브라우저 준비(후보가 있거나 시험일 때만)
+        if: steps.pre.outputs.need == '1' || steps.kind.outputs.selftest == '1'
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.62.1 >/dev/null
+          npx --prefix /tmp/pw playwright install --with-deps chromium >/dev/null
+      - name: 재측정 후 되돌리기(후보가 있을 때만)
+        if: steps.pre.outputs.need == '1'
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          mkdir -p scratchpad daily
+          ln -s /tmp/pw/node_modules node_modules
+          node tools/daily/watch_autofix.mjs || echo "자동 되돌림 단계 오류(다음 회차 계속)"
+      - name: 되돌림 쓰기 경로 자체 시험(시험 파일 첫 줄이 selftest 일 때만)
+        if: steps.kind.outputs.selftest == '1'
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTOFIX_SELFTEST: '1'
+          AUTOFIX_TEST_NOW: /tmp/brokensite
+          AUTOFIX_PUSH_REF: refs/heads/autofix-selftest
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          mkdir -p scratchpad daily
+          ln -s /tmp/pw/node_modules node_modules
+          mkdir -p /tmp/brokensite && printf '<!DOCTYPE html><html><body>broken</body></html>' > /tmp/brokensite/index.html && cp test.html /tmp/brokensite/
+          git fetch -q --depth 1 origin main
+          git checkout -q -B selftest-work origin/main
+          date; node tools/daily/watch_autofix.mjs; date
+          git push -q origin --delete autofix-selftest || true

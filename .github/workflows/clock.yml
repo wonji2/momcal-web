@@ -1,0 +1,67 @@
+name: 깃허브 예약 시계
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: '시험: 이 작업 이름만(쉼표). 비우면 전부'
+        required: false
+        default: ''
+      minutes:
+        description: '시험: 총 몇 분 돌지(기본 330)'
+        required: false
+        default: ''
+      successor:
+        description: '0 이면 다음 시계를 안 건다'
+        required: false
+        default: ''
+concurrency:
+  group: gh-clock
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
+run-name: 시계 ${{ github.event_name }} ${{ github.event.inputs.only }}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/daily/gh_clock.mjs
+            .github/trigger/clock-test.txt
+          sparse-checkout-cone-mode: false
+      - name: 비공개 코드 받기 (site-ci)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 시계
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SB_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          IN_ONLY: ${{ github.event.inputs.only }}
+          IN_MIN: ${{ github.event.inputs.minutes }}
+          IN_SUCC: ${{ github.event.inputs.successor }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            line=$(grep -v '^#' .github/trigger/clock-test.txt | head -1)
+            for kv in $line; do case "$kv" in only=*) IN_ONLY="${kv#only=}";; minutes=*) IN_MIN="${kv#minutes=}";; successor=*) IN_SUCC="${kv#successor=}";; esac; done
+          fi
+          export CLOCK_ONLY="$IN_ONLY" CLOCK_MINUTES="$IN_MIN" CLOCK_SUCCESSOR="$IN_SUCC"
+          [ -z "$CLOCK_MINUTES" ] && unset CLOCK_MINUTES
+          [ -z "$CLOCK_SUCCESSOR" ] && unset CLOCK_SUCCESSOR
+          node tools/daily/gh_clock.mjs

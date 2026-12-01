@@ -1,0 +1,179 @@
+name: 검색 노출 페이지 매일 갱신
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '커밋하지 않고 생성·검증만 한다'
+        type: boolean
+        default: false
+      once:
+        description: '오늘 자동 갱신 커밋이 이미 있으면 건너뛴다(서버 pg_cron seo-daily-kick 이 이렇게 부른다)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-daily
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.c.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 120
+          sparse-checkout: tools/seo
+      - name: 비공개 코드 받기 (site-ci)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+      - id: c
+        run: |
+          D=$(TZ=Asia/Seoul date +%Y-%m-%d)
+          if { [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.once }}" = "true" ]; } && git log -120 --format=%s | grep -qF "검색 노출 페이지 자동 갱신 ($D"; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"; echo "오늘($D) 이미 갱신됨 — 이 예약 회차는 건너뜀"
+          else
+            echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
+  build:
+    needs: check
+    if: ${{ needs.check.outputs.skip != '1' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 비공개 코드 받기 (site-ci)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+
+      - name: 생성 상태 파일 받기
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/seo/gg_window.txt
+            tools/seo/gg_keep_index.txt
+            tools/seo/p_keep_index.txt
+            tools/seo/g_keep_index.txt
+            tools/seo/g_noindex.txt
+          key: seo-state-${{ github.run_id }}
+          restore-keys: |
+            seo-state-
+
+      - name: 캡션 사본 받기
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/seo_cap_cache.jsonl
+          key: seo-cap-${{ github.run_id }}
+          restore-keys: |
+            seo-cap-
+
+      - name: gg 색인 지킴 명단
+        continue-on-error: true
+        run: node tools/seo/gg_keep_index.mjs
+        env:
+          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
+          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
+          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
+
+      - name: p 색인 지킴 명단
+        continue-on-error: true
+        run: node tools/seo/p_keep_index.mjs
+        env:
+          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
+          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
+          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
+
+      - name: g 색인 지킴 명단
+        continue-on-error: true
+        run: node tools/seo/g_keep_index.mjs
+        env:
+          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
+          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
+          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
+
+      - name: 페이지 생성
+        shell: pwsh
+        run: ./tools/seo/build.ps1
+        env:
+          SEO_CAP_CACHE: ${{ runner.temp }}/seo_cap_cache.jsonl
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+
+      - name: 깨진 내부링크 청소
+        run: node tools/seo/link_sweep.mjs
+
+      - name: RSS 만들기
+        run: node tools/seo/rss_build.mjs
+
+      - name: 역검증 (실패하면 커밋하지 않는다)
+        shell: pwsh
+        run: |
+          $out = ./tools/seo/verify.ps1
+          $out | ForEach-Object { Write-Output $_ }
+          if(($out -join "`n") -notmatch '통과: 문제 없음'){
+            Write-Error '검증 실패 — 커밋을 중단한다'
+            exit 1
+          }
+
+      - name: 변경 사항 커밋
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name  "momcal-bot"
+          git config user.email "noreply@momcalendar.com"
+          git add g p s m d c gg sitemap.xml sitemap-main.xml sitemap-brand.xml sitemap-product.xml sitemap-seller.xml sitemap-gonggu.xml robots.txt
+          if [ -f rss.xml ]; then git add rss.xml; fi
+          grep -v '^tools/' tools/seo/generated.txt > "$RUNNER_TEMP/gen_pub.txt" || true
+          git add --pathspec-from-file="$RUNNER_TEMP/gen_pub.txt"
+          git reset -q -- index.html admin.html test.html test-app.html staff.html register.html kktest.html reelcard.html
+          for f in index.html test.html; do
+            if node tools/seo/home_guard.mjs "$f"; then git add "$f"; else git checkout -- "$f"; echo "::warning::홈 목록 가드 불통과 — $f 는 올리지 않았다"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "바뀐 것 없음 — 커밋 생략"
+          else
+            N=$(git diff --cached --name-only | wc -l)
+            git commit -m "검색 노출 페이지 자동 갱신 ($(TZ=Asia/Seoul date '+%Y-%m-%d') · ${N}개 파일)"
+            pushed=0
+            for i in 1 2 3; do
+              if git push; then pushed=1; break; fi
+              echo "push 거절 — 원격을 끌어와 다시 얹는다 (${i}/3)"
+              git pull --rebase --autostash origin main || break
+              sleep 5
+            done
+            if [ "$pushed" != "1" ]; then
+              echo "::error::push 를 세 번 다 실패했다 — 오늘 페이지가 안 올라갔다"
+              exit 1
+            fi
+            echo "커밋 완료: ${N}개 파일"
+            echo "changed=1" >> $GITHUB_ENV
+          fi
+
+      - name: 빙·네이버에 색인 요청 (IndexNow)
+        if: ${{ github.event.inputs.dry_run != 'true' && env.changed == '1' }}
+        shell: pwsh
+        run: ./tools/seo/indexnow.ps1

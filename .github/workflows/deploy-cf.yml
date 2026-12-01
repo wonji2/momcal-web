@@ -1,0 +1,41 @@
+name: 클라우드플레어 stg 배포
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-stg
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 비공개 코드 받기
+        uses: actions/checkout@v4
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: |
+            server/cf
+            tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - name: 묶음 만들기
+        run: |
+          export ST="$RUNNER_TEMP/cf" CF="$GITHUB_WORKSPACE/_code/server/cf" CODE_DIR="$GITHUB_WORKSPACE/_code"
+          export SRC_REPO="https://github.com/${GITHUB_REPOSITORY}.git" MODE=trial
+          mkdir -p "$ST"
+          bash "$CF/build_site.sh" "$GITHUB_SHA"
+      - name: 시험 Worker 에 올리기
+        env:
+          CF_TOKEN: ${{ secrets.CF_TOKEN }}
+        run: |
+          [ -n "$CF_TOKEN" ] || { echo "::error::CF_TOKEN 비밀값이 없다"; exit 1; }
+          node "$GITHUB_WORKSPACE/_code/server/cf/cf_deploy.mjs" "$RUNNER_TEMP/cf/work/site" momcal-web-stg "$RUNNER_TEMP/cf/work/worker.js"

@@ -1,0 +1,82 @@
+name: 아침 인스타 카드 만들기
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: '만들 날짜 (비우면 오늘)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-card
+  cancel-in-progress: false
+
+env:
+  MC_GATE_SECRET: ${{ secrets.MC_GATE_SECRET }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 비공개 코드 받기 (site-ci)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - name: Playwright 설치
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm i playwright@1.47.0 --no-save
+          npx playwright install --with-deps chromium
+
+      - name: 카드·캡션 만들기
+        env:
+          DAY: ${{ github.event.inputs.day }}
+        run: node tools/daily/make-card.mjs
+
+      - name: 오늘 카드 (daily/today.png)
+        continue-on-error: true
+        env:
+          DAY: ${{ github.event.inputs.day }}
+        run: node tools/daily/make-today-card.mjs
+
+      - name: 오늘 핫딜 카드 (daily/hotdeal.png)
+        continue-on-error: true
+        env:
+          DAY: ${{ github.event.inputs.day }}
+        run: node tools/daily/make-hotdeal-card.mjs
+
+      - name: 세일 카드 (daily/sale.png)
+        continue-on-error: true
+        env:
+          DAY: ${{ github.event.inputs.day }}
+        run: node tools/daily/make-sale-card.mjs
+
+      - name: 커밋
+        run: |
+          git config user.name  "momcal-bot"
+          git config user.email "noreply@momcalendar.com"
+          git add daily
+          if git diff --cached --quiet; then
+            echo "바뀐 것 없음"
+          else
+            git commit -m "아침 인스타 카드 ($(TZ=Asia/Seoul date '+%Y-%m-%d'))"
+            git push
+          fi

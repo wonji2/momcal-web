@@ -1,0 +1,81 @@
+name: 핫딜 24시간 무인 자동 수집
+
+on:
+  workflow_dispatch:
+concurrency:
+  group: hotdeal-cloud
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/daily/baby_hotdeal_auto.py
+          sparse-checkout-cone-mode: false
+      - name: 비공개 코드 받기 (site-ci)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 핫딜 수집 15분마다 반복(5시간 20분)
+        env:
+          SUPABASE_TRIAGE_TOKEN: ${{ secrets.SUPABASE_TRIAGE_TOKEN }}
+          PUSH_CRON_SECRET: ${{ secrets.PUSH_CRON_SECRET }}
+          MOMCAL_INTERNAL_SECRET: ${{ secrets.MOMCAL_INTERNAL_SECRET }}
+        run: |
+          server_mode() {
+            [ -n "${SUPABASE_TRIAGE_TOKEN:-}" ] || return 1
+            local i out
+            for i in 1 2 3; do
+              out=$(curl -s -m 20 -X POST https://api.supabase.com/v1/projects/hycaqsqeogjtbscmzrtm/database/query \
+                -H "Authorization: Bearer $SUPABASE_TRIAGE_TOKEN" -H 'Content-Type: application/json' \
+                -d '{"query":"select payload->>'\''host'\'' as h from ops_status where id = '\''hotdeal-host'\''"}' 2>/dev/null) || out=""
+              case "$out" in
+                *'"h":"server"'*) return 0;;
+                *'"h":'*|'[]') return 1;;
+              esac
+              sleep 10
+            done
+            return 1
+          }
+          if server_mode; then echo "서버가 핫딜을 맡는 중(ops_status hotdeal-host) — 이 회차는 수집하지 않고 끝낸다"; : > /tmp/hd_server_mode; exit 0; fi
+          end=$(( $(date +%s) + 320*60 ))
+          n=0
+          while :; do
+            n=$((n+1))
+            echo "=== 회차 $n · $(TZ=Asia/Seoul date '+%m-%d %H:%M') KST ==="
+            timeout 600 python3 tools/daily/baby_hotdeal_auto.py || echo "회차 $n 실패 — 다음 회차는 계속"
+            [ $(( $(date +%s) + 900 )) -ge $end ] && break
+            for i in $(seq 15); do
+              sleep 60
+              if server_mode; then echo "서버가 핫딜을 맡았다 — 사슬을 끝낸다"; : > /tmp/hd_server_mode; break 2; fi
+            done
+          done
+          echo "총 $n 회차"
+      - name: 다음 회차 깨우기(사슬 잇기)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f /tmp/hd_server_mode ]; then echo "서버가 맡는 중 — 사슬을 잇지 않는다(시계가 매시간 부르는 회차가 서버 담당이 끝나면 다시 시작)"; exit 0; fi
+          gh workflow run hotdeal-cloud.yml -R "${{ github.repository }}" --ref "${{ github.ref_name }}" && echo "다음 실행 예약됨"

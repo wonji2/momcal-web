@@ -1,0 +1,108 @@
+name: 손님 화면 실시간 검사
+on:
+  workflow_dispatch:
+    inputs:
+      selftest:
+        description: '자동 되돌림 쓰기 경로 자체 시험(시험 브랜치로만 푸시)'
+        required: false
+        default: ''
+concurrency:
+  group: live-watch
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  actions: write
+env:
+  MC_GATE_SECRET: ${{ secrets.MC_GATE_SECRET }}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: 담당 확인(서버가 맡는 중이면 바로 끝)
+        id: mode
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          out=""
+          for i in 1 2 3; do
+            out=$(curl -s -m 20 "https://hycaqsqeogjtbscmzrtm.supabase.co/rest/v1/ops_status?id=eq.live-host&select=payload" -H "apikey: $SITE_WATCH_KEY" -H "Authorization: Bearer $SITE_WATCH_KEY" 2>/dev/null) || out=""
+            case "$out" in *'"host":'*|'[]') break;; esac
+            sleep 5
+          done
+          if printf '%s' "$out" | grep -Eq '"host": *"server"'; then echo "서버가 화면 검사를 맡는 중(ops_status live-host) — 이 실행은 검사하지 않고 끝낸다"; echo "server=1" >> "$GITHUB_OUTPUT"; else echo "server=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.mode.outputs.server != '1'
+        with:
+          sparse-checkout: |
+            tools/daily
+          sparse-checkout-cone-mode: true
+      - name: 비공개 코드 받기 (site-ci)
+        if: steps.mode.outputs.server != '1'
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: site-ci
+      - name: 비공개 코드 펼치기 (없는 파일만)
+        if: steps.mode.outputs.server != '1'
+        run: |
+          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          rm -rf _code
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ >> .git/info/exclude
+          mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
+      - uses: actions/setup-node@v4
+        if: steps.mode.outputs.server != '1'
+        with:
+          node-version: '20'
+      - name: 브라우저 준비
+        if: steps.mode.outputs.server != '1'
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.62.1 >/dev/null
+          npx --prefix /tmp/pw playwright install --with-deps chromium >/dev/null
+      - name: 화면 검사
+        if: steps.mode.outputs.server != '1'
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          NODE_PATH: /tmp/pw/node_modules
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p scratchpad daily
+          ln -s /tmp/pw/node_modules node_modules
+          END=$((SECONDS + 19200)); n=0
+          while :; do
+            n=$((n + 1)); echo "=== 검사 $n 회차 $(date -u +%H:%M)Z ==="
+            node tools/daily/live_smoke.mjs --ci || echo "실패 항목 있음 — site_watch 에 기록됨(경보는 서버가 2회 연속일 때)"
+            node tools/daily/watch_autofix.mjs || echo "자동 되돌림 단계 오류(다음 회차 계속)"
+            [ $((SECONDS + 600)) -ge $END ] && break
+            for i in $(seq 10); do
+              sleep 60
+              o=$(curl -s -m 20 "https://hycaqsqeogjtbscmzrtm.supabase.co/rest/v1/ops_status?id=eq.live-host&select=payload" -H "apikey: $SITE_WATCH_KEY" -H "Authorization: Bearer $SITE_WATCH_KEY" 2>/dev/null) || o=""
+              if printf '%s' "$o" | grep -Eq '"host": *"server"'; then echo "서버가 화면 검사를 맡았다 — 사슬을 끝낸다"; : > /tmp/lw_server_mode; break 2; fi
+            done
+          done
+          echo "총 $n 회차"
+      - name: 다음 회차 깨우기(사슬 잇기)
+        if: always() && steps.mode.outputs.server != '1' && (github.event.inputs.selftest == '' || github.event.inputs.selftest == null)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f /tmp/lw_server_mode ]; then echo "서버가 맡는 중 — 사슬을 잇지 않는다"; exit 0; fi
+          gh workflow run live-watch.yml -R "${{ github.repository }}" --ref "${{ github.ref_name }}" && echo "다음 실행 예약됨"
+      - name: 자동 되돌림 자체 시험(손으로 selftest 를 줄 때만)
+        if: github.event.inputs.selftest != '' && github.event.inputs.selftest != null
+        env:
+          SITE_WATCH_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTOFIX_SELFTEST: '1'
+          AUTOFIX_TEST_NOW: /tmp/brokensite
+          AUTOFIX_PUSH_REF: refs/heads/autofix-selftest
+        run: |
+          mkdir -p /tmp/brokensite && printf '<!DOCTYPE html><html><body>broken</body></html>' > /tmp/brokensite/index.html && cp test.html /tmp/brokensite/
+          git fetch -q --depth 1 origin main
+          git checkout -q -B selftest-work origin/main
+          date; node tools/daily/watch_autofix.mjs; date
+          git push -q origin --delete autofix-selftest || true
