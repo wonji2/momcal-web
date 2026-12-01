@@ -799,6 +799,14 @@ body.sheet-open{ overscroll-behavior-y: none; }
 body[data-ct="hotdeal"] #topZone,body[data-ct="sale"] #topZone,body[data-ct="community"] #topZone,body[data-ct="mypage"] #topZone{display:none!important}
 #nextZone{padding-bottom:0}#nextZone .nx-dots{margin-bottom:0}
 #topZone .tz-scroll{padding-bottom:0}
+/* 세 구역 카드 높이 통일(2026-12-01): 보증 배너 사진 = 스포 카드 = TOP 100 사진 */
+:root{--zc:min(calc((100vw - 41px) / 2), 240px)}
+#nextZone .nxd{height:var(--zc)}
+#topZone .tz-scroll{gap:9px}
+#topZone .tzc{flex:0 0 var(--zc)}
+#topZone .tzc .rkg-ph{width:var(--zc);height:var(--zc);border-radius:14px}
+#topZone .tzc .rkg-nm{font-size:13px;line-height:1.3;height:33.8px;-webkit-line-clamp:2}
+#topZone .tz-sl{font-size:11.5px}
 #topZone,#sellerZone{margin-bottom:32px}
 body.srch-mode #topZone{display:none!important}
 .tz-scroll{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
