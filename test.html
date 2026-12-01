@@ -3536,7 +3536,7 @@ async function loadViewCounts(){
     const vc={};
     rows.forEach(r=>{ const id=parseInt(r.id,10); if(!isNaN(id)) vc[id]=Number(r.clicks)||0; });
     window.__viewCounts=vc;
-    if(fSt==='top100' && !dayFilter && !fSearch) renderList();
+    if((fSt==='top100' || (typeof RK_ON!=='undefined' && RK_ON && fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch) renderList();
     if(searchAllOn() && _saSort==='pop') renderSearchAll();   // 검색 인기순 정렬 중이면 반영 (2026-08-31)
   }catch(e){ /* 조회수 못 불러와도 TOP100은 파트너 우선 + 기본 정렬로 노출됨 */ }
 }
@@ -4164,6 +4164,10 @@ function _rkSub(it){   // 셀러 · 마감
   if(it.always) dd='상시'; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
   return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
 }
+function _rkArr(){   // 진행 중 공구를 조회수+찜 수 순으로 100개(끼워 넣기 없음)
+  const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
+  return DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,100);
+}
 function _rkHtml(arr){
   const m=_rkMode(), grid=m==='b';
   const tog='<span class="rk-tog"><button class="'+(grid?'':'on')+'" onclick="rkView(\'a\')" aria-label="줄로 보기"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="'+(grid?'on':'')+'" onclick="rkView(\'b\')" aria-label="격자로 보기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button></span>';
@@ -4183,10 +4187,11 @@ function _rkHtml(arr){
   return h;
 }
 function renderList(){
-  if(RK_ON && fSt==='top100' && !dayFilter && !fSearch){
+  if(RK_ON && !renderList._rkUrl){ renderList._rkUrl=1; try{ const q=new URLSearchParams(location.search).get('rank'); if(q==='a'||q==='abox'||q==='b'){ fSt='all'; _listSort='pop'; ensureViewCounts(); } }catch(_){} }
+  if(RK_ON && (fSt==='top100' || (fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch){
     const el=document.getElementById('cardList'); try{ _listStop(); }catch(_){} updateStatCounts();
     document.querySelectorAll('.cchip').forEach(b=>b.classList.toggle('on', b.dataset.cat===fMajor)); try{ paintCatChips(); buildSubCats(); }catch(_){}
-    const arr=getFiltered(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr);
+    const arr=_rkArr(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr);
     if(!renderList._rkMedia){ renderList._rkMedia=1; _ggMediaLoad().then(()=>{ if(fSt==='top100') renderList(); }); }
     return;
   }
