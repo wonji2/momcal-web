@@ -3536,7 +3536,7 @@ async function loadViewCounts(){
     const vc={};
     rows.forEach(r=>{ const id=parseInt(r.id,10); if(!isNaN(id)) vc[id]=Number(r.clicks)||0; });
     window.__viewCounts=vc;
-    if((fSt==='top100' || (typeof RK_ON!=='undefined' && RK_ON && fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch) renderList();
+    if((fSt==='top100' || (typeof RK_ON!=='undefined' && RK_ON && fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch) renderList();   // 웹 인기순(예전 목록)도 조회수가 오면 다시 그린다
     if(searchAllOn() && _saSort==='pop') renderSearchAll();   // 검색 인기순 정렬 중이면 반영 (2026-08-31)
   }catch(e){ /* 조회수 못 불러와도 TOP100은 파트너 우선 + 기본 정렬로 노출됨 */ }
 }
@@ -4147,6 +4147,7 @@ function _appJoin(cards) {
 }
 // ── TOP100 랭킹 시안 (사장님 12-01 「랭킹 테스트에 넣어 봐」 · test 만) ──
 const RK_ON=true;
+function _rkApp(){ try{ return (typeof _isNativeApp==='function'&&_isNativeApp()) || document.body.classList.contains('native-app'); }catch(_){ return false; } }   // 앱 전용(웹은 남이 긁어 가는 길 — 사장님 12-01)
 function _rkMode(){ try{ const q=new URLSearchParams(location.search).get('rank'); if(q==='a'||q==='abox'||q==='b') return q; }catch(_){} try{ const v=localStorage.getItem('mc_rank_view'); if(v==='a'||v==='b') return v; }catch(_){} return 'a'; }
 function rkView(v){ try{ localStorage.setItem('mc_rank_view',v); }catch(_){} try{ const u=new URL(location.href); if(u.searchParams.has('rank')){ u.searchParams.delete('rank'); history.replaceState(null,'',u.toString()); } }catch(_){} renderList(); }
 function _rkGo(it){ const _pay=(it.payLink||'').trim(); const go=/^https?:\/\//i.test(_pay)?_pay:(it.insta?'https://instagram.com/'+it.insta:'https://cafe.naver.com/momcal'); return 'goCard('+(+it.id||0)+','+_jsqA(go)+')'; }
@@ -4187,12 +4188,12 @@ function _rkHtml(arr){
   return h;
 }
 function renderList(){
-  if(RK_ON && !renderList._rkUrl){ renderList._rkUrl=1; try{ const q=new URLSearchParams(location.search).get('rank'); if(q==='a'||q==='abox'||q==='b'){ fSt='all'; _listSort='pop'; ensureViewCounts(); } }catch(_){} }
-  if(RK_ON && (fSt==='top100' || (fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch){
+  if(RK_ON && !renderList._rkUrl){ renderList._rkUrl=1; try{ const q=new URLSearchParams(location.search).get('rank'); if((q==='a'||q==='abox'||q==='b') && _rkApp()){ fSt='all'; _listSort='pop'; ensureViewCounts(); } }catch(_){} }
+  if(RK_ON && _rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch){
     const el=document.getElementById('cardList'); try{ _listStop(); }catch(_){} updateStatCounts();
     document.querySelectorAll('.cchip').forEach(b=>b.classList.toggle('on', b.dataset.cat===fMajor)); try{ paintCatChips(); buildSubCats(); }catch(_){}
     const arr=_rkArr(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr);
-    if(!renderList._rkMedia){ renderList._rkMedia=1; _ggMediaLoad().then(()=>{ if(fSt==='top100') renderList(); }); }
+    if(!renderList._rkMedia){ renderList._rkMedia=1; _ggMediaLoad().then(()=>{ if(_rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop'))) renderList(); }); }
     return;
   }
   return _renderListOrig();
@@ -14285,6 +14286,7 @@ async function registerKeywordAlertFromSearch(kw) {
 .rkr-ht.wbtn{position:static;width:40px;height:40px;border:0;border-left:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;padding:0}
 /* 안 B — 「이런 상품 찾으셨나요?」 3열: 칸 사이 10 · 줄 사이 20 · 사진↔이름 8 */
 .rk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;padding-bottom:24px}
+body.native-app .rk-list,body.native-app .rk-grid{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}   /* 앱: 하단 탭바·+ 단추 위로 마지막 줄을 올린다(375 실측으로 정함) */
 .rkg{min-width:0;cursor:pointer}.rkg:active{transform:scale(.98)}
 .rkg-ph{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F5F6F8}
 .rkg-ph .rk-av{width:40px;height:40px}.rkg-ph .rk-av svg{width:20px;height:20px}
