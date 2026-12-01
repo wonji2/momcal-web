@@ -4596,7 +4596,8 @@ function applySearchMode(){
     document.getElementById('hotdealView').style.display='none';
     document.getElementById('expView').style.display='none';
     { const sv=document.getElementById('saleView'); if(sv) sv.style.display='none'; }
-    { const cv=document.getElementById('commView'); if(cv) cv.style.display='none'; }   // 커뮤니티 탭에서 검색하면 결과가 글 146개 밑(3,700px)으로 밀리던 것 (사장님 2026-11-01)
+    { const cv=document.getElementById('commView'); if(cv) cv.style.display='none'; }
+    { const mw=document.getElementById('mypageWrap'); if(mw) mw.style.display='none'; }   // 마이페이지에서 검색하면 결과가 마이페이지 아래에 붙던 것(사장님 2026-12-01)   // 커뮤니티 탭에서 검색하면 결과가 글 146개 밑(3,700px)으로 밀리던 것 (사장님 2026-11-01)
     renderSearchAll();
   }else{
     switchContent(_ctPrev||'gonggu');
@@ -5037,7 +5038,8 @@ function _lvBadge(x,now){ const st=new Date(x.start_at).getTime(); return (now>=
 function _lvHM(iso){ const k=new Date(new Date(iso).getTime()+9*3600e3); return String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0'); }
 function _lvPrice(x){ return x.prod_price?`<div class="lv-p">${x.prod_rate?`<b>${x.prod_rate}%</b>`:''}${Number(x.prod_price).toLocaleString()}원</div>`:''; }
 function _lvImg(x,eager){ return x.image_url?`<img src="${escHtml(x.image_url)}" alt="" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="this.remove()">`:''; }
-function _lvA(x){ return `href="${escHtml(x.link_url||'https://shoppinglive.naver.com/')}" target="_blank" rel="noopener" onclick="try{trackEvent('live_click','${x.id}')}catch(_){}"`; }
+function _lvSrc(x){ return '<b style="font-weight:700;opacity:.72;margin-right:4px">'+((+x.id>=1000000000)?'카카오':'네이버')+'</b>'; }   // 출처는 글자로만(2026-12-01)
+function _lvA(x){ return `href="${escHtml(x.link_url||((+x.id>=1000000000)?'https://shoppinglive.kakao.com/':'https://shoppinglive.naver.com/'))}" target="_blank" rel="noopener" onclick="try{trackEvent('live_click','${x.id}')}catch(_){}"`; }
 function renderLive(){
   const list=document.getElementById('liveList'), chips=document.getElementById('liveChips');
   if(!list) return;
@@ -5066,13 +5068,13 @@ function renderLive(){
   const hero=rows.slice(0,6), heroId=new Set(hero.map(x=>x.id));
   const si=_lvStI<hero.length?_lvStI:0;
   let html=`<div class="lv-stage" id="lvStage">${hero.map((x,i)=>{ const w=_liveWhen(x.start_at); const tm=(w.day===todayStr?'':_liveDayLabel(w.day).replace(/^내일 · .*/,'내일')+' ')+w.time;
-    return `<a class="lv-sl${i===si?' on':''}" ${_lvA(x)}>${_lvImg(x,i<2)}${_lvHeart(x.id,'wish',x.start_at)}<div class="bd">${_lvBadge(x,now)||`<span class="live-badge soon">${escHtml(tm)}</span>`}</div><div class="tx"><div class="t">${escHtml(x.title)}</div><div class="m">${escHtml(x.channel_name||'')} · ${escHtml(tm)}</div>${_lvPrice(x)}</div></a>`; }).join('')}<div class="lv-dots">${hero.length>1?hero.map((_,i)=>`<i class="${i===si?'on':''}"></i>`).join(''):''}</div></div>`;
+    return `<a class="lv-sl${i===si?' on':''}" ${_lvA(x)}>${_lvImg(x,i<2)}${_lvHeart(x.id,'wish',x.start_at)}<div class="bd">${_lvBadge(x,now)||`<span class="live-badge soon">${escHtml(tm)}</span>`}</div><div class="tx"><div class="t">${escHtml(x.title)}</div><div class="m">${_lvSrc(x)}${escHtml(x.channel_name||'')} · ${escHtml(tm)}</div>${_lvPrice(x)}</div></a>`; }).join('')}<div class="lv-dots">${hero.length>1?hero.map((_,i)=>`<i class="${i===si?'on':''}"></i>`).join(''):''}</div></div>`;
   let lastDay='';
   for(const x of rows){
     if(heroId.has(x.id)) continue;
     const w=_liveWhen(x.start_at);
     if(w.day!==lastDay){ const lab=_liveDayLabel(w.day); const m=lab.match(/^(오늘|내일)/); html+=`<div class="live-day">${m?m[1]:escHtml(lab)}${m?`<small>${+w.day.slice(5,7)}.${+w.day.slice(8,10)} ${'일월화수목금토'[new Date(w.day+'T12:00:00+09:00').getUTCDay()]}</small>`:''}</div>`; lastDay=w.day; }
-    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
+    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
   }
   list.innerHTML=html;
   _lvStageStart();
