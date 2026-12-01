@@ -791,6 +791,25 @@ body.sheet-open{ overscroll-behavior-y: none; }
 .next-zone{padding:4px 16px 2px}
 .nx-head{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 8px}
 .nx-title{font-size:16px;font-weight:900;color:var(--t1);letter-spacing:-.02em}
+#topZone .nx-title{font-size:14px;font-weight:700;letter-spacing:normal;color:var(--t1)}
+#topZone .nx-head{margin:12px 0 10px}
+body.srch-mode #topZone{display:none!important}
+.tz-scroll{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tz-scroll::-webkit-scrollbar{display:none}
+.tzc{flex:0 0 124px;min-width:0;cursor:pointer}
+.tzc .rkg-ph{width:124px;height:124px}
+.tzc .rkg-no{left:0;top:0;min-width:26px;height:24px;border-radius:12px 0 10px 0}
+.tzc .rkg-no.t{background:#7C54C4}
+.tzc .rkg-ph .tz-ht{position:absolute;top:auto;left:auto;right:5px;bottom:5px;z-index:2;width:28px;height:28px;border-radius:50%;border:none;padding:0;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tz-ht svg{width:18px;height:18px}
+.tz-sl{margin:7px 1px 0;font-size:11px;font-weight:700;color:#7C54C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tzc .rkg-nm{font-size:12px;line-height:1.3;height:46.8px;-webkit-line-clamp:3;margin:1px 1px 0}
+.tz-dd{position:absolute;right:5px;top:5px;z-index:2;height:20px;padding:0 7px;border-radius:100px;background:rgba(25,31,40,.72);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;white-space:nowrap}
+.tz-dd.u{background:#E5484D}
+.tz-more{flex:0 0 96px;height:124px;border:none;border-radius:12px;background:#F6F3FA;color:#6B45B3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+.tz-more i{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.tz-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tz-more:active,.tzc:active{transform:scale(.97)}
 .nx-more{background:none;border:none;color:var(--t3);font:inherit;font-size:12px;cursor:pointer;padding:0}
 .nx-scroll{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 한 장씩 가로 캐러셀(맘맘 「두근두근 다음 핫딜 일정」 참고) — 2026-10-15 「손으로 밀 때만·자동 넘김 없음」 → 2026-10-23 사장님 "공구예고배너도 자동으로 넘어가게 해줘" 로 4초 자동 넘김(_nxAutoStart) */
 .nx-scroll::-webkit-scrollbar{display:none}
@@ -2313,6 +2332,11 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
   <div class="nx-head"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-more" onclick="openNextSheet()">전체일정 ›</button></div>
   <div class="nx-scroll" id="nextScroll"></div>
   <div class="nx-dots" id="nextDots"></div>
+</div>
+<!-- 🏆 TOP 100 가로 구역 (2026-12-01 · 앱 전용 · 20위까지 · 더보기 → TOP 100 화면) -->
+<div class="next-zone" id="topZone" style="display:none">
+  <div class="nx-head"><div class="nx-title">🏆 TOP 100</div><button class="nx-more" onclick="tzMore()">더보기 ›</button></div>
+  <div class="tz-scroll" id="topScroll"></div>
 </div>
 <div class="nx-sheet" id="nextSheet" aria-hidden="true"><div class="nx-sheet-bg" onclick="closeNextSheet()"></div>
   <div class="nx-sheet-pnl"><div class="nx-sheet-h"><div class="nx-title">🔔 오픈 예정 스포</div><button class="nx-x" onclick="closeNextSheet()" aria-label="닫기">✕</button></div><div id="nextSheetBody"></div></div></div>
@@ -4189,7 +4213,36 @@ function _rkHtml(arr){
   }
   return h;
 }
+// ── 🏆 TOP 100 가로 구역 (2026-12-01 사장님 「별도 구역으로 가로로 넘어가는 배너존 · 20개까지 · 더보기 누르면 탑백 화면」 「대분류 토글 없이 전체 · 앱 전용 · 오픈 예정 스포 밑」) ──
+//   순위 = 진행 중 공구의 조회수+찜 수(TOP 100 화면과 같은 식, 분류 거르기 없음). 사진은 TOP 100 과 같은 길(_rkPh). 웹·카톡 인앱에는 안 그린다(사진 데이터도 안 부른다)
+var TZ_N=20;
+function _tzArr(){ const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
+  return DATA.filter(it=>!isExpired(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,TZ_N); }
+function _tzDd(it){ if(it.always) return '<span class="tz-dd">상시</span>'; const e=realEnd(it); if(!e) return ''; if(e===todayStr) return '<span class="tz-dd u">오늘 마감</span>'; const d=_ggDd(todayStr,e); return '<span class="tz-dd'+(d===1?' u':'')+'">'+(d===1?'내일 마감':'D-'+d)+'</span>'; }   // 마감은 사진 안 딱지로만
+function renderTopZone(){
+  const z=document.getElementById('topZone'), sc=document.getElementById('topScroll'); if(!z||!sc) return;
+  if(!(RK_ON && _rkApp())){ z.style.display='none'; return; }
+  if(!(typeof DATA!=='undefined' && DATA && DATA.length)) return;
+  if(!renderTopZone._ask){ renderTopZone._ask=1; try{ ensureViewCounts(); }catch(_){} try{ _ggMediaLoad().then(function(){ renderTopZone(); }); }catch(_){} }
+  const arr=_tzArr(); if(!arr.length){ z.style.display='none'; return; }
+  const sig=arr.map(it=>it.id+':'+(_ggThumb[it.id]?1:0)+':'+(isWished(it.id)?1:0)+':'+it.name).join('|');
+  if(sig===sc._tzSig && sc.children.length){ z.style.display=''; return; }
+  sc._tzSig=sig; const x=sc.scrollLeft;
+  sc.innerHTML=arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0]; const sub=_rkSub(it); const sl=(sub.match(/<span class="rk-sl">([\s\S]*?)<\/span>/)||[])[1]||'';
+    return '<div class="tzc" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span>'+_tzDd(it)
+      +'<button class="tz-ht wbtn" data-wid="'+it.id+'" onclick="toggleWish('+it.id+',this,event)" aria-label="찜하기">'+heartSvg(isWished(it.id))+'</button></div>'
+      +'<div class="tz-sl">'+sl+'</div><div class="rkg-nm">'+escHtml(it.name)+'</div></div>'; }).join('')
+    +'<button type="button" class="tz-more" onclick="tzMore()"><i><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i>더보기</button>';
+  if(x) sc.scrollLeft=x; z.style.display='';
+}
+// 더보기 → 아래 목록을 TOP 100 으로 바꾸고 그 자리로 내려간다
+function tzMore(){
+  try{ fSt='all'; if(_listSort!=='pop') setListSort('pop'); else renderList(); }catch(_){}
+  try{ const el=document.getElementById('cardList'); if(el) window.scrollTo({ top: el.getBoundingClientRect().top+window.scrollY-120, behavior:'smooth' }); }catch(_){}
+  try{ trackEvent('top_zone_more',''); }catch(_){}
+}
 function renderList(){
+  try{ renderTopZone(); }catch(_){}   // 🏆 TOP 100 가로 구역(앱 전용)
   if(RK_ON && _rkApp()){ const o=SORT_OPTS.find(x=>x[0]==='pop'); if(o && o[1]!=='TOP 100') o[1]='TOP 100'; }   // 메뉴·칩·제목 같은 표기
   if(RK_ON && !renderList._rkUrl){ renderList._rkUrl=1; try{ const q=new URLSearchParams(location.search).get('rank'); if((q==='a'||q==='abox'||q==='b') && _rkApp()){ fSt='all'; _listSort='pop'; ensureViewCounts(); } }catch(_){} }
   if(RK_ON && _rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch){
