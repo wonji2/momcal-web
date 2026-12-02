@@ -5178,7 +5178,7 @@ async function loadLive(){
     // 2시간 전 시작한 방송까지(지금 방송 중일 수 있다). 🔑 정각으로 내린다 — 밀리초까지 넣으면 주소가 매번 달라 Worker 캐시가 안 잡힌다(2026-10-24 검증)
     const from=new Date(Math.floor((Date.now()-2*3600e3)/3600e3)*3600e3).toISOString().replace('.000Z','Z');
     // 화면용 가벼운 칸만 읽는다(products·benefits 전체 = 144KB/회 → 전송량)
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/live_shows?select=id,title,channel_name,category,start_at,image_url,link_url,prod_name,prod_price,prod_rate,benefit&start_at=gte.${encodeURIComponent(from)}&order=start_at.asc,id.asc&limit=1500`,
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/live_shows?select=id,title,channel_name,category,start_at,image_url,link_url,prod_name,prod_price,prod_rate,benefit,channel_key,group_key,is_night_tech,cat_rank&start_at=gte.${encodeURIComponent(from)}&order=is_night_tech.asc,start_at.asc,id.asc&limit=1500`,
       {headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
     if(r.ok) _liveData=await r.json();
   }catch(_){}
@@ -5284,9 +5284,15 @@ function _lvStageStart(){
 function _lvBadge(x,now){ const st=new Date(x.start_at).getTime(); return (now>=st && now<st+3600e3)?'<span class="live-badge"><i></i>LIVE</span>':(st>now && st-now<3600e3)?'<span class="live-badge soon">곧 시작</span>':''; }
 function _lvHM(iso){ const k=new Date(new Date(iso).getTime()+9*3600e3); return String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0'); }
 function _lvPrice(x){ return x.prod_price?`<div class="lv-p">${x.prod_rate?`<b>${x.prod_rate}%</b>`:''}${Number(x.prod_price).toLocaleString()}원</div>`:''; }
-function _lvImg(x,eager){ return x.image_url?`<img src="${escHtml(x.image_url)}" alt="" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="this.remove()">`:''; }
+function _lvImgErr(im){ const n=+(im.dataset.retry||0); if(n>=2){ im.remove(); return; } im.dataset.retry=n+1; const u=im.getAttribute('src'); setTimeout(()=>{ if(im.isConnected){ im.removeAttribute('src'); im.setAttribute('src',u); } }, 900*(n+1)); }
+function _lvImg(x,eager){ return x.image_url?`<img src="${escHtml(x.image_url)}" alt="" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="_lvImgErr(this)">`:''; }
 function _lvSrc(x){ return '<b style="font-weight:700;opacity:.72;margin-right:4px">'+((+x.id>=1000000000)?'카카오':'네이버')+'</b>'; }   // 출처는 글자로만(2026-12-01)
 function _lvA(x){ return `href="${escHtml(x.link_url||((+x.id>=1000000000)?'https://shoppinglive.kakao.com/':'https://shoppinglive.naver.com/'))}" target="_blank" rel="noopener" onclick="try{trackEvent('live_click','${x.id}')}catch(_){}"`; }
+let _lvOpen={};   // 펼쳐 둔 묶음·심야 구역(하트를 눌러 다시 그려도 그대로)
+function lvFold(btn){
+  try{ const box=btn.parentNode.nextElementSibling; if(!box) return; const on=box.hidden; box.hidden=!on; _lvOpen[btn.dataset.k]=on;
+    btn.setAttribute('aria-expanded', on?'true':'false'); btn.textContent=on?btn.dataset.c:btn.dataset.l; }catch(_){}
+}
 function renderLive(){
   const list=document.getElementById('liveList'), chips=document.getElementById('liveChips');
   if(!list) return;
@@ -5307,21 +5313,49 @@ function renderLive(){
   if(dEl){ dEl.innerHTML=['',...days].map(d=>{ const lab=d===''?'전체':d===todayStr?'오늘':/^내일/.test(_liveDayLabel(d))?'내일':`${+d.slice(5,7)}.${+d.slice(8,10)} ${'일월화수목금토'[new Date(d+'T12:00:00+09:00').getUTCDay()]}`;
     return `<button role="tab" class="${_liveDay===d?'on':''}" aria-selected="${_liveDay===d?'true':'false'}" onclick="liveDay('${d}')">${lab}</button>`; }).join('');
     const on=dEl.querySelector('.on'); if(on && on.offsetLeft+on.offsetWidth>dEl.clientWidth) dEl.scrollLeft=on.offsetLeft-16; }
-  const rows=catRows.filter(x=>!_liveDay||dayOf(x)===_liveDay);
+  const _ts=x=>new Date(x.start_at).getTime(), _rk=x=>(x.cat_rank==null?1:+x.cat_rank), _ng=x=>(x.is_night_tech===true?1:0);
+  // 날짜 → 심야 아닌 것 먼저 → 시작 시각 (2026-12-03: 분류 순위로 묶으면 한 날짜 안에서 시각이 되감겨 보여 뺐다 · 심야 테크만 맨 아래 접기)
+  const rows=catRows.filter(x=>!_liveDay||dayOf(x)===_liveDay).map(x=>({x:x,d:dayOf(x),t:_ts(x)}))
+    .sort((a,b)=>(a.d<b.d?-1:a.d>b.d?1:0)||(_ng(a.x)-_ng(b.x))||(a.t-b.t)||(a.x.id-b.x.id)).map(o=>o.x);
   _lvStageStop();
   if(!rows.length){ list.innerHTML='<div class="sale-empty">예정된 라방이 없어요</div>'; return; }
   const now=Date.now();
-  // 무대 = 가장 가까운 방송 6개(방송 중 먼저 — 목록이 시작 시각 순이다) · 아래 목록엔 다시 안 넣는다
-  const hero=rows.slice(0,6), heroId=new Set(hero.map(x=>x.id));
+  // 무대 6개: 심야 테크 제외 · 채널마다 1개 · 육아·식품·살림(대리점 아님) 방송 중 → 같은 분류 가까운 방송 → 그 밖 가까운 방송. 아래 목록엔 다시 안 넣는다
+  const _dealer=x=>_rk(x)===2 || (x.group_key||'').indexOf(':tech:')>=0 || /파트너|프라자|대리점|베스트샵|하이마트|전자랜드/.test(x.channel_name||'');
+  const _onAir=x=>{ const t=_ts(x); return now>=t && now<t+3600e3; };
+  const _tier=x=>(_rk(x)===0 && !_dealer(x)) ? (_onAir(x)?0:1) : 2;
+  const _byT=rows.slice().sort((a,b)=>(_ts(a)-_ts(b))||(a.id-b.id)), _day=_byT.filter(x=>!_ng(x));
+  // 2026-12-03 사장님: 무대가 육아·식품·살림으로만 차지 않게 뷰티·패션을 1칸씩 섞는다(그 분류 방송이 없으면 가까운 방송으로 채움)
+  let hero=[]; const _chSeen={};
+  const _cand=(_day.length?_day:_byT).map((x,i)=>({x:x,i:i,r:_tier(x)})).sort((a,b)=>(a.r-b.r)||(a.i-b.i)).map(o=>o.x);
+  const _take=(arr,n)=>{ const out=[]; for(const x of arr){ if(out.length>=n) break; const k=x.channel_key||x.channel_name||('#'+x.id); if(_chSeen[k]) continue; _chSeen[k]=1; out.push(x); } return out; };
+  const _core=_take(_cand.filter(x=>_tier(x)<2),4);
+  const _bf=_take(_cand.filter(x=>x.category==='뷰티'),1).concat(_take(_cand.filter(x=>x.category==='패션'),1));
+  const _fill=_take(_cand,6-_core.length-_bf.length);
+  { const a=_core.concat(_fill), b=_bf.slice(); while(a.length||b.length){ if(a.length) hero.push(a.shift()); if(a.length) hero.push(a.shift()); if(b.length) hero.push(b.shift()); } hero=hero.slice(0,6); }
+  const heroId=new Set(hero.map(x=>x.id));
   const si=_lvStI<hero.length?_lvStI:0;
   let html=`<div class="lv-stage" id="lvStage">${hero.map((x,i)=>{ const w=_liveWhen(x.start_at); const tm=(w.day===todayStr?'':_liveDayLabel(w.day).replace(/^내일 · .*/,'내일')+' ')+w.time;
-    return `<a class="lv-sl${i===si?' on':''}" ${_lvA(x)}>${_lvImg(x,i<2)}${_lvHeart(x.id,'wish',x.start_at)}<div class="bd">${_lvBadge(x,now)||`<span class="live-badge soon">${escHtml(tm)}</span>`}</div><div class="tx"><div class="t">${escHtml(x.title)}</div><div class="m">${_lvSrc(x)}${escHtml(x.channel_name||'')} · ${escHtml(tm)}</div>${_lvPrice(x)}</div></a>`; }).join('')}<div class="lv-dots">${hero.length>1?hero.map((_,i)=>`<i class="${i===si?'on':''}"></i>`).join(''):''}</div></div>`;
-  let lastDay='';
-  for(const x of rows){
-    if(heroId.has(x.id)) continue;
-    const w=_liveWhen(x.start_at);
-    if(w.day!==lastDay){ const lab=_liveDayLabel(w.day); const m=lab.match(/^(오늘|내일)/); html+=`<div class="live-day">${m?m[1]:escHtml(lab)}${m?`<small>${+w.day.slice(5,7)}.${+w.day.slice(8,10)} ${'일월화수목금토'[new Date(w.day+'T12:00:00+09:00').getUTCDay()]}</small>`:''}</div>`; lastDay=w.day; }
-    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
+    return `<a class="lv-sl${i===si?' on':''}" ${_lvA(x)}>${_lvImg(x,i<2)}${_lvHeart(x.id,'wish',x.start_at)}<div class="bd">${_lvBadge(x,now)||`<span class="live-badge soon">${escHtml(tm)}</span>`}</div><div class="tx"><div class="t">${escHtml(x.title)}</div><div class="m">${_lvSrc(x)}${x.channel_name?escHtml(x.channel_name)+'<span class="msp">'+escHtml(tm)+'</span>':escHtml(tm)}</div>${_lvPrice(x)}</div></a>`; }).join('')}<div class="lv-dots">${hero.length>1?hero.map((_,i)=>`<i class="${i===si?'on':''}"></i>`).join(''):''}</div></div>`;
+  const _row=(x,ch)=>`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${ch||escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
+  const _plain=_liveCat==='__wish' || (typeof searchAllOn==='function' && searchAllOn());   // 내 찜·검색 중에는 묶지도 접지도 않는다
+  const _fold=(k,label,close,body,full)=>{ const on=!!_lvOpen[k]; return '<div style="padding:'+(full?'8px 2px':'0 2px 8px 60px')+'"><button type="button" class="sale-chip" style="word-break:keep-all'+(full?';width:100%':'')+'" aria-expanded="'+(on?'true':'false')+'" data-k="'+escHtml(k)+'" data-l="'+escHtml(label)+'" data-c="'+escHtml(close)+'" onclick="lvFold(this)">'+escHtml(on?close:label)+'</button></div><div class="lv-more"'+(on?'':' hidden')+'>'+body+'</div>'; };
+  const _rest=rows.filter(x=>!heroId.has(x.id)), _days=[...new Set(_rest.map(dayOf))];
+  for(const d of _days){
+    const w={day:d}, dr=_rest.filter(x=>dayOf(x)===d);
+    { const lab=_liveDayLabel(w.day); const m=lab.match(/^(오늘|내일)/); html+=`<div class="live-day">${m?m[1]:escHtml(lab)}${m?`<small>${+w.day.slice(5,7)}.${+w.day.slice(8,10)} ${'일월화수목금토'[new Date(w.day+'T12:00:00+09:00').getUTCDay()]}</small>`:''}</div>`; }
+    if(_plain){ html+=dr.map(x=>_row(x,'')).join(''); continue; }
+    const main=dr.filter(x=>!_ng(x)), night=dr.filter(x=>_ng(x)), seen={};
+    for(const x of main){
+      const k=x.group_key||'';
+      if(!k){ html+=_row(x,''); continue; }                      // 묶음 값이 없는 옛 행은 그대로
+      if(seen[k]) continue; seen[k]=1;
+      const g=main.filter(y=>y.group_key===k).sort((a,b)=>(_ts(a)-_ts(b))||(a.id-b.id));   // 가장 가까운 1회차가 대표
+      html+=_row(g[0],'');
+      if(g.length>1){ const tech=k.indexOf(':tech:')>=0;         // 테크 묶음은 다른 대리점 같은 모델도 한 묶음 — 펼친 줄에 [스토어명 시각]
+        html+=_fold(k, '+'+(g.length-1)+'회 더보기', '접기', g.slice(1).map(y=>_row(y, tech?escHtml('['+(y.channel_name||'')+' '+_lvHM(y.start_at)+']'):'')).join(''), false); }
+    }
+    if(night.length) html+=_fold('night:'+d, '심야 가전·테크 방송 '+night.length+'건 보기', '심야 가전·테크 방송 접기', night.map(x=>_row(x,'')).join(''), true);
   }
   list.innerHTML=html;
   _lvStageStart();
