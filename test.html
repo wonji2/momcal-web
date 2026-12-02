@@ -4082,13 +4082,14 @@ function _ggPriceHtml(item){   // 셀러 줄 맨 앞 한 묶음 — 가격 보�
 }
 function _ggImgErr(img){ const b=img&&img.parentNode; if(!b) return; b.classList.add('ph'); img.remove(); const a=b.querySelector('.gth-av'); if(a&&a.dataset.ins&&_ggPic[a.dataset.ins]===undefined) _ggPicAsk(a.dataset.ins); }
 function _ggGet(path){ return fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}}).then(r=>r.ok?r.json():[]).catch(()=>[]); }
+function _ggGetAll(path){ const P=1000; const go=(o,acc)=>_ggGet(path+'&order=id.asc&limit='+P+'&offset='+o).then(a=>{ acc=acc.concat(a||[]); return (a&&a.length===P&&o<20000)?go(o+P,acc):acc; }); return go(0,[]); }
 function _ggMediaLoad(){
   if(_ggMediaLoad.p) return _ggMediaLoad.p;
-  try{ const c=JSON.parse(localStorage.getItem('mc_thumb2')||'null'); if(c&&c.m&&Date.now()-c.t<60*60e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; return _ggMediaLoad.p=Promise.resolve(true); } }catch(_){}
+  try{ const c=JSON.parse(localStorage.getItem('mc_thumb3')||'null'); if(c&&c.m&&Date.now()-c.t<60*60e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; return _ggMediaLoad.p=Promise.resolve(true); } }catch(_){}
   try{ const c=JSON.parse(localStorage.getItem('mc_gpic')||'null'); if(c&&c.m&&Date.now()-c.t<6*3600e3) _ggPic=c.m; }catch(_){}
-  _ggMediaLoad.p=Promise.all([_ggGet('gonggu_thumb_pub?select=id,src'),_ggGet('gonggu_price_live?select=id,price,discount')]).then(([a,b])=>{
+  _ggMediaLoad.p=Promise.all([_ggGetAll('gonggu_thumb_pub?select=id,src'),_ggGetAll('gonggu_price_live?select=id,price,discount')]).then(([a,b])=>{
       const m={}, pr={}; (a||[]).forEach(x=>{ if(x&&x.id&&x.src) m[x.id]=x.src; }); (b||[]).forEach(x=>{ if(x&&x.id&&+x.price>0) pr[x.id]={price:+x.price,discount:+x.discount||0}; });
-      _ggThumb=m; _ggPriceMap=pr; try{ localStorage.removeItem('mc_thumb'); localStorage.setItem('mc_thumb2',JSON.stringify({t:Date.now(),m:m,pr:pr})); }catch(_){}
+      _ggThumb=m; _ggPriceMap=pr; try{ localStorage.removeItem('mc_thumb'); localStorage.setItem('mc_thumb3',JSON.stringify({t:Date.now(),m:m,pr:pr})); }catch(_){}
       _ggPatchThumbs(); return true; });
   return _ggMediaLoad.p;
 }
