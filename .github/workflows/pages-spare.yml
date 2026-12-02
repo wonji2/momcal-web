@@ -1,0 +1,62 @@
+name: 예비 원본 배포
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'register.html'
+      - 'admin.html'
+      - '.github/workflows/pages-spare.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-spare
+  cancel-in-progress: false
+
+jobs:
+  spare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: 비공개 코드 받기
+        uses: actions/checkout@v4
+        with:
+          repository: wonji2/momcal-code
+          token: ${{ secrets.MOMCAL_CODE_TOKEN }}
+          path: _code
+          sparse-checkout: |
+            server/cf
+            tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - name: 묶음 만들기
+        run: |
+          set -euo pipefail
+          export ST="$RUNNER_TEMP/cf" CF="$GITHUB_WORKSPACE/_code/server/cf" CODE_DIR="$GITHUB_WORKSPACE/_code"
+          export SRC_REPO="https://github.com/${GITHUB_REPOSITORY}.git" MODE=prod
+          mkdir -p "$ST"
+          bash "$CF/build_site.sh" "$GITHUB_SHA"
+          S="$ST/work/site"
+          rm -f "$S/_headers" "$S/_redirects"
+          touch "$S/.nojekyll"
+          N=$(find "$S" -type f | wc -l); B=$(stat -c %s "$S/index.html")
+          echo "묶음 ${N}개 · index ${B}B"
+          [ "$N" -ge 45000 ] && [ "$B" -ge 500000 ] || { echo "::error::묶음이 너무 작다(파일 ${N} · index ${B}B) — 올리지 않는다"; exit 1; }
+          echo "SITE=$S" >> "$GITHUB_ENV"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE }}
+      - id: deploy
+        uses: actions/deploy-pages@v4
