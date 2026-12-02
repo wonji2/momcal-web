@@ -662,6 +662,7 @@ const CATS={
   '패션':['이너웨어','신발','가방','스포츠웨어','액세서리','의류','키즈'],
   '여행':['호텔/숙소','항공권','패키지/투어','체험/티켓','여행용품'],
   '반려동물':['강아지','고양이','사료','간식'],
+  '미분류':['미분류'],   // 분류를 모를 때만 — 셀러가 줄에서 고른다. 손님 화면에는 이 칩이 없다
 };
 const CAT_COLORS={'육아':'#9B6FD4','리빙':'#26A69A','식품':'#66BB6A','건강':'#26C6DA','인테리어':'#8D6E63','가전':'#5C6BC0','뷰티':'#EC407A','패션':'#FFA726','여행':'#42A5F5','반려동물':'#AB47BC'};
 // 셀러가 고를 수 있는 색상 팔레트 (파스텔)
@@ -1748,14 +1749,14 @@ function capEnd(op,en){
 }
 // 2026-12-03: 화면 안 정규식으로 분류를 정하지 않는다(「아기김치」→육아, 「생크림식빵」→뷰티 오분류). 분류는 DB 한 곳(gonggu_cat_guess_many)이 정하고,
 //   그 답을 못 받았거나 DB 도 모르는 이름일 때만 이 기본값이 쓰인다 — 셀러가 줄에서 직접 고른다.
-function guessCat(name){ return{major:'리빙',minor:'생활용품'}; }
+function guessCat(name){ return{major:'미분류',minor:'미분류'}; }   // 모르면 미분류 — 리빙·육아로 보내지 않는다(2026-12-03)
 // 🧠 분류 추정 — DB 가 학습값(같은 이름·셀러+브랜드·브랜드) → 품목 규칙 → 낱말사전 순으로 정한다(gonggu_cat_guess_many, 2026-12-03 · 그 전 cat_learn_guess_many 는 학습값만 봤다)
 async function learnedCats(names){
   try{
     const insta=((_seller&&(_seller.seller_insta||_seller.login_insta))||'').replace('@','');
     const r=await fetch(`${SB}/rest/v1/rpc/gonggu_cat_guess_many`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_insta:insta,p_names:names})});
     if(!r.ok) return {};
-    const m={}; (await r.json()).forEach(x=>{ if(x&&x.major&&CATS[x.major]) m[x.name]={major:x.major,minor:x.minor||''}; });
+    const m={}; (await r.json()).forEach(x=>{ if(x&&x.major&&x.major!=='미분류'&&CATS[x.major]) m[x.name]={major:x.major,minor:x.minor||''}; });
     return m;
   }catch(e){ return {}; }
 }

@@ -1586,6 +1586,7 @@ var CATS_LIST={
   '패션':['이너웨어','신발','가방','스포츠웨어','액세서리','의류','키즈'],
   '여행':['호텔/숙소','항공권','패키지/투어','체험/티켓','여행용품'],
   '반려동물':['강아지','고양이','사료','간식'],
+  '미분류':['미분류'],   // 분류를 모를 때만 — 운영자가 고른다(2026-12-03)
 };
 
 function addDays(dateStr, n){
@@ -1756,7 +1757,7 @@ async function runAiParse(){
     if(/우디푸디/.test(n)) return{major:'육아',minor:'장난감/놀이'};
     if(/강아지|고양이|반려|펫|애견|애묘|댕댕|냥이|사료|수제간식|덴탈껌|하네스|스크래처/.test(n)) return{major:'반려동물',minor:'사료'};
     if(/항공|비행기|패키지여행|투어|당일치기/.test(n)) return{major:'여행',minor:'패키지/투어'};
-    return{major:'리빙',minor:'생활용품'};
+    return{major:'미분류',minor:'미분류'};
   }
 
   // 날짜 문자열 정규화: "6월 1일", "6/1", "3일"(단축) 모두 처리
@@ -2200,7 +2201,7 @@ function qGuessCat(n){
   if(/칫솔|치약|가글|구강청결|수건|타월|타올|비누|바디워시|샤워|욕실|목욕|때수건|발매트|샤워기/.test(n))return{major:'리빙',minor:'욕실용품'};
   if(/텀블러|수저|숟가락|젓가락|컵|그릇|도마|냄비|주방|식기|커트러리|밧드|믹싱볼|조리|빨대컵|스푼/.test(n))return{major:'리빙',minor:'주방용품'};
   if(/우유|김$|버터|요거트|곰탕|국밥|두부|계란|달걀|과일|복숭아|옥수수|소고기|한우|쌀|간식|밀키트|이유식|퓨레|치즈|올리브|어묵|돈까스/.test(n))return{major:'식품',minor:'간편식/밀키트'};
-  return{major:'리빙',minor:'생활용품'};
+  return{major:'미분류',minor:'미분류'};
 }
 function qRegGuessCat(){
   const name=(document.getElementById('qReg-name').value||'').trim();
@@ -2253,10 +2254,10 @@ function crawlGuessCat(name, minor) {
     '생활':{major:'리빙',minor:'생활용품'},'패션':{major:'패션',minor:'의류'},
     '교육':{major:'육아',minor:'교구/교육'},'교구':{major:'육아',minor:'교구/교육'},
     '장난감':{major:'육아',minor:'장난감/놀이'},'가구':{major:'리빙',minor:'가구'},
-    '여행':{major:'여행',minor:'호텔/숙소'},'기타':{major:'리빙',minor:'생활용품'},
+    '여행':{major:'여행',minor:'호텔/숙소'},'기타':{major:'미분류',minor:'미분류'},
     '책':{major:'육아',minor:'교구/교육'},
   };
-  const base = catMap[minor] || {major:'리빙',minor:'생활용품'};
+  const base = catMap[minor] || {major:'미분류',minor:'미분류'};
   if (/추피/.test(n)) return {major:'육아',minor:'책'};  // '추피'=육아 전집(특이단어, 최우선)
   if (/선풍기|제습기|가습기|에어컨|공기청정기|냉풍기|에어서큘|손풍기/.test(n)) return {major:'가전',minor:'계절가전'};
   if (/청소기|로봇청소|물걸레/.test(n)) return {major:'가전',minor:'청소가전'};
@@ -2701,7 +2702,7 @@ function parseGonggumoa(text, existingData, minDate) {
     '생활':{major:'리빙',minor:'생활용품'},'패션':{major:'패션',minor:'의류'},
     '교육':{major:'육아',minor:'교구/교육'},'교구':{major:'육아',minor:'교구/교육'},'책':{major:'육아',minor:'교구/교육'},
     '장난감':{major:'육아',minor:'장난감/놀이'},'가구':{major:'리빙',minor:'가구'},
-    '여행':{major:'여행',minor:'호텔/숙소'},'기타':{major:'리빙',minor:'생활용품'}};
+    '여행':{major:'여행',minor:'호텔/숙소'},'기타':{major:'미분류',minor:'미분류'}};
   function resolveCat(siteCat, name){
     const base=CATMAP_GM[siteCat];
     const g=crawlGuessCat(name, siteCat);
