@@ -283,6 +283,7 @@ details summary::-webkit-details-marker{display:none}
   <div id="homeView" style="display:none"></div>
   <!-- 🔥 핫딜 등록 탭 -->
   <div id="hotdealView" style="display:none;padding:14px;padding-bottom:80px">
+    <div id="hdUncatBox"></div>
     <div style="background:#FBEAE7;border-radius:12px;padding:12px 13px;margin-bottom:12px;font-size:12px;color:#993C1D;line-height:1.7">
       제목·링크를 입력하고 분류를 선택하세요. <b>＋ 줄 추가</b>로 여러 개를 한 번에 등록할 수 있어요. 최신순으로 노출됩니다.
     </div>
@@ -1577,10 +1578,9 @@ restoreSession();
 // 연도 select 자동 세팅은 window.onload에서 처리
 var CATS_LIST={
   '육아':['장난감/놀이','교구/교육','책','이유아식','의류잡화','목욕/세정','외출용품','방꾸미기','스킨로션','유모차카시트','육아용품'],
-  '리빙':['생활용품','주방용품','침구/패브릭','청소/세제','욕실용품','테이블웨어','헬스케어'],
+  '리빙':['생활용품','주방용품','침구/패브릭','청소/세제','욕실용품','테이블웨어','헬스케어','가구','조명','데코소품','수납정리','홈오피스'],
   '식품':['음료/차/즙','간식/구황작물','수산물/건해산','과일/야채','정육/계란','간편식/밀키트','유제품','장류/오일/소스','반찬','떡/베이커리','견과류','선물세트'],
   '건강':['유산균','비타민','오메가','철분제','키즈영양제','홍삼/면역','다이어트','건강기능성'],
-  '인테리어':['가구','패브릭','조명','데코소품','수납정리','홈오피스'],
   '가전':['생활가전','주방가전','청소가전','계절가전','영상가전','취미/디지털기기','컴퓨터용품','헬스케어'],
   '뷰티':['스킨케어','메이크업','헤어케어','바디케어','구강케어','향수','뷰티디바이스'],
   '패션':['이너웨어','신발','가방','스포츠웨어','액세서리','의류','키즈'],
@@ -1747,7 +1747,7 @@ async function runAiParse(){
     if(/(호텔|숙소|객실|1박|숙박)/.test(n) && !/(수건|타월|타올|파우치|캐리어|가운|슬리퍼|어메니티|비누|샴푸|칫솔|치약|팥빙수|이불|베개|매트)/.test(n)) return{major:'여행',minor:'호텔/숙소'};
     if(/침구|이불|베개|매트|커튼/.test(n)) return{major:'리빙',minor:'침구/패브릭'};
     if(/생활용품|휴지|물티슈|세제|청소/.test(n)) return{major:'리빙',minor:'생활용품'};
-    if(/가구|소파|침대|책상|의자/.test(n)) return{major:'인테리어',minor:'가구'};
+    if(/가구|소파|침대|책상|의자/.test(n)) return{major:'리빙',minor:'가구'};
     if(/속옷|언더웨어|이너웨어|보정속옷/.test(n)) return{major:'패션',minor:'이너웨어'};
     if(/옷|의류|티셔츠|패딩|코트|원피스|바지|셔츠|니트|가디건|카디건|후드|맨투맨|스웨터|블라우스|자켓|재킷|점퍼|청바지|데님|슬랙스|치마|스커트|조끼/.test(n)) return{major:'패션',minor:'의류'};
     if(/신발|운동화|슬리퍼/.test(n)) return{major:'패션',minor:'신발'};
@@ -2252,7 +2252,7 @@ function crawlGuessCat(name, minor) {
     '식품':{major:'식품',minor:'간편식/밀키트'},'뷰티':{major:'뷰티',minor:'스킨케어'},
     '생활':{major:'리빙',minor:'생활용품'},'패션':{major:'패션',minor:'의류'},
     '교육':{major:'육아',minor:'교구/교육'},'교구':{major:'육아',minor:'교구/교육'},
-    '장난감':{major:'육아',minor:'장난감/놀이'},'가구':{major:'인테리어',minor:'가구'},
+    '장난감':{major:'육아',minor:'장난감/놀이'},'가구':{major:'리빙',minor:'가구'},
     '여행':{major:'여행',minor:'호텔/숙소'},'기타':{major:'리빙',minor:'생활용품'},
     '책':{major:'육아',minor:'교구/교육'},
   };
@@ -2319,7 +2319,7 @@ function crawlGuessCat(name, minor) {
   if (/냄비|프라이팬|그릇|컵|텀블러|도마|칼|수저|밀폐용기/.test(n)) return {major:'리빙',minor:'주방용품'};
   if (/칫솔|치약|가글|구강청결|수건|타월|타올|비누|바디워시|샤워|욕실|목욕|때수건|샤워기/.test(n)) return {major:'리빙',minor:'욕실용품'};
   if (/청소|세제|물티슈|휴지|빨래|방향제|모기/.test(n)) return {major:'리빙',minor:'생활용품'};
-  if (/소파|침대|책상|의자|수납|선반|옷걸이/.test(n)) return {major:'인테리어',minor:'가구'};
+  if (/소파|침대|책상|의자|수납|선반|옷걸이/.test(n)) return {major:'리빙',minor:'가구'};
   if (/반려|강아지|고양이|펫|애견|애묘|댕댕|냥이|사료|수제간식|덴탈껌|하네스|스크래처/.test(n)) return {major:'반려동물',minor:'사료'};   // (위 브랜드 블록에서 이미 판정됨 — 보조)
   if (/항공|비행기|패키지여행|투어|당일치기/.test(n)) return {major:'여행',minor:'패키지/투어'};
   return base;
@@ -2700,7 +2700,7 @@ function parseGonggumoa(text, existingData, minDate) {
     '식품':{major:'식품',minor:'간편식/밀키트'},'뷰티':{major:'뷰티',minor:'스킨케어'},
     '생활':{major:'리빙',minor:'생활용품'},'패션':{major:'패션',minor:'의류'},
     '교육':{major:'육아',minor:'교구/교육'},'교구':{major:'육아',minor:'교구/교육'},'책':{major:'육아',minor:'교구/교육'},
-    '장난감':{major:'육아',minor:'장난감/놀이'},'가구':{major:'인테리어',minor:'가구'},
+    '장난감':{major:'육아',minor:'장난감/놀이'},'가구':{major:'리빙',minor:'가구'},
     '여행':{major:'여행',minor:'호텔/숙소'},'기타':{major:'리빙',minor:'생활용품'}};
   function resolveCat(siteCat, name){
     const base=CATMAP_GM[siteCat];
@@ -7668,6 +7668,34 @@ async function saveHotdeal(){
     alert('핫딜 등록 완료! 🔥'); loadHotdealAdmin();
   }catch(e){ alert('등록 실패. hotdeals 테이블이 생성됐는지 확인해주세요.'); }
 }
+// 미분류 핫딜(2026-12-03): DB 가 분류를 못 정한 딜 — 손님에게는 「전체」 탭에만 보인다. 여기서 분류를 고르고 승인하면 그 딜이 고정되고 같은 이름·브랜드의 다음 딜에도 쓰인다
+async function loadHdUncat(){
+  const box=document.getElementById('hdUncatBox'); if(!box) return;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/hotdeal_unclassified`,{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_limit:100})});
+    if(!r.ok){ box.innerHTML=''; return; }
+    const rows=await r.json(); if(!Array.isArray(rows)||!rows.length){ box.innerHTML=''; return; }
+    const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const majors=Object.keys(CATS_LIST);
+    box.innerHTML='<div style="background:#FFF7E6;border:1px solid #F2D199;border-radius:12px;padding:12px;margin-bottom:14px"><b style="font-size:14px">미분류 핫딜 '+rows.length+'건</b>'+rows.map(x=>{
+      const sg=x.ai_suggest&&x.ai_suggest.major&&CATS_LIST[x.ai_suggest.major]?x.ai_suggest:null;
+      return '<div data-uid="'+x.id+'" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid #F2E3C2;margin-top:8px"><span style="flex:1 1 220px;font-size:13px">'+esc(x.title)+' <small style="color:#8B95A1">'+esc(x.mall||x.source||'')+(sg?' · 추천 '+esc(sg.major+'/'+sg.minor):'')+'</small></span>'
+        +'<select class="uc-mj" onchange="hdUncatMinor(this)" style="padding:6px"><option value="">대분류</option>'+majors.map(m=>'<option'+(sg&&sg.major===m?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select>'
+        +'<select class="uc-mn" style="padding:6px">'+(sg?CATS_LIST[sg.major].map(n=>'<option'+(sg.minor===n?' selected':'')+'>'+esc(n)+'</option>').join(''):'<option value="">소분류</option>')+'</select>'
+        +'<button onclick="hdUncatApprove('+x.id+',this)" style="padding:6px 12px;border:0;border-radius:8px;background:#7C54C4;color:#fff;font-weight:700">승인</button></div>'; }).join('')+'</div>';
+  }catch(e){ box.innerHTML=''; }
+}
+function hdUncatMinor(sel){ const mn=sel.parentNode.querySelector('.uc-mn'); const list=CATS_LIST[sel.value]||[]; mn.innerHTML=list.length?list.map(n=>'<option>'+n+'</option>').join(''):'<option value="">소분류</option>'; }
+async function hdUncatApprove(id,btn){
+  const row=btn.parentNode, mj=row.querySelector('.uc-mj').value, mn=row.querySelector('.uc-mn').value;
+  if(!mj||!mn){ alert('대분류와 소분류를 골라 주세요'); return; }
+  btn.disabled=true;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/hotdeal_cat_approve`,{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_id:id,p_major:mj,p_minor:mn,p_learn:true})});
+    if(!r.ok){ btn.disabled=false; alert('승인하지 못했습니다 ('+r.status+')'); return; }
+    row.remove(); loadHdUncat();
+  }catch(e){ btn.disabled=false; alert('승인하지 못했습니다'); }
+}
 async function loadHotdealAdmin(){
   const el=document.getElementById('hdAdminList');
   el.innerHTML='<div style="color:#aaa;font-size:12px">불러오는 중...</div>';
@@ -8771,6 +8799,7 @@ function switchTab(tab,el){
       document.getElementById('hotdealView').style.display='block';
       if(!document.querySelector('#hdRows .ct-row')) addHdRow();
       loadHotdealAdmin();
+      loadHdUncat();
     } else if(tab==='salelive'){
       document.getElementById('saleLiveView').style.display='block';
       slSet(_slSeg);
