@@ -654,10 +654,9 @@ const KEY='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
 const H={apikey:KEY,'Authorization':'Bearer '+KEY};
 const CATS={
   '육아':['장난감/놀이','교구/교육','책','이유아식','의류잡화','목욕/세정','외출용품','방꾸미기','스킨로션','유모차카시트','육아용품'],
-  '리빙':['생활용품','주방용품','침구/패브릭','청소/세제','욕실용품','테이블웨어','헬스케어'],
+  '리빙':['생활용품','주방용품','침구/패브릭','청소/세제','욕실용품','테이블웨어','헬스케어','가구','조명','데코소품','수납정리','홈오피스'],
   '식품':['음료/차/즙','간식/구황작물','수산물/건해산','과일/야채','정육/계란','간편식/밀키트','유제품','장류/오일/소스','반찬','떡/베이커리','견과류','선물세트'],
   '건강':['유산균','비타민','오메가','철분제','키즈영양제','홍삼/면역','다이어트','건강기능성'],
-  '인테리어':['가구','패브릭','조명','데코소품','수납정리','홈오피스'],
   '가전':['생활가전','주방가전','청소가전','계절가전','영상가전','취미/디지털기기','컴퓨터용품','헬스케어'],
   '뷰티':['스킨케어','메이크업','헤어케어','바디케어','구강케어','향수','뷰티디바이스'],
   '패션':['이너웨어','신발','가방','스포츠웨어','액세서리','의류','키즈'],
@@ -1747,22 +1746,14 @@ function capEnd(op,en){
   if(diff>6) return addDays(op,6);                     // 최대 7일간 초과분 캡
   return en;
 }
-function guessCat(name){
-  const n=name.toLowerCase();
-  if(/아기|유아|아이|키즈|유모차|이유|젖|분유|기저귀|빨대|젖병|교구|장난감|블록/.test(n)) return{major:'육아',minor:'육아용품'};
-  if(/크림|세럼|앰플|토너|선크림|스킨|로션|에센스|마스크팩|클렌|폼/.test(n)) return{major:'뷰티',minor:'스킨케어'};
-  if(/선풍기|에어컨|청소기|제습기|공기청정|세탁기|건조기|냉장|가전|에어건|드라이기/.test(n)) return{major:'가전',minor:'생활가전'};
-  if(/식빵|닭|소고기|돼지|곰탕|국밥|김치|나물|반찬|쌀|채소|과일|사과|딸기|우유|치즈|곡물|간식/.test(n)) return{major:'식품',minor:'간편식/밀키트'};
-  if(/비타민|유산균|오메가|철분|홍삼|건강|영양제/.test(n)) return{major:'건강',minor:'건강기능성'};
-  if(/팬츠|티셔츠|원피스|자켓|코트|가디건|레깅스|신발|가방|실내복|외출복|샌들|반바지/.test(n)) return{major:'패션',minor:'의류'};
-  if(/소파|책상|의자|침대|커튼|조명|수납|책장|매트/.test(n)) return{major:'인테리어',minor:'가구'};
-  return{major:'리빙',minor:'생활용품'};
-}
-// 🧠 셀러들이 고친 분류 학습값 — 같은 이름·같은 셀러+브랜드·브랜드 순(DB cat_learn_guess_many, 2026-11-11)
+// 2026-12-03: 화면 안 정규식으로 분류를 정하지 않는다(「아기김치」→육아, 「생크림식빵」→뷰티 오분류). 분류는 DB 한 곳(gonggu_cat_guess_many)이 정하고,
+//   그 답을 못 받았거나 DB 도 모르는 이름일 때만 이 기본값이 쓰인다 — 셀러가 줄에서 직접 고른다.
+function guessCat(name){ return{major:'리빙',minor:'생활용품'}; }
+// 🧠 분류 추정 — DB 가 학습값(같은 이름·셀러+브랜드·브랜드) → 품목 규칙 → 낱말사전 순으로 정한다(gonggu_cat_guess_many, 2026-12-03 · 그 전 cat_learn_guess_many 는 학습값만 봤다)
 async function learnedCats(names){
   try{
     const insta=((_seller&&(_seller.seller_insta||_seller.login_insta))||'').replace('@','');
-    const r=await fetch(`${SB}/rest/v1/rpc/cat_learn_guess_many`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_insta:insta,p_names:names})});
+    const r=await fetch(`${SB}/rest/v1/rpc/gonggu_cat_guess_many`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_insta:insta,p_names:names})});
     if(!r.ok) return {};
     const m={}; (await r.json()).forEach(x=>{ if(x&&x.major&&CATS[x.major]) m[x.name]={major:x.major,minor:x.minor||''}; });
     return m;
