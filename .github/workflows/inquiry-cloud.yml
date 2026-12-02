@@ -1,5 +1,8 @@
 name: 손님 제보 클라우드 처리
 on:
+  workflow_run:
+    workflows: ["핫딜 24시간 무인 자동 수집"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       dry_ids:
