@@ -2470,7 +2470,7 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
   var KEY='mc_api_base', TTL=6*3600*1000, FIRST_TIMEOUT=15000, SECOND_TIMEOUT=15000;
   // 🪣 손님용 목록(GET·anon 키·공개 표)은 캐시 우회로부터 간다 — Supabase 무료 플랜 전송량 월 5GB 대응 (2026-09-29). Worker 가 5분~1시간 붙잡아 두어
   //    Supabase 는 캐시가 빌 때만 응답한다. 우회로가 죽거나 한도(1027)면 8초 안에 직행으로 넘어가 손님은 모른다. 표 목록은 Worker 의 CACHE_RE 와 같아야 한다
-  var CACHE_RE=/^\/rest\/v1\/(hotdeals|v_hotdeals_tab|gonggu|gonggu_thumb_pub|gonggu_price_live|banners_public|bot_alias|bot_alias_deny|sellers|experiences|brand_block|live_shows|community_posts|rpc\/wish_counts|rpc\/gonggu_click_counts)(?:\?|$)/, CACHE_TIMEOUT=8000;   // 2026-11-19: 커뮤니티 글·찜 수·클릭 수도 캐시로(전송량 절감)
+  var CACHE_RE=/^\/rest\/v1\/(hotdeals|v_hotdeals_tab|gonggu|gonggu_thumb_pub|gonggu_price_live|banners_public|bot_alias|bot_alias_deny|sellers|experiences|brand_block|live_shows|community_posts|rpc\/hotdeal_tab_page|rpc\/hotdeal_tab_demand|rpc\/wish_counts|rpc\/gonggu_click_counts)(?:\?|$)/, CACHE_TIMEOUT=8000;   // 2026-11-19: 커뮤니티 글·찜 수·클릭 수도 캐시로(전송량 절감)
   function cacheable(rest, init){ try{ if(init && init.method && String(init.method).toUpperCase()!=='GET') return false; if(!CACHE_RE.test(rest)) return false; var h=init&&init.headers; var a=''; if(h){ a=(typeof h.get==='function')?(h.get('Authorization')||h.get('authorization')||''):(h.Authorization||h.authorization||''); } return !a || a==='Bearer sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE'; }catch(_){ return false; } }
   var _fetch=window.fetch && window.fetch.bind(window);
   if(!_fetch) return;   // 아주 옛 브라우저는 원래대로
@@ -4594,9 +4594,7 @@ async function renderSearchAll(){
   if(!_hotdealData||!_expData){
     el.innerHTML=skelHtml(4);
     await Promise.all([
-      _hotdealData?null:fetch(`${SUPABASE_URL}/rest/v1/v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500`,
-        {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}})
-        .then(r=>r.ok?r.json():[]).then(j=>{_hotdealData=(Array.isArray(j)?j:[]).filter(_hdShowable);}).catch(()=>{_hotdealData=[];}),
+      _hotdealData?null:_hdLoadAll(),
       _expData?null:fetch(`${SUPABASE_URL}/rest/v1/experiences?select=*&limit=200`,
         {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}})
         .then(r=>r.ok?r.json():[]).then(j=>{_expData=j;}).catch(()=>{_expData=[];})
@@ -5086,7 +5084,7 @@ function switchContent(ct){
     if(ct!=='gonggu') window.scrollTo(0,0);
     var sIn = document.getElementById('sInput');
     if(sIn) {
-      if(ct === 'hotdeal') sIn.placeholder = '11월, 진짜 실속 핫딜 찾기';
+      if(ct === 'hotdeal') sIn.placeholder = (new Date(Date.now()+9*3600e3).getUTCMonth()+1) + '월, 진짜 실속 핫딜 찾기';
       else sIn.placeholder = '브랜드, 상품명 검색';
     }
   }catch(_){}   // 공구 외 탭(핫딜·세일·커뮤니티)에서는 위쪽 공구 배너를 숨기고 맨 위로(사장님 2026-11-02, ORDER_HOTDEAL_POLCENT_KILLER 특명 1과 같은 data-ct 방식)
@@ -5560,23 +5558,101 @@ function emptyBox(kind){
 // 🔴 2026-09-06: 예전엔 만료건 포함 최신 200건만 받아 클라이언트에서 걸렀다 → 노출 중 235건인데 화면엔 141장,
 //    8/29 이전 등록된 살아있는 94건이 영원히 안 보였다(검증 에이전트 실측). 이제 서버에서 살아있는 것만
 //    (pin_random 또는 expires_at 없음/미래) 받고 상한을 500 으로 올린다. hdExpired 는 그대로 2차 필터. (검색 로드도 동일)
-async function loadHotdeals(){
-  const el=document.getElementById('hotdealList');
-  if(_hotdealData){ renderHotdeals(); return; }
-  el.innerHTML=skelHtml(4, true);
-  try{
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500`,{
-      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}
-    });
-    if(!r.ok) throw 0;
-    
-    _hotdealData = (await r.json()).filter(_hdShowable);   // 사진 없는 딜은 뺀다(위 _hdShowable 주석)
-    if(location.search.indexOf('hddemo')>=0) _hotdealData=[_hdDemo()].concat(_hotdealData); // 디자인 확인용 예시
-    renderHotdeals();
-  }catch(e){
-    el.innerHTML=emptyBox('hotdeal');
+// ── 핫딜 탭: 20건씩 이어 받기 + 비로그인 웹 맛보기 5건 (2026-12-02) ──
+//   정렬·분류·몰 칩·같은 상품 묶기·TOP 10 은 서버 함수 hotdeal_tab_page 가 한다(supabase/sql/real_deal_222_tab_page.sql). 화면은 받은 순서대로 그린다.
+//   전체 목록(_hotdealData)은 검색·맘캘봇이 쓸 때만 받는다(_hdLoadAll). 비로그인 웹은 어디서든 맛보기 5건만.
+const HD_PAGE=20, HD_GUEST_N=5;
+const HD_LIST_URL='v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500';
+window._hdById=window._hdById||{};
+let _hdTab={key:null,rows:[],seen:{},total:0,top:null,off:0,done:false,busy:false,loaded:false,promo:0,topHtml:''};
+let _hdAllP=null;
+function _hdReg(rows){ (rows||[]).forEach(function(h){ if(h&&h.id!=null) window._hdById[h.id]=h; }); return rows||[]; }
+function _hdFind(id){ return window._hdById[id] || (_hotdealData||[]).find(function(x){ return x.id===id; }) || null; }
+function _hdGuest(){ try{ return !_rkApp() && !isLoggedIn(); }catch(_){ return false; } }
+function _hdGet(path){ return fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
+function _hdKey(){
+  if(_hdGuest()) return 'guest';
+  var m=(window._selectedMalls && !_selectedMalls.has('all') && _selectedMalls.size) ? Array.from(_selectedMalls).sort().join(',') : 'all';
+  return [_hdCurrentSort||'judge', _hdCurrentCat||'all', m, _hdOnlyLowest?'true':'false'].join('|');
+}
+function _hdPageUrl(key, off){
+  if(key==='guest') return 'rpc/hotdeal_tab_page?p_sort=judge&p_cat=all&p_malls=all&p_lowest=false&p_limit='+HD_GUEST_N+'&p_offset=0&p_top=false';
+  var k=key.split('|');
+  return 'rpc/hotdeal_tab_page?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+HD_PAGE+'&p_offset='+off+'&p_top=true';
+}
+function _hdLoadAll(){
+  if(_hotdealData) return Promise.resolve(_hotdealData);
+  if(_hdAllP) return _hdAllP;
+  var g=_hdGuest();
+  _hdAllP=_hdGet(g?_hdPageUrl('guest',0):HD_LIST_URL).then(function(j){ var a=g?((j&&j.rows)||[]):j; _hotdealData=_hdReg((Array.isArray(a)?a:[]).filter(_hdShowable)); _hdAllP=null; return _hotdealData; })
+    .catch(function(){ _hdAllP=null; _hotdealData=[]; return _hotdealData; });
+  return _hdAllP;
+}
+function _hdTabLoad(first){
+  var T=_hdTab, key=T.key; if(T.busy || (T.done && !first)) return; T.busy=true;
+  var off=first?0:T.off;
+  _hdGet(_hdPageUrl(key, off)).then(function(j){
+    if(_hdTab!==T) return;                              // 그 사이 칩·정렬이 바뀌었으면 버린다
+    var got=(j && Array.isArray(j.rows)) ? j.rows : [];
+    var add=got.filter(function(h){ if(!_hdShowable(h) || T.seen[h.id]) return false; T.seen[h.id]=1; return true; });   // 쪽 경계에서 겹친 행은 id 로 한 번 더 거른다
+    if(first && key!=='guest' && location.search.indexOf('hddemo')>=0) add=[_hdDemo()].concat(add);   // 디자인 확인용 예시
+    T.off=off+got.length; T.total=+(j && j.total)||0;
+    if(first) T.top=(j && Array.isArray(j.top)) ? j.top.filter(_hdShowable) : null;
+    T.done=(key==='guest') || !got.length || T.off>=T.total;
+    _hdReg(add); if(first && T.top) _hdReg(T.top);
+    var start=T.rows.length; T.rows=T.rows.concat(add); T.busy=false; T.loaded=true;
+    _hdTabPaint(first?0:start);
+  }).catch(function(){ if(_hdTab!==T) return; T.busy=false; T.loaded=true; if(!T.rows.length){ T.done=true; var el=document.getElementById('hotdealList'); if(el) el.innerHTML=emptyBox('hotdeal'); } });
+}
+function _hdCardsHtml(rows, start){
+  var T=_hdTab, cards=[];
+  rows.forEach(function(h, i){
+    var idx=start+i;
+    if(idx===8 && T.topHtml) cards.push(T.topHtml);
+    var _ih=_infeedCfg().hEvery, _h0=_ih-1;
+    if(_ih>0 && (idx===_h0 || (idx>_h0 && (idx-_h0)%_ih===0))) cards.push(renderInFeedPromoCard(getInFeedPromo(T.promo++), 'hotdeal'));
+    cards.push(hdGridCardHtml(h));
+  });
+  return cards.join('');
+}
+function _hdLockHtml(){
+  var n=Math.max(0, (+_hdTab.total||0) - _hdTab.rows.length);
+  return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">오늘의 검증 핫딜'+(n?' '+n.toLocaleString()+'건이':'이')+' 더 있어요</b>'
+    + '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 전체 확인하기</button>'
+    + '<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="hdLockLogin()">로그인</button>';
+}
+function _hdTailHtml(){
+  var T=_hdTab;
+  if(T.key==='guest') return '<div id="hdTail"><div class="hd-lock" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'+_hdLockHtml()+'</div></div>';
+  return '<div id="hdTail"'+(T.done?' hidden':'')+'>'+(T.done?'':'<div id="hdMore" style="display:grid;grid-template-columns:1fr 1fr;gap:16px 8px;margin-top:16px">'+skelHtml(2, true)+'</div>')+'</div>';
+}
+function _hdTabPaint(start){
+  var el=document.getElementById('hotdealList'), T=_hdTab; if(!el) return;
+  if(!T.rows.length){ el.innerHTML=emptyBox('hotdeal'); return; }
+  var grid=el.querySelector('.hotdeal-grid'), tail=el.querySelector('#hdTail');
+  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml(); }
+  else { grid.insertAdjacentHTML('beforeend', _hdCardsHtml(T.rows.slice(start), start)); tail.outerHTML=_hdTailHtml(); }
+  _hdTailWatch();
+}
+function _hdTailWatch(){
+  var T=_hdTab;
+  if(T.key==='guest'){   // 로그인이 끝나면(다른 창·같은 화면) 전체 목록으로 바꾼다
+    if(!window.__hdGuestT) window.__hdGuestT=setInterval(function(){ try{ if(_hdGuest()) return; clearInterval(window.__hdGuestT); window.__hdGuestT=0; _hotdealData=null; var s=document.getElementById('hdLockSheet'); if(s) s.classList.remove('open'); renderHotdeals(); }catch(_){} }, 2000);
+    return;
+  }
+  var m=document.getElementById('hdMore'); if(!m) return;
+  if(typeof IntersectionObserver==='function'){
+    try{ if(window.__hdIo) window.__hdIo.disconnect(); }catch(_){}
+    window.__hdIo=new IntersectionObserver(function(es){ if(es.some(function(e){ return e.isIntersecting; })) _hdTabLoad(false); }, {rootMargin:'800px 0px'});
+    window.__hdIo.observe(m);
+  } else if(!window.__hdScr){
+    window.__hdScr=1; window.addEventListener('scroll', function(){ var x=document.getElementById('hdMore'); if(x && x.getBoundingClientRect().top < (window.innerHeight||0)+800) _hdTabLoad(false); }, {passive:true});
   }
 }
+function hdLockSheet(){ try{ trackEvent('hd_lock_open',''); }catch(_){} mcSheet('hdLockSheet', _hdLockHtml()); }
+function hdLockLogin(){ try{ trackEvent('hd_lock_login',''); }catch(_){} var s=document.getElementById('hdLockSheet'); if(s) s.classList.remove('open'); setTimeout(function(){ openLoginSheet('핫딜 전체 보기', '', '', ''); }, 180); }
+function hdLockApp(){ var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||''); try{ trackEvent('hd_lock_app', ios?'ios':'android'); }catch(_){} openLink(APP_STORE_URL[ios?'ios':'android']); }
+async function loadHotdeals(){ renderHotdeals(); }
 // ⚠ 테스트 전용: ?hddemo=1 일 때만 뜨는 '예시' 카드 (실제 가격 아님)
 function _hdDemo(){
   return {id:-1,title:'[예시] 하기스 네이처메이드 밴드형 기저귀 소형 4팩',
@@ -5590,6 +5666,7 @@ let _hdOnlyLowest = false;
 window._selectedMalls = new Set(['all']);
 
 window.toggleHdMall = function(mall){
+  if(_hdGuest()){ hdLockSheet(); return; }
   if(mall === 'all'){
     _selectedMalls.clear();
     _selectedMalls.add('all');
@@ -5661,6 +5738,7 @@ window.resetHdFilter = function(){
 
 window.toggleHdSortDropdown = function(e){
   if(e) e.stopPropagation();
+  if(_hdGuest()){ hdLockSheet(); return; }
   var dd = document.getElementById('hdSortDropdown');
   if(!dd) return;
   var isOpen = dd.style.display === 'block';
@@ -5668,6 +5746,7 @@ window.toggleHdSortDropdown = function(e){
 };
 
 window.pickHdSort = function(sort){
+  if(_hdGuest()){ hdLockSheet(); return; }
   var labels = {judge: '판정딜', drop: '급하락순', pop: '인기순', new: '최신순'};
   var lbl = document.getElementById('hdSortLabel');
   if(lbl) lbl.textContent = labels[sort] || '판정딜';
@@ -5701,6 +5780,7 @@ if (!window.__hdSortClickBound) {
 }
 
 window.setHdCategory = function(cat){
+  if(_hdGuest() && (cat||'all')!=='all'){ hdLockSheet(); return; }
   _hdCurrentCat = cat || 'all';
   if(_hdCurrentCat === 'all' && _hdOnlyLowest){
     _hdOnlyLowest = false;
@@ -5724,6 +5804,7 @@ window.setHdSort = function(sort){
 };
 
 window.hdFilterLowest = function(){
+  if(_hdGuest()){ hdLockSheet(); return; }
   _hdOnlyLowest = true;
   _hdCurrentSort = 'new';
 
@@ -5748,105 +5829,18 @@ window.hdFilterLowest = function(){
 };
 
 function renderHotdeals(){
-  const el=document.getElementById('hotdealList');
-  const live=(_hotdealData||[]).filter(h=>!hdExpired(h) && Number(h.price)>0);   // 0원(가격 못 읽은 딜)은 안 보인다(2026-11-19)
-  if(!live.length){
-    el.innerHTML=emptyBox('hotdeal');
-    return;
+  const el=document.getElementById('hotdealList'); if(!el) return;
+  const key=_hdKey();
+  if(_hdTab.key!==key){
+    _hdTab={key:key,rows:[],seen:{},total:0,top:null,off:0,done:false,busy:false,loaded:false,promo:0,topHtml:''};
+    _hdIdx=0; el.innerHTML=skelHtml(4, true); _hdTabLoad(true); return;
   }
-  _hdIdx=0;
-
-  let filtered = live;
-
-  // '더보기' 클릭 시 역대최저 및 급하락 쟁여둘 핫딜 필터링
-  if(_hdOnlyLowest){
-    filtered = filtered.filter(function(h){
-      return !!h.is_lowest || (h.discount_rate && h.discount_rate >= 20) || (h.change && String(h.change).indexOf('▼') !== -1);
-    });
-  }
-
-  if(_hdCurrentCat && _hdCurrentCat !== 'all'){
-    filtered = filtered.filter(function(h){
-      // DB 분류(major)로만 — 이름 낱말 추측 금지(2026-11-25 「여행」 칩에 조선호텔 갈비탕·김치 섞임). 라이브 핫딜 500건 모두 major 가 있다
-      return h.major === _hdCurrentCat;
-    });
-  }
-
-  // 쇼핑몰 다중 선택 필터링 (중복 선택 지원)
-  if(window._selectedMalls && !_selectedMalls.has('all') && _selectedMalls.size > 0){
-    filtered = filtered.filter(function(h){
-      var mall = String(h.mall || '').toLowerCase();
-      var tit = String(h.title || '').toLowerCase();
-
-      var isWow = (h.tag === 'pick' || /와우|골드박스/i.test(tit) || !!h.is_wow);
-      var isCoupang = (mall.indexOf('쿠팡') !== -1 || tit.indexOf('쿠팡') !== -1);
-      var isGmarket = (mall.indexOf('지마켓') !== -1 || mall.indexOf('gmarket') !== -1 || /지마켓|g마켓/i.test(tit));
-      var is11st = (mall.indexOf('11번가') !== -1 || /11번가/i.test(tit));
-      var isNaver = (mall.indexOf('네이버') !== -1 || /네이버/i.test(tit));
-      var isOhouse = (mall.indexOf('오늘의집') !== -1 || /오늘의집/i.test(tit));
-      var isToss = (mall.indexOf('토스') !== -1 || /토스/i.test(tit));
-      var isLotte = (mall.indexOf('롯데') !== -1 || /롯데/i.test(tit));
-      var isBoribori = (mall.indexOf('보리보리') !== -1 || /보리보리/i.test(tit));
-      var isTravel = (mall.indexOf('야놀자') !== -1 || mall.indexOf('여기어때') !== -1 || mall.indexOf('세시간전') !== -1 || /호텔|리조트|풀빌라|숙박|펜션|아쿠아리움/i.test(tit));
-
-      var match = false;
-      if(_selectedMalls.has('coupang_wow') && isCoupang && isWow) match = true;
-      if(_selectedMalls.has('coupang') && isCoupang && !isWow) match = true;
-      if(_selectedMalls.has('gmarket') && isGmarket) match = true;
-      if(_selectedMalls.has('11st') && is11st) match = true;
-      if(_selectedMalls.has('naver') && isNaver) match = true;
-      if(_selectedMalls.has('ohouse') && isOhouse) match = true;
-      if(_selectedMalls.has('toss') && isToss) match = true;
-      if(_selectedMalls.has('lotte') && isLotte) match = true;
-      if(_selectedMalls.has('boribori') && isBoribori) match = true;
-      if(_selectedMalls.has('travel') && isTravel) match = true;
-      return match;
-    });
-  }
-
-  var sorted = filtered.slice();
-  var _hdNewest = function(a, b){
-    var ta = a.created_at ? new Date(a.created_at).getTime() : 0;
-    var tb = b.created_at ? new Date(b.created_at).getTime() : 0;
-    return (tb - ta) || ((b.id || 0) - (a.id || 0));
-  };
-  if(_hdCurrentSort === 'judge'){
-    // 판정딜(2026-11-23): 90일 가격 이력으로 최저가 판정이 붙은 딜을 먼저, 그 뒤는 최신순
-    sorted.sort(function(a, b){
-      return ((b.is_lowest ? 1 : 0) - (a.is_lowest ? 1 : 0)) || _hdNewest(a, b);
-    });
-  } else if(_hdCurrentSort === 'drop'){
-    // 급하락순(2026-11-23): 할인율을 모르는 카드는 뺀다 — 전에는 0% 로 쳐서 이름만 급하락순이었다. 8장이 안 되면 그때만 나머지를 뒤에 붙인다
-    var _hdRated = sorted.filter(function(x){ return x.discount_rate != null && Number(x.discount_rate) > 0; });
-    _hdRated.sort(function(a, b){ return (b.discount_rate || 0) - (a.discount_rate || 0) || _hdNewest(a, b); });
-    if(_hdRated.length < 8){
-      var _hdRest = sorted.filter(function(x){ return !(x.discount_rate != null && Number(x.discount_rate) > 0); });
-      _hdRest.sort(_hdNewest);
-      _hdRated = _hdRated.concat(_hdRest);
-    }
-    sorted = _hdRated;
-  } else if(_hdCurrentSort === 'pop'){
-    sorted.sort(function(a, b){
-      return (b.is_lowest ? 1 : 0) - (a.is_lowest ? 1 : 0) || (b.discount_rate || 0) - (a.discount_rate || 0);
-    });
-  } else if(_hdCurrentSort === 'new'){
-    sorted.sort(function(a, b){
-      var ta = a.created_at ? new Date(a.created_at).getTime() : 0;
-      var tb = b.created_at ? new Date(b.created_at).getTime() : 0;
-      return (tb - ta) || ((b.id || 0) - (a.id || 0));
-    });
-  }
-
-  var deduped = hdDedupe(sorted);
-
+  if(!_hdTab.loaded) return;   // 받는 중
+  _hdTabPaint(0);
+}
+function _hdTopHtml(top10List){
   var top10Html = '';
-  if (deduped.length >= 8 && (typeof _hdCurrentCat !== 'undefined' ? _hdCurrentCat : 'all') === 'all' && !_hdOnlyLowest) {
-    var top10List = deduped.slice().sort(function(a, b){
-      var rA = a.discount_rate || 0;
-      var rB = b.discount_rate || 0;
-      return rB - rA || (b.is_lowest ? 1 : 0) - (a.is_lowest ? 1 : 0);
-    }).slice(0, 10);
-
+  if (top10List && top10List.length) {
     top10Html = '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
       + '<div style="margin-bottom: 10px; padding: 0 2px;">'
         + '<div style="font-size: 15px; font-weight: 800; color: #191F28; letter-spacing: -0.3px;">🏆 지금 가장 많이 본 실시간 TOP 10</div>'
@@ -5891,22 +5885,7 @@ function renderHotdeals(){
     + '</div>';
   }
 
-  var cards = [];
-  var hdPromoCount = 0;
-  deduped.forEach(function(h, idx){
-    if (idx === 8 && top10Html) {
-      cards.push(top10Html);
-    }
-    // 핫딜 2열 그리드 전폭 인피드 슬롯: Top 10 뒤 14번째에서 1차 노출, 그 후 10개마다(24, 34...)
-    // 핫딜 2열 그리드 전폭 인피드 슬롯: 40번째에서 1차 노출, 그 후 40개마다 (간격 40개로 2배 확대)
-    var _ih = _infeedCfg().hEvery, _h0 = _ih - 1;
-    if (_ih > 0 && (idx === _h0 || (idx > _h0 && (idx - _h0) % _ih === 0))) {
-      cards.push(renderInFeedPromoCard(getInFeedPromo(hdPromoCount++), 'hotdeal'));
-    }
-    cards.push(hdGridCardHtml(h));
-  });
-
-  el.innerHTML='<div class="hotdeal-grid">'+cards.join('')+'</div>';
+  return top10Html;
 }
 let _hdIdx=0;
 // 상시 노출 핫딜(pin_random)은 매일 다른 자리에 끼워 넣는다.
@@ -6023,6 +6002,7 @@ function _hdDrop(id){
   // 깨진 사진 딜을 데이터에서도 뺀다 — 안 빼면 칩·정렬을 누를 때마다 다시 그려져 깜빡이고, 검색 「핫딜 n」 숫자·맘캘봇 결과에 계속 남는다(검증자 2026-11-30)
   if(!id) return; window._hdBadImg[id] = 1;
   try{ if(Array.isArray(_hotdealData)){ for(var i=_hotdealData.length-1;i>=0;i--){ if(String(_hotdealData[i] && _hotdealData[i].id)===String(id)) _hotdealData.splice(i,1); } } }catch(_){}
+  try{ var _tr=_hdTab.rows; for(var j=_tr.length-1;j>=0;j--){ if(String(_tr[j] && _tr[j].id)===String(id)) _tr.splice(j,1); } delete window._hdById[id]; }catch(_){}
   try{ clearTimeout(window.__hdDropT); window.__hdDropT=setTimeout(function(){ try{ if(typeof searchAllOn==='function' && searchAllOn() && typeof renderSearchAll==='function') renderSearchAll(); }catch(_){} }, 400); }catch(_){}
 }
 function _hdImgFail(img){
@@ -6128,7 +6108,7 @@ window._hdChartCache = window._hdChartCache || {};
 
 window.handleHdCardClick = function(id, evt){
   if(evt && evt.stopPropagation) evt.stopPropagation();
-  var h = (_hotdealData || []).find(function(x){ return x.id === id; });
+  var h = _hdFind(id);
   if(!h) return;
   trackHd('open', id);
 
@@ -6154,7 +6134,9 @@ window.handleHdCardClick = function(id, evt){
 };
 async function openHdSheet(id){
 
-  const h=(_hotdealData||[]).find(x=>x.id===id); if(!h) return;
+  let h=_hdFind(id);
+  if(!h && +id>0){ try{ h=_hdReg((await _hdGet('v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&id=eq.'+(+id)+'&limit=1')).filter(_hdShowable))[0]; }catch(_){} }   // 공유 링크로 온 딜이 아직 안 받은 쪽에 있을 때
+  if(!h) return;
 
   let pts=[];
   try{
@@ -6216,7 +6198,7 @@ async function openHdSheet(id){
       :(h.tag==='pick'?`<div style="background:#FFF8E8;border:1px solid #F5E0AE;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#8A6100;margin-bottom:12px">⭐ 쿠팡이 오늘의 특가(골드박스)로 고른 상품이에요</div>`
       :'')}
 
-    ${(pts && pts.length >= 2) ? `<div id="hdChartBox">${hdChartBox(h,pts,2)}</div>${(pts.length < 7 || pts.some(p=>p&&p.basis==='reported')) ? `<div style="font-size:11.5px;color:#8B95A1;margin:-6px 0 12px;text-align:center">${pts.length < 7 ? `가격 이력 ${pts.length}일째<br>판정은 7일부터` : ''}${(pts.length < 7 && pts.some(p=>p&&p.basis==='reported')) ? '<br>' : ''}${pts.some(p=>p&&p.basis==='reported') ? '제보가 기준(몰 자동 확인 불가)' : ''}</div>` : ''}` : `<div style="background:#F8F4FD; border:1px solid #ECE7F5; border-radius:12px; padding:16px 14px; text-align:center; margin:10px 0 14px;"><div style="font-size:13.5px; font-weight:700; color:#191F28;">가격 이력 ${(pts&&pts.length)||0}일째<br>판정은 7일부터</div><div style="font-size:12px; color:#7858A6; margin-top:4px;">첫 등록가: ${wonFmt(h.price)}${(h.badge==='reported'||(pts||[]).some(p=>p&&p.basis==='reported')) ? '<br>제보가 기준(몰 자동 확인 불가)' : ''}</div></div>`}
+    ${(pts && pts.length >= 2) ? `<div id="hdChartBox">${hdChartBox(h,pts,2)}</div>${(pts.length < 7 || pts.some(p=>p&&p.basis==='reported')) ? `<div style="font-size:11.5px;color:#8B95A1;margin:-6px 0 12px;text-align:center">${pts.length < 7 ? `가격 이력 ${pts.length}일째<br>판정은 7일부터` : ''}${(pts.length < 7 && pts.some(p=>p&&p.basis==='reported')) ? '<br>' : ''}${pts.some(p=>p&&p.basis==='reported') ? '제보가 기준(몰 자동 확인 불가)' : ''}</div>` : ''}` : (!h.has_key && !(pts&&pts.length)) ? '' : `<div style="background:#F8F4FD; border:1px solid #ECE7F5; border-radius:12px; padding:16px 14px; text-align:center; margin:10px 0 14px;"><div style="font-size:13.5px; font-weight:700; color:#191F28;">가격 이력 ${(pts&&pts.length)||0}일째<br>판정은 7일부터</div><div style="font-size:12px; color:#7858A6; margin-top:4px;">첫 등록가: ${wonFmt(h.price)}${(h.badge==='reported'||(pts||[]).some(p=>p&&p.basis==='reported')) ? '<br>제보가 기준(몰 자동 확인 불가)' : ''}</div></div>`}
 
 
 
@@ -10078,7 +10060,7 @@ function trackEvent(type,data=''){
 // 판매처(source)를 같이 남긴다 — 토스·쿠팡·애드픽 중 어디가 실제로 눌리는지 봐야 한다.
 function trackHd(what,id){
   try{
-    const h=(_hotdealData||[]).find(x=>x.id===id)||{};
+    const h=_hdFind(id)||{};
     trackEvent('hotdeal_'+what, JSON.stringify({id:id, s:h.mall||'', n:(h.title||'').slice(0,40), p:h.price||0}));
   }catch(e){ try{ trackEvent('hotdeal_'+what, JSON.stringify({id:id})); }catch(_){} }
 }
@@ -12107,7 +12089,7 @@ function ensure(){
     loadSaved();
     var now=Date.now(), H={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
     var pageHd=(typeof _hotdealData!=='undefined' && _hotdealData && _hotdealData.length);       // 핫딜 탭을 열어 이미 받은 목록이 더 새것이다
-    if(!pageHd && (!_kwHd || now-_hdAt>3600e3) && now-_hdTry>300e3){ _hdTry=now;
+    if(!pageHd && !(typeof _hdGuest==='function' && _hdGuest()) && (!_kwHd || now-_hdAt>3600e3) && now-_hdTry>300e3){ _hdTry=now;
       jobs.push(fetch(SUPABASE_URL+'/rest/v1/v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500',{headers:H}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
         if(!Array.isArray(d)) return;
         _kwHd=d.map(function(x){ return {id:x.id,title:x.title,pin_random:x.pin_random,expires_at:x.expires_at,created_at:x.created_at}; }); _hdAt=Date.now();
@@ -12484,7 +12466,7 @@ function ggItems(){
   return out;
 }
 async function hdItems(){
-  try{ if(typeof _hotdealData!=='undefined' && !_hotdealData && typeof loadHotdeals==='function') await loadHotdeals(); }catch(_){}
+  try{ if(typeof _hotdealData!=='undefined' && !_hotdealData && typeof _hdLoadAll==='function') await _hdLoadAll(); }catch(_){}
   var a=(typeof _hotdealData!=='undefined'&&_hotdealData)||[]; var out=[];
   a.forEach(function(h){ try{ if(h&&h.title&&Number(h.id)>0&&!hdExpired(h)&&hdFreshForSearch(h)) out.push(h); }catch(_){} });   // 7일 넘은 핫딜은 검색에서 뺀다(사이트 검색과 같은 정책)
   try{ out=hdDedupe(out); }catch(_){}
@@ -12613,7 +12595,7 @@ window.mcbGo=function(key){
   }catch(_){}
 };
 function hdGo(id){
-  var h=((typeof _hotdealData!=='undefined'&&_hotdealData)||[]).find(function(x){ return x.id===id; }); if(!h) return;
+  var h=_hdFind(id); if(!h) return;
   var tracked=!!h.has_chart;   // 핫딜 카드(hdCardHtml)와 같은 판정
   if(tracked){ trackHd('open',h.id); openHdSheet(h.id); } else { trackHd('go',h.id); openLink(_hdGate(h)); }
 }
@@ -12717,30 +12699,13 @@ window.mcbSend=async function(){
 // ── 핫딜 탭 맨 위: 맘캘러가 지금 많이 찾는 특가 (검색 수요 → 생활필수품 순) ──
 async function paintDemand(){
   var box=$('hdDemand'); if(!box) return;
-  if(!BOT_ON){ box.innerHTML=''; return; }
-  var data=((typeof _hotdealData!=='undefined'&&_hotdealData)||[]).filter(function(h){ try{ return h&&h.price&&h.title&&Number(h.id)>0&&!hdExpired(h); }catch(_){ return false; } });
-  if(!data.length){ box.innerHTML=''; return; }
+  if(!BOT_ON || _hdGuest()){ box.innerHTML=''; return; }
   var terms=[]; try{ terms=(await loadTrendingQ()).map(norm).filter(function(t){ return t.length>=2; }); }catch(_){}
-  var scored=data.map(function(h){
-    var n=norm(h.title), s=0;
-    for(var i=0;i<terms.length;i++){ if(n.indexOf(terms[i])>=0){ s=100-i*5; break; } }
-    if(!s){ for(var j=0;j<ESS.length;j++){ if(n.indexOf(ESS[j])>=0){ s=40; break; } } }
-    if(s){
-      var ageHours = (Date.now() - new Date(h.created_at).getTime()) / 3600e3;
-      if(ageHours <= 6) s += 25;
-      else if(ageHours <= 18) s += 15;
-      else if(ageHours > 36) s -= 20;
-      if(h.is_lowest) s += 10;
-    }
-    return {h:h,s:s};
-  }).filter(function(x){ return x.s>0; }).sort(function(a,b){ return b.s-a.s; });
-  var pick=[], seen={};
-  var HDD_MAX=12, put=function(h){ var k=norm(h.title).slice(0,24); if(pick.length<HDD_MAX && !seen[k]){ seen[k]=1; pick.push(h); } };
-  scored.forEach(function(x){ put(x.h); });
-  if(pick.length<HDD_MAX){   /* 검색어·생필품 딜이 모자라면 살아 있는 딜 중 역대최저 → 가격 내림 → 할인율 높은 순 */
-    var dr=function(h){ var r=Number(h.discount_rate)||0; if(!r && h.price_before && h.price && h.price_before>h.price) r=Math.round((1-h.price/h.price_before)*100); return r; };
-    data.slice().sort(function(a,b){ return ((b.is_lowest?1:0)-(a.is_lowest?1:0)) || ((String(b.change||'').indexOf('▼')>=0?1:0)-(String(a.change||'').indexOf('▼')>=0?1:0)) || (dr(b)-dr(a)); }).forEach(put);
-  }
+  var url='rpc/hotdeal_tab_demand?p_terms='+encodeURIComponent(terms.join(','))+'&p_ess='+encodeURIComponent(ESS.join(','));
+  var pick=[];
+  try{ if(paintDemand._u===url && paintDemand._p) pick=paintDemand._p; else { pick=await _hdGet(url); paintDemand._u=url; paintDemand._p=pick; } }catch(_){ pick=[]; }
+  if(_hdGuest()){ box.innerHTML=''; return; }
+  pick=_hdReg((Array.isArray(pick)?pick:[]).filter(function(h){ return _hdShowable(h); }));
   if(pick.length<2){ box.innerHTML=''; return; }
   function hddBadge(h){   /* 가격비교 앱식 뱃지: 실제 데이터일 때만 코랄(역대최저 is_lowest · 하락률 ▼), 나머지는 맘캘PICK */
     if(h.is_lowest) return '<span class="hdd-b b-coral">역대최저</span>';
@@ -13871,7 +13836,7 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   if(q.get('ct')==='hotdeal' && did>0){
     var t0=setInterval(function(){ try{ if(typeof switchContent==='function'){ clearInterval(t0); switchContent('hotdeal'); } }catch(_){} },300), n=0;
     var t=setInterval(function(){ n++; try{
-      if(typeof _hotdealData!=='undefined' && _hotdealData && _hotdealData.length && typeof openHdSheet==='function'){ clearInterval(t); try{ history.replaceState({},'',location.pathname); }catch(_){} openHdSheet(did); }
+      if(typeof _hdTab!=='undefined' && _hdTab.loaded && typeof openHdSheet==='function'){ clearInterval(t); try{ history.replaceState({},'',location.pathname); }catch(_){} openHdSheet(did); }
     }catch(_){} if(n>50) clearInterval(t); },300);
     setTimeout(function(){ clearInterval(t0); },6000);
   }
