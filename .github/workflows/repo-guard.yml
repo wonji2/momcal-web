@@ -37,7 +37,10 @@ jobs:
           bad=0
           [ "${N:-0}" -ge 45000 ] || bad=1
           [ "${SZ:-0}" -ge 500000 ] || bad=1
-          [ "$W" -ge 10 ] || bad=1
+          [ "$W" -ge 5 ] || bad=1
+          for f in allow-guard clock repo-guard last-good pages-spare; do
+            git cat-file -e "HEAD:.github/workflows/$f.yml" 2>/dev/null || { echo "필수 워크플로가 없다: $f.yml"; bad=1; }
+          done
           echo "bad=$bad" >> "$GITHUB_OUTPUT"
 
       - name: 되돌리기

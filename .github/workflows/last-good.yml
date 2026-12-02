@@ -40,5 +40,5 @@ jobs:
           N=$(git ls-tree -r --name-only "$H" | wc -l)
           W=$(git ls-tree -r --name-only "$H" -- .github/workflows | grep -c '\.yml$' || true)
           echo "판 ${H:0:8} · 파일 $N · 워크플로 $W"
-          [ "$N" -ge 45000 ] && [ "$W" -ge 10 ] || { echo "파일이 모자라 기록하지 않는다"; exit 1; }
+          [ "$N" -ge 45000 ] && [ "$W" -ge 5 ] || { echo "파일이 모자라 기록하지 않는다"; exit 1; }
           git push -q --force web "$H:refs/heads/backup/last-good" && echo "기록 완료"
