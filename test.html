@@ -5558,10 +5558,10 @@ function emptyBox(kind){
 // 🔴 2026-09-06: 예전엔 만료건 포함 최신 200건만 받아 클라이언트에서 걸렀다 → 노출 중 235건인데 화면엔 141장,
 //    8/29 이전 등록된 살아있는 94건이 영원히 안 보였다(검증 에이전트 실측). 이제 서버에서 살아있는 것만
 //    (pin_random 또는 expires_at 없음/미래) 받고 상한을 500 으로 올린다. hdExpired 는 그대로 2차 필터. (검색 로드도 동일)
-// ── 핫딜 탭: 20건씩 이어 받기 + 비로그인 웹 맛보기 5건 (2026-12-02) ──
+// ── 핫딜 탭: 20건씩 이어 받기 + 비로그인 웹 맛보기 20건 (2026-12-02) ──
 //   정렬·분류·몰 칩·같은 상품 묶기·TOP 10 은 서버 함수 hotdeal_tab_page 가 한다(supabase/sql/real_deal_222_tab_page.sql). 화면은 받은 순서대로 그린다.
-//   전체 목록(_hotdealData)은 검색·맘캘봇이 쓸 때만 받는다(_hdLoadAll). 비로그인 웹은 어디서든 맛보기 5건만.
-const HD_PAGE=20, HD_GUEST_N=5;
+//   전체 목록(_hotdealData)은 검색·맘캘봇이 쓸 때만 받는다(_hdLoadAll). 비로그인 웹은 어디서든 맛보기(HD_PREVIEW_N)만.
+const HD_PAGE=20, HD_PREVIEW_N=20;   // 비로그인 웹 맛보기 건수는 여기 한 곳
 const HD_LIST_URL='v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500';
 window._hdById=window._hdById||{};
 let _hdTab={key:null,rows:[],seen:{},total:0,top:null,off:0,done:false,busy:false,loaded:false,promo:0,topHtml:''};
@@ -5576,7 +5576,7 @@ function _hdKey(){
   return [_hdCurrentSort||'judge', _hdCurrentCat||'all', m, _hdOnlyLowest?'true':'false'].join('|');
 }
 function _hdPageUrl(key, off){
-  if(key==='guest') return 'rpc/hotdeal_tab_page?p_sort=judge&p_cat=all&p_malls=all&p_lowest=false&p_limit='+HD_GUEST_N+'&p_offset=0&p_top=false';
+  if(key==='guest') return 'rpc/hotdeal_tab_page?p_sort=judge&p_cat=all&p_malls=all&p_lowest=false&p_limit='+HD_PREVIEW_N+'&p_offset=0&p_top=false';
   var k=key.split('|');
   return 'rpc/hotdeal_tab_page?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+HD_PAGE+'&p_offset='+off+'&p_top=true';
 }
@@ -5618,7 +5618,7 @@ function _hdCardsHtml(rows, start){
 function _hdLockHtml(){
   var n=Math.max(0, (+_hdTab.total||0) - _hdTab.rows.length);
   return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">오늘의 검증 핫딜'+(n?' '+n.toLocaleString()+'건이':'이')+' 더 있어요</b>'
-    + '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 전체 확인하기</button>'
+    + '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 확인하기</button>'
     + '<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="hdLockLogin()">로그인</button>';
 }
 function _hdTailHtml(){
