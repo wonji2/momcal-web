@@ -1,6 +1,9 @@
 name: 화면 되돌림 감시
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/trigger/live-autofix-test.txt']
 concurrency:
   group: live-autofix
   cancel-in-progress: false
