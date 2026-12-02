@@ -2452,39 +2452,28 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
 
 <!-- 광고 슬림 배너 (banners type=slim · 게시기간 자동 노출/종료 · 공구·핫딜·체험단 공통) -->
 <script>
-// ── 🛟 데이터 서버 우회로 (2026-09-22 회원 제보 · v2 검증자 지적 시정 · v3 이미지·경로 기록 · 09-24 첫 시도 15초로: 사장님 결정 · v4 JS 오류 수집 10-23) ──
-// 일부 손님 망(공유기 DNS 필터·보안앱·통신사)이 supabase.co 를 통째로 막는다. 그러면 배너·공구목록·로그인·기록이 전부 죽는데
-// 우리 쪽엔 아무 흔적도 안 남는다. 사이트의 모든 서버 호출이 fetch 라서 fetch 하나만 감싼다:
-//   ① 먼저 가는 길(직행 supabase.co, 우회로를 기억 중이면 우회로)로 보낸다 → 망 오류·15초 무응답·5xx 면
-//   ② 다른 길(api.momcalendar.com = 같은 서버로 가는 우리 도메인 Worker / 또는 직행)로 다시 보낸다 (15초 제한)
-//   ③ 다른 길이 5xx 아니게 답하면 그 길을 6시간 기억(mc_api_base — 직행이면 기억 삭제)하고 net_fallback 이벤트로 남겨 원인을 센다
-//   ④ 둘 다 안 되면 첫 결과(오류·응답)를 그대로 돌려준다 → 호출부의 기존 폴백(캐시·안내)이 이어받는다
-//   ⑤ mcApiSrc(url): <img>·CSS 배경은 fetch 가 아니라 감싸기 밖 → 우회로를 기억 중이면 supabase.co 이미지 주소를 우회로로 바꿔 준다
+// ── 🛟 서버 호출 한 길 (경유 서버 api.momcalendar.com) ──
+// 사이트의 모든 서버 호출이 fetch 라서 fetch 하나만 감싼다:
+//   ① 공구·핫딜·찜·기록 등 모든 호출은 경유 서버 한 곳으로만 간다(15초 제한). 다른 길로 다시 보내지 않는다.
+//   ② 예외는 로그인(인증 경로·카카오·네이버·애플 로그인 함수)뿐 — 원래 주소로 먼저 가고, 연결이 안 되거나 5xx 면 경유 서버로 한 번 더 보낸다(net_fallback 으로 남긴다).
+//   ③ 혹시 남아 있는 옛 주소(저장된 값 등)는 경유 서버 주소로 바꿔 보낸다.
+//   ④ mcApiSrc(url): <img>·CSS 배경은 fetch 밖이라 공개 사진 주소를 경유 서버 주소로 바꿔 준다(엣지가 하루 붙잡아 둔다).
 // ⚠ kakao-auth(카카오 인가코드 교환)는 **1회용**이라 시간제한·중단 재시도를 걸지 않는다 — 끊고 다시 보내면 서버가 이미 쓴 code 라 반드시 KOE320.
-//    망 오류(TypeError = 연결 자체가 안 됨)일 때만 다른 길로 다시 보낸다.
 // ⚠ 이 블록은 서버를 부르는 첫 <script> 보다 앞에 있어야 한다. 순서를 바꾸면 그 앞의 호출은 감싸지지 않는다.
 // ⚠ 브라우저에서 이 코드를 시험하면 net_fallback 이 진짜로 쌓인다 → UA 에 Claude/ 가 있으면 기록하지 않는다.
-// 원본은 index.html 의 이 블록. 다른 페이지엔 scratchpad/_patch_fallback_v3.mjs --attach 로 같은 블록을 넣는다.
 (function(){
-  var PRIMARY='https://hycaqsqeogjtbscmzrtm.supabase.co', FALLBACK='https://api.momcalendar.com';
-  var KEY='mc_api_base', TTL=6*3600*1000, FIRST_TIMEOUT=15000, SECOND_TIMEOUT=15000;
-  // 🪣 손님용 목록(GET·anon 키·공개 표)은 캐시 우회로부터 간다 — Supabase 무료 플랜 전송량 월 5GB 대응 (2026-09-29). Worker 가 5분~1시간 붙잡아 두어
-  //    Supabase 는 캐시가 빌 때만 응답한다. 우회로가 죽거나 한도(1027)면 8초 안에 직행으로 넘어가 손님은 모른다. 표 목록은 Worker 의 CACHE_RE 와 같아야 한다
-  var CACHE_RE=/^\/rest\/v1\/(hotdeals|v_hotdeals_tab|gonggu|gonggu_thumb_pub|gonggu_price_live|banners_public|bot_alias|bot_alias_deny|sellers|experiences|brand_block|live_shows|community_posts|rpc\/hotdeal_tab_page|rpc\/hotdeal_tab_demand|rpc\/wish_counts|rpc\/gonggu_click_counts)(?:\?|$)/, CACHE_TIMEOUT=8000;   // 2026-11-19: 커뮤니티 글·찜 수·클릭 수도 캐시로(전송량 절감)
-  function cacheable(rest, init){ try{ if(init && init.method && String(init.method).toUpperCase()!=='GET') return false; if(!CACHE_RE.test(rest)) return false; var h=init&&init.headers; var a=''; if(h){ a=(typeof h.get==='function')?(h.get('Authorization')||h.get('authorization')||''):(h.Authorization||h.authorization||''); } return !a || a==='Bearer sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE'; }catch(_){ return false; } }
+  var DIRECT='https://hycaqsqeogjtbscmzrtm.supabase.co', API='https://api.momcalendar.com', TIMEOUT=15000;
   var _fetch=window.fetch && window.fetch.bind(window);
   if(!_fetch) return;   // 아주 옛 브라우저는 원래대로
-  function remembered(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o && o.base===FALLBACK && Date.now()-o.t<TTL) return FALLBACK; }catch(_){} return PRIMARY; }
-  function remember(base){ try{ if(base===FALLBACK) localStorage.setItem(KEY, JSON.stringify({base:base,t:Date.now()})); else localStorage.removeItem(KEY); }catch(_){} }
   function isNetErr(e){ return !!e && (e.name==='TypeError' || e.name==='AbortError'); }
-  function broken(r){ return !r || r.status>=500; }   // 5xx = 그 길이 고장(Worker 502·Cloudflare 1027 한도 등). 4xx 는 서버가 답한 것 — 길은 살아 있다
+  function broken(r){ return !r || r.status>=500; }   // 5xx = 그 길이 고장. 4xx 는 서버가 답한 것 — 길은 살아 있다
   var reported=false;
-  function report(via, why, path){   // 우회로로 살아난 기기가 몇이고 왜·어느 요청이었는지 — 원인 추적의 유일한 창구
+  function report(why, path){   // 로그인이 경유 서버로 살아난 기기가 몇이고 왜였는지
     if(reported) return; reported=true;
     try{ if(/Claude\//.test(navigator.userAgent||'')) return; }catch(_){}
-    try{ _fetch(FALLBACK+'/api/v1/public/track',{method:'POST',keepalive:true,
+    try{ _fetch(API+'/api/v1/public/track',{method:'POST',keepalive:true,
       headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({event_type:'net_fallback',event_data:(via===FALLBACK?'to_fallback':'back_to_primary')+'|'+String(why).slice(0,30)+'|'+(navigator.userAgent||'').slice(0,110)+'|'+String(path||'').split('?')[0].slice(0,50)+'|'+(typeof location!=='undefined'?(location.pathname||''):'')})}).catch(function(){}); }catch(_){}
+      body:JSON.stringify({event_type:'net_fallback',event_data:'to_fallback|'+String(why).slice(0,30)+'|'+(navigator.userAgent||'').slice(0,110)+'|'+String(path||'').split('?')[0].slice(0,50)+'|'+(typeof location!=='undefined'?(location.pathname||''):'')})}).catch(function(){}); }catch(_){}
   }
   // v4 JS 오류 수집 — 페이지당 첫 1건만. 기록도 감싼 fetch 가 아니라 원본 _fetch 로 보낸다(오류 처리 중에 또 우회 로직을 타지 않게)
   var errReported=false;
@@ -2493,7 +2482,7 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
     if(errReported) return; errReported=true;
     try{ if((navigator.userAgent||'').indexOf('Claude/')>=0) return; }catch(_){}
     try{ var where=String(src||'').split('/').slice(3).join('/').slice(0,60)+(line?':'+line+(col?':'+col:''):'');   // 주소에서 호스트를 뗀다 (정규식 없이 — 백슬래시가 셸에서 죽는다)
-      _fetch(FALLBACK+'/api/v1/public/track',{method:'POST',keepalive:true,
+      _fetch(API+'/api/v1/public/track',{method:'POST',keepalive:true,
         headers:{'Content-Type':'text/plain'},
         body:JSON.stringify({event_type:'js_error',event_data:String(msg||'').slice(0,200)+'|'+where+'|'+(typeof location!=='undefined'?(location.pathname||''):'')+'|'+(navigator.userAgent||'').slice(0,110)})}).catch(function(){}); }catch(_){}
   }
@@ -2501,34 +2490,24 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
     window.addEventListener('error', function(ev){ try{ if(ev && ev.message!==undefined) reportErr(ev.message, ev.filename, ev.lineno, ev.colno); }catch(_){} });   // 자원(img/script) 로드 실패는 message 가 없어 안 센다
     window.addEventListener('unhandledrejection', function(ev){ try{ var r=ev && ev.reason; reportErr('unhandled: '+(r && (r.message||r.name) || String(r)), '', 0, 0); }catch(_){} });
   }catch(_){}
-  // 이미지·CSS 배경 주소용 — 우회로 기억 중이면 supabase.co 만 바꾼다. 나머지 주소는 그대로
-  // 공개 저장소 사진(배너·카드)은 **언제나** 우회로로 — 파일 이름에 시각이 박혀 내용이 안 바뀌므로 엣지가 하루 붙잡아 두고 브라우저에도 하루 물린다.
-  //   Supabase 무료 전송량 5GB/월 중 사진이 월 2GB 였다(2026-09-29 실측). 우회로가 못 주면 사진만 안 보이고 사이트는 그대로 돈다.
+  // 이미지·CSS 배경 주소용 — 공개 저장소 사진(배너·카드)은 **언제나** 경유 서버로. 파일 이름에 시각이 박혀 내용이 안 바뀌므로 엣지가 하루 붙잡아 두고 브라우저에도 하루 물린다.
+  //   경유 서버가 못 주면 사진만 안 보이고 사이트는 그대로 돈다. 나머지 주소는 그대로
   var IMG_PUBLIC='/storage/v1/object/public/';
-  window.mcApiSrc=function(u){ try{ if(typeof u==='string' && u.indexOf('http://')===0) u='https://'+u.slice(7); }catch(_){}   // 혼합 콘텐츠 차단 방지(http 사진 → https, 2026-11-01 사장님)
-    try{ if(typeof u==='string' && u.indexOf(PRIMARY)===0){ var rest=u.slice(PRIMARY.length); if(rest.indexOf(IMG_PUBLIC)===0 || remembered()===FALLBACK) return FALLBACK+rest; } }catch(_){} return u; };
-  // 📉 사전 확인 요청(OPTIONS) 줄이기(2026-11-06) — 하루 4만 건 = Worker 무료 한도 10만의 40%였다.
-  //   apikey·Authorization 머리말이 붙으면 브라우저가 요청마다 OPTIONS 를 먼저 보낸다. 캐시 대상 GET 을 우회로로 보낼 때만
-  //   머리말 없이 ?apikey=<anon> 으로 부른다 — 워커(tools/daily/cf_api_proxy/worker.js liftQueryKey)가 머리말로 되돌리고 주소에선 떼어
-  //   캐시 열쇠·원서버 주소가 전과 글자까지 같다. anon 키·Accept 말고 다른 머리말(Range·Prefer 등)이 있으면 그대로 둔다(null).
-  var ANON_K='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
-  function bareInit(i){ try{ var h=i.headers, out={}, ok=true; if(!h) return null;
-    var each=function(k,v){ var n=String(k).toLowerCase(); if(n==='apikey'){ if(v!==ANON_K) ok=false; } else if(n==='authorization'){ if(v!=='Bearer '+ANON_K) ok=false; } else if(n==='accept'){ out.Accept=v; } else if(n==='content-type'){ } else ok=false; };
-    if(typeof h.forEach==='function' && typeof h.get==='function') h.forEach(function(v,k){ each(k,v); }); else if(Array.isArray(h)) h.forEach(function(kv){ each(kv[0],kv[1]); }); else Object.keys(h).forEach(function(k){ each(k,h[k]); });
-    if(!ok) return null; var n=Object.assign({}, i); if(Object.keys(out).length) n.headers=out; else delete n.headers; return n; }catch(_){ return null; } }
+  window.mcApiSrc=function(u){ try{ if(typeof u==='string' && u.indexOf('http://')===0) u='https://'+u.slice(7); }catch(_){}   // 혼합 콘텐츠 차단 방지(http 사진 → https)
+    try{ if(typeof u==='string' && u.indexOf(DIRECT)===0){ var rest=u.slice(DIRECT.length); if(rest.indexOf(IMG_PUBLIC)===0) return API+rest; } }catch(_){} return u; };
+  var WRITE_RE=/^\/api\/v1\/public\/(?:track|visit|banner-view)(?:\?|$)/, LOGIN_RE=/^\/(?:auth\/v1\/|functions\/v1\/(?:kakao|naver|apple)-auth(?:[\/?]|$))/;
   window.fetch=function(input, init){
     var url=(typeof input==='string')?input:(input && typeof input.url==='string'?input.url:'');
-    var base = url.indexOf(PRIMARY)===0 ? PRIMARY : (url.indexOf(FALLBACK)===0 ? FALLBACK : null);
+    var base = url.indexOf(DIRECT)===0 ? DIRECT : (url.indexOf(API)===0 ? API : null);
     if(!base || typeof input!=='string') return _fetch(input, init);       // 우리 서버가 아니거나 Request 객체면 그대로
-    var rest=url.slice(base.length), first=remembered(), second=(first===PRIMARY)?FALLBACK:PRIMARY;
-    if(rest.indexOf('/api/v1/')===0) return _fetch(input, init);   // 공개 기록 경로(방문·이벤트)는 경유 서버 전용 — 직행으로 돌리지 않는다(2026-12-02)
-    var viaCache = cacheable(rest, init); if(viaCache){ first=FALLBACK; second=PRIMARY; }   // 캐시 대상은 우회로가 먼저, 안 되면 직행
+    var rest=url.slice(base.length);
+    if(base===API && WRITE_RE.test(rest)) return _fetch(input, init);   // 공개 기록(방문·이벤트·배너 조회수)은 그대로 보낸다
+    var login = base===DIRECT && LOGIN_RE.test(rest);
     var oneShot = rest.indexOf('/functions/v1/kakao-auth')===0;
     function attempt(b, ms){
       var i=Object.assign({}, init||{}), ac=null, timer=null;
       if(!i.signal && !oneShot && typeof AbortController!=='undefined'){ ac=new AbortController(); i.signal=ac.signal; timer=setTimeout(function(){ ac.abort(); }, ms); }
-      var u=b+rest; if(b===FALLBACK && viaCache){ var q=bareInit(i); if(q){ i=q; u=b+rest+(rest.indexOf('?')>=0?'&':'?')+'apikey='+ANON_K; } }   // 📉 OPTIONS 없이(2026-11-06)
-      return _fetch(u, i).then(function(r){ if(timer) clearTimeout(timer); return r; }, function(e){ if(timer) clearTimeout(timer); throw e; });
+      return _fetch(b+rest, i).then(function(r){ if(timer) clearTimeout(timer); return r; }, function(e){ if(timer) clearTimeout(timer); throw e; });
     }
     function geoSeen(r){   // 해외 차단(2026-11-30): 본문에 geo_blocked 가 있으면 안내 띠 한 줄 — 다시 받지 않는다
       try{ r.clone().text().then(function(t){ if(String(t).indexOf('geo_blocked')<0) return; window.__mcGeoBlocked=true;
@@ -2539,30 +2518,14 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
             put(); try{ new MutationObserver(put).observe(box,{childList:true}); }catch(_){} }); };
         if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', on); else on(); }, function(){}); }catch(_){}
     }
-    var cacheBroken=function(r){ return broken(r) || (viaCache && r && r.status===429); };   // 우회로 한도(Cloudflare 1027/429)도 "그 길 고장" 으로 본다
-    // 안전망(2026-10-27): 우회로가 정상 범위 밖의 목록을 주면 버리고 직행으로 다시 받는다(직행도 실패하면 오류로 끝낸다)
-    var fakeCheck = viaCache && /^\/rest\/v1\/(gonggu|hotdeals|v_hotdeals_tab)(\?|$)/.test(rest);
-    function guard(r){
-      if(!fakeCheck || !r || !r.ok) return r;
-      try{ if(r.headers.get('x-momcal-poison')) return attempt(PRIMARY, SECOND_TIMEOUT); }catch(_){}   // 워커 표지 머리말(2026-11-30): 지어낸 응답이 비어 있어도(끝 쪽·id 지정) 알아채고 직행으로 다시 — 11-06 공구 1,155행 누락의 원인
-      return r.clone().text().then(function(t){
-        if(!/"id":\s*9\d{7}[,}]/.test(t)) return r;
-        try{ _fetch(PRIMARY+'/rest/v1/events',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':'sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE','Prefer':'return=minimal'},body:JSON.stringify({event_type:'poison_seen',event_data:rest.slice(0,120)+'|'+(navigator.userAgent||'').slice(0,110)})}).catch(function(){}); }catch(_){}
-        return attempt(PRIMARY, SECOND_TIMEOUT);
-      }, function(){ return r; });
-    }
-    return attempt(first, viaCache?CACHE_TIMEOUT:FIRST_TIMEOUT).then(function(r){
-      if(!cacheBroken(r)){ if(r && r.status===403) geoSeen(r); return guard(r); }   // 정상 답(4xx 포함) → 그대로                              // 정상 답 (4xx 포함) → 그대로
-      return attempt(second, SECOND_TIMEOUT).then(function(r2){
-        if(broken(r2)) return r;                                 // 둘 다 5xx → 첫 응답 그대로
-        if(!viaCache){ remember(second); report(second, 'http'+r.status, rest); } return r2;   // 캐시 길의 실패는 기억·기록하지 않는다(우회로 통계를 흐리지 않게)
-      }, function(){ return r; });
+    if(!login) return attempt(API, TIMEOUT).then(function(r){ if(r && r.status===403) geoSeen(r); return r; });   // 모든 호출: 경유 서버 한 길
+    // 로그인만: 원래 주소 먼저 → 연결 실패·5xx 면 경유 서버로 한 번
+    return attempt(DIRECT, TIMEOUT).then(function(r){
+      if(!broken(r)) return r;
+      return attempt(API, TIMEOUT).then(function(r2){ if(broken(r2)) return r; report('http'+r.status, rest); return r2; }, function(){ return r; });
     }, function(e){
       if(!isNetErr(e)) throw e;
-      return attempt(second, SECOND_TIMEOUT).then(function(r2){
-        if(broken(r2)) throw e;                                  // 다른 길도 고장 → 원래 오류 그대로
-        if(!viaCache){ remember(second); report(second, e.name, rest); } return r2;
-      }, function(){ throw e; });
+      return attempt(API, TIMEOUT).then(function(r2){ if(broken(r2)) throw e; report(e.name, rest); return r2; }, function(){ throw e; });
     });
   };
 })();
@@ -2578,9 +2541,7 @@ window._mcBanners=(function(){
   var p=null;
   return function(){
     if(!p){
-      var U='https://hycaqsqeogjtbscmzrtm.supabase.co', K='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
-      p=fetch(U+'/rest/v1/banners_public?active=eq.true&type=in.(slim,main,promo,seller,infeed,config)&select=*&order=sort_order.asc.nullslast',
-              {headers:{apikey:K,Authorization:'Bearer '+K}})
+      p=fetch('https://api.momcalendar.com/api/v1/public/banners')
         .then(function(r){ return r.ok?r.json():null; })
         .catch(function(){ return null; });
       // 🖼 배너 파생본(2026-11-25 주문서 A): banners/v/index.json 에 있는 원본은 긴 변 420px WebP 로 받는다(슬롯이 가로 208px 이하라 2배 화질).
@@ -2597,17 +2558,17 @@ window._mcBanners=(function(){
 })();
 window._mcBannersOf=function(list,t){ return (list||[]).filter(function(x){ return x && x.type===t; }); };
 // ⚡ 찜 수(wish_counts)도 여기서 먼저 출발 (2026-10-25) — 스포 띠 🔔 숫자가 바탕값으로 먼저 그려졌다가 튀지 않게, 띠는 찜 수가 온 뒤 한 번에 그린다
-window._mcWcEarly=(function(){ var p=null; return function(){ if(!p){ var U='https://hycaqsqeogjtbscmzrtm.supabase.co', K='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE'; p=fetch(U+'/rest/v1/rpc/wish_counts',{headers:{apikey:K,Authorization:'Bearer '+K}}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); } return p; }; })();
+window._mcWcEarly=(function(){ var p=null; return function(){ if(!p){ p=fetch('https://api.momcalendar.com/api/v1/public/wish-counts').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); } return p; }; })();
 try{ window._mcWcEarly(); }catch(_){}
-// ⚡ 오픈 예정 스포(momcal_ 예정 공구) 요청도 여기서 먼저 출발 (2026-10-25) — _nxEarlyLoad 가 이 약속을 받아 쓴다. 주소는 _nxEarlyLoad 와 똑같다(Worker 캐시 같은 항목)
-window._mcNxEarly=(function(){ var p=null; return function(){ if(!p){ var U='https://hycaqsqeogjtbscmzrtm.supabase.co', K='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE'; var d=new Date(); var t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); window._mcNxEarlyDay=t;
-  p=fetch(U+'/rest/v1/gonggu?approved=eq.true&insta=eq.momcal_&open_date=gt.'+t+'&order=open_date.asc,id.desc&select=id,influencer,insta,major,minor,name,open_date,end_date,pay_link,vendor_id,always,open_time,open_time_src',{headers:{apikey:K,Authorization:'Bearer '+K}}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); } return p; }; })();
+// ⚡ 오픈 예정 스포(momcal_ 예정 공구) 요청도 여기서 먼저 출발 (2026-10-25) — _nxEarlyLoad 가 이 약속을 받아 쓴다. 주소는 _nxEarlyLoad 와 똑같다(캐시 같은 항목)
+window._mcNxEarly=(function(){ var p=null; return function(){ if(!p){ var d=new Date(); var t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); window._mcNxEarlyDay=t;
+  p=fetch('https://api.momcalendar.com/api/v1/public/gonggu?own=1&d='+t).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); } return p; }; })();
 try{ window._mcNxEarly(); }catch(_){}
 </script>
 <script>
 (async function(){
   try{
-    var _SU='https://hycaqsqeogjtbscmzrtm.supabase.co', _SK='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
+    var _SU='https://api.momcalendar.com', _SK='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
     var _all=await window._mcBanners();
     if(!_all) return;
     var list=window._mcBannersOf(_all,'slim'), now=Date.now();
@@ -3298,7 +3259,8 @@ function igIcon(){
 }
 
 // ── Supabase 연동 ──
-const SUPABASE_URL = 'https://hycaqsqeogjtbscmzrtm.supabase.co';
+const SUPABASE_URL = 'https://api.momcalendar.com';   // 모든 서버 호출은 경유 서버 한 곳으로
+const MC_PUB = SUPABASE_URL + '/api/v1/public';   // 공개 읽기(목록·집계) 경로
 const SUPABASE_KEY = 'sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
 
 let DATA = [];
@@ -3322,7 +3284,7 @@ var TOP_ORDER={};
 function _topCmp(a,b){ const x=TOP_ORDER[a.id], y=TOP_ORDER[b.id]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return x-y; }
 async function loadTopOrder(){
   try{
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/gonggu?approved=eq.true&top_order=not.is.null&select=id,top_order&limit=${5000+Math.floor(Date.now()/60000)%500}`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
+    const r=await fetch(`${MC_PUB}/top-order`);
     if(!r.ok) return;
     const j=await r.json(), m={}; (Array.isArray(j)?j:[]).forEach(x=>{ if(x.top_order!=null) m[x.id]=x.top_order; });
     if(JSON.stringify(m)!==JSON.stringify(TOP_ORDER)){ TOP_ORDER=m; try{ _mcReRenderSoon(); }catch(_){} }
@@ -3423,13 +3385,13 @@ async function loadData() {
     //        — 어느 쪽도 라이브를 그대로 재현하지 않는다. 바꾸려면 비교함수가 아니라 **여기**를 고친다.
     //   ⚠ limit/offset 응답은 **200** 이다(Range 는 206 이었다).
     //   실측 2026-10-13: 1000+1000+1000+706 = 3,706행 · 중복 0개.
-    const baseUrl = `${SUPABASE_URL}/rest/v1/gonggu?approved=eq.true&or=(end_date.gte.${todayStr},open_date.gte.${fromDate})&order=open_date.asc,id.desc&select=id,influencer,insta,major,minor,name,open_date,end_date,pay_link,vendor_id,always,open_time,open_time_src`;
+    const baseUrl = `${MC_PUB}/gonggu?d=${todayStr}`;   // 조건·정렬·받는 칸은 서버가 정한다(오늘 기준 진행 중 + 최근 3일 오픈)
     let rows = [];
     const seen = new Set();   // 쪽 경계 중복 거르개 (아래 설명)
     const PAGE = 1000;   // Supabase 한 번에 최대 1000건
     // ⚡ 4쪽을 동시에 받는다 (2026-10-25) — 전엔 한 쪽씩 차례로 받아 왕복이 네 번 쌓였다. 주소(limit·offset)는 그대로라 Worker 캐시·전송량은 같다.
     //   넷째 쪽이 꽉 차 있으면(4,000건↑) 그다음부터 한 쪽씩 더 받는다. 쪽 순서대로 합치고 아래 seen 으로 중복을 거른다.
-    const _getPage = async (from) => { const res = await fetch(`${baseUrl}&limit=${PAGE}&offset=${from}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }); if (!res.ok) throw new Error('Supabase 오류 ' + res.status); return res.json(); };
+    const _getPage = async (from) => { const res = await fetch(`${baseUrl}&limit=${PAGE}&offset=${from}`); if (!res.ok) throw new Error('서버 오류 ' + res.status); return res.json(); };
     const _np = (() => { try { const c = JSON.parse(localStorage.getItem(_GGKEY) || 'null'); const n = c && Array.isArray(c.data) ? c.data.length : 0; return n ? Math.max(1, Math.min(6, Math.ceil((n + 300) / PAGE))) : 5; } catch (_) { return 5; } })();   // 2026-11-25 주문서 B: 4쪽 상한 → 6쪽. 실측 4,056행이라 다섯째 쪽을 넷째 뒤에 따로 기다리던 왕복 한 번을 없앤다(주소 limit·offset 은 그대로 — 워커 캐시 그대로)   // 지난번 건수만큼만(+300 여유). 모자라면 아래가 이어받는다
     const _pages = await Promise.all(Array.from({ length: _np }, (_, i) => _getPage(i * PAGE)));
     for (let from = _np * PAGE; _pages[_pages.length - 1].length >= PAGE && from <= 50000; from += PAGE) _pages.push(await _getPage(from));
@@ -3570,9 +3532,7 @@ function ensureViewCounts(){ if(_vcLoaded) return; _vcLoaded=true; loadViewCount
 // 클릭수: DB가 미리 집계한 결과(id, clicks)만 받아옴 (예전처럼 events 로그를 통째로 내려받지 않음 → egress 최소)
 async function loadViewCounts(){
   try{
-    const res=await fetch(`${SUPABASE_URL}/rest/v1/rpc/gonggu_click_counts?p_days=21&p_limit=400`,{
-      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}
-    });   // GET — 캐시 우회로를 탄다(2026-11-19)
+    const res=await fetch(`${MC_PUB}/click-counts`);   // GET — 캐시 우회로를 탄다(2026-11-19)
     if(!res.ok) return;                       // 함수 없으면 조용히 패스(파트너 우선 정렬로 노출)
     const rows=await res.json();
     if(!Array.isArray(rows)) return;
@@ -3923,7 +3883,7 @@ async function loadWordDict(){
     _wdict=new Set(ws); _wlex=new Set(String(d.lex||'').split('\n').filter(Boolean)); _wdictMemo=new Map(); _wsHeadMemo={}; return true; };
   try{
     try{ const c=JSON.parse(localStorage.getItem('mc_wdict_v2')||localStorage.getItem('mc_wdict_v1')||'null'); if(c && (Date.now()-c.ts)<6*3600e3 && use(c.d)){ _wdictBusy=false; return; } }catch(_){}   // 예전 보관본 mc_wdict_v1(넓힌 낱말 없음)도 6시간 안이면 쓴다 — Codex 지적
-    const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/search_words_get', { headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY } });
+    const r=await fetch(MC_PUB+'/search-words');
     if(!r.ok) throw new Error('HTTP '+r.status);
     const d=await r.json();
     if(use(d)){ try{ localStorage.setItem('mc_wdict_v2', JSON.stringify({ts:Date.now(), d})); localStorage.removeItem('mc_wdict_v1'); }catch(_){}   // 용량이 차도 메모리로는 쓴다
@@ -4084,13 +4044,13 @@ function _ggPriceHtml(item){   // 셀러 줄 맨 앞 한 묶음 — 가격 보�
   return '<span class="card-price">'+(d>0?'<em>'+d+'%</em>':'')+(+p.price).toLocaleString()+'원</span>';
 }
 function _ggImgErr(img){ const b=img&&img.parentNode; if(!b) return; b.classList.add('ph'); img.remove(); const a=b.querySelector('.gth-av'); if(a&&a.dataset.ins&&_ggPic[a.dataset.ins]===undefined) _ggPicAsk(a.dataset.ins); }
-function _ggGet(path){ return fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}}).then(r=>r.ok?r.json():[]).catch(()=>[]); }
-function _ggGetAll(path){ const P=1000; const go=(o,acc)=>_ggGet(path+'&order=id.asc&limit='+P+'&offset='+o).then(a=>{ acc=acc.concat(a||[]); return (a&&a.length===P&&o<20000)?go(o+P,acc):acc; }); return go(0,[]); }
+function _ggGet(path){ return fetch(MC_PUB+'/'+path).then(r=>r.ok?r.json():[]).catch(()=>[]); }
+function _ggGetAll(path){ const P=1000; const go=(o,acc)=>_ggGet(path+'&offset='+o).then(a=>{ acc=acc.concat(a||[]); return (a&&a.length===P&&o<20000)?go(o+P,acc):acc; }); return go(0,[]); }
 function _ggMediaLoad(){
   if(_ggMediaLoad.p) return _ggMediaLoad.p;
   try{ const c=JSON.parse(localStorage.getItem('mc_thumb3')||'null'); if(c&&c.m&&Date.now()-c.t<60*60e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; return _ggMediaLoad.p=Promise.resolve(true); } }catch(_){}
   try{ const c=JSON.parse(localStorage.getItem('mc_gpic')||'null'); if(c&&c.m&&Date.now()-c.t<6*3600e3) _ggPic=c.m; }catch(_){}
-  _ggMediaLoad.p=Promise.all([_ggGetAll('gonggu_thumb_pub?select=id,src'),_ggGetAll('gonggu_price_live?select=id,price,discount')]).then(([a,b])=>{
+  _ggMediaLoad.p=Promise.all([_ggGetAll('gg-media?t=thumb'),_ggGetAll('gg-media?t=price')]).then(([a,b])=>{
       const m={}, pr={}; (a||[]).forEach(x=>{ if(x&&x.id&&x.src) m[x.id]=x.src; }); (b||[]).forEach(x=>{ if(x&&x.id&&+x.price>0) pr[x.id]={price:+x.price,discount:+x.discount||0}; });
       _ggThumb=m; _ggPriceMap=pr; try{ localStorage.removeItem('mc_thumb'); localStorage.setItem('mc_thumb3',JSON.stringify({t:Date.now(),m:m,pr:pr})); }catch(_){}
       _ggPatchThumbs(); return true; });
@@ -4109,7 +4069,7 @@ function _ggPicFetch(){
   if(_ggPicWant.size) _ggPicT=setTimeout(_ggPicFetch,400);   // 남은 셀러는 다음 묶음으로
   if(!hs.length) return;
   hs.forEach(h=>{ _ggPic[h]=''; });   // 다시 묻지 않게(없으면 첫 글자 그대로)
-  fetch(SUPABASE_URL+'/rest/v1/rpc/seller_pics',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({handles:hs})})
+  fetch(MC_PUB+'/seller-pics?h='+hs.map(encodeURIComponent).join(','))
     .then(r=>r.ok?r.json():[]).then(a=>{ (a||[]).forEach(x=>{ if(x&&x.insta&&x.pic) _ggPic[x.insta]=x.pic; });
       try{ localStorage.setItem('mc_gpic',JSON.stringify({t:Date.now(),m:_ggPic})); }catch(_){}
       document.querySelectorAll('.gth.ph .gth-av[data-ins]').forEach(av=>{ const p=_ggPic[av.dataset.ins]; if(!p||av.querySelector('img')) return;
@@ -4779,10 +4739,7 @@ async function showPastResults(q){
   try{
     let rows = _pastCache[key];
     if(!rows){
-      const enc = encodeURIComponent('%' + q + '%');
-      const r = await fetch(SUPABASE_URL + '/rest/v1/gonggu?approved=eq.true&name=ilike.' + enc
-        + '&select=id,name,influencer,insta,open_date,end_date,major,pay_link&order=end_date.desc&limit=8',
-        { headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY } });
+      const r = await fetch(MC_PUB + '/search?q=' + encodeURIComponent(q));
       if(!r.ok) throw new Error('HTTP '+r.status);
       rows = await r.json();
       _pastCache[key] = rows;
@@ -6141,8 +6098,7 @@ async function openHdSheet(id){
 
   let pts=[];
   try{
-    const _hq=(fn,b)=>fetch(new Request(`https://api.momcalendar.com/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},body:JSON.stringify(b)}));
-    let r=(h.is_demo||!(+h.id>0))?{ok:false}:await _hq('hotdeal_chart5',{p_id:h.id,days:180});
+    let r=(h.is_demo||!(+h.id>0))?{ok:false}:await fetch(new Request(`${MC_PUB}/hotdeal-chart?id=${encodeURIComponent(h.id)}`));
     if(r.ok) pts=await r.json();
   }catch(e){}
 
@@ -7641,7 +7597,7 @@ async function loadWishCounts(_try){
   try{
     let rows=null;
     if(!_wcEarlyUsed && window._mcWcEarly){ _wcEarlyUsed=true; rows=await window._mcWcEarly(); }   // 첫 번째는 먼저 출발한 요청을 받아 쓴다(같은 요청 두 번 안 보냄)
-    if(!Array.isArray(rows)){ const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/wish_counts`,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}); if(r.ok) rows=await r.json(); }
+    if(!Array.isArray(rows)){ const r=await fetch(`${MC_PUB}/wish-counts`); if(r.ok) rows=await r.json(); }
     if(!Array.isArray(rows)){ _wcRetry(_try); return; }   // 못 받았으면 5·15·40초 뒤 다시(2026-11-16)
     _applyWishCounts(rows);
     try{ renderNextGonggu(); }catch(_){}   // 🔔 찜 수가 오면 스포 숫자도 다시
@@ -9020,8 +8976,7 @@ async function loadTrendingQ(){
     if(c && (Date.now()-c.ts)<10*60*1000 && Array.isArray(c.list)) return (_trendQ=c.list);
   }catch(_){}
   try{
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/search_trending`,{method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},body:'{}'});
+    const r=await fetch(`${MC_PUB}/trending`);
     const j=r.ok?await r.json():[];
     _trendQ=(j||[]).map(x=>x&&x.term).filter(Boolean).slice(0,10);
     try{ localStorage.setItem('mc_trend_q', JSON.stringify({ts:Date.now(),list:_trendQ})); }catch(_){}
@@ -9407,8 +9362,8 @@ function _nxGraphRefresh(){ const gs=[...document.querySelectorAll('.nx-g')]; if
 let _NX_EARLY=null;
 async function _nxEarlyLoad(){
   try{
-    const u=`${SUPABASE_URL}/rest/v1/gonggu?approved=eq.true&insta=eq.momcal_&open_date=gt.${todayStr}&order=open_date.asc,id.desc&select=id,influencer,insta,major,minor,name,open_date,end_date,pay_link,vendor_id,always,open_time,open_time_src`;
-    const rows=(window._mcNxEarly && window._mcNxEarlyDay===todayStr) ? await window._mcNxEarly() : await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}}).then(r=>r.ok?r.json():null);   // ⚡ 위에서 먼저 출발한 요청을 받아 쓴다 (2026-10-25)
+    const u=`${MC_PUB}/gonggu?own=1&d=${todayStr}`;
+    const rows=(window._mcNxEarly && window._mcNxEarlyDay===todayStr) ? await window._mcNxEarly() : await fetch(u).then(r=>r.ok?r.json():null);   // ⚡ 위에서 먼저 출발한 요청을 받아 쓴다 (2026-10-25)
     if(!Array.isArray(rows)) return;
     _NX_EARLY=rows.map(x=>({id:x.id,influencer:_noTag(x.influencer),insta:(x.insta||'').replace('@','').trim().replace(/[^A-Za-z0-9._]/g,''),major:_noTag(x.major),minor:_noTag(x.minor),name:_noTag(x.name),openDate:x.open_date||'',endDate:x.end_date||'',payLink:(x.pay_link||'').trim(),vendorId:x.vendor_id||null}));
     if(!(typeof DATA!=='undefined' && DATA && DATA.length)) renderNextGonggu();   // 전체가 이미 왔으면 그쪽이 그린다
@@ -11120,8 +11075,8 @@ function _goRules(){ try{ const c=JSON.parse(localStorage.getItem(_GO_RULES)||'n
 function _goRulesLoad(){
   try{ const c=JSON.parse(localStorage.getItem(_GO_RULES)||'null'); if(c && Date.now()-c.t<3*3600e3) return; }catch(_){}
   const env=_goEnv();
-  fetch(`${SUPABASE_URL}/rest/v1/link_rules?env=eq.${encodeURIComponent(env)}&select=env,strategy_order,stats`,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}})
-    .then(r=>r.ok?r.json():[]).then(a=>{ const d={}; (a||[]).forEach(x=>{ d[x.env]=x; }); try{ localStorage.setItem(_GO_RULES, JSON.stringify({t:Date.now(), d:d})); }catch(_){} }).catch(()=>{});
+  fetch(`${MC_PUB}/rules?env=${encodeURIComponent(env)}`)
+    .then(r=>r.ok?r.json():null).then(j=>{ const a=(j&&j.link_rules)||[]; const d={}; (a||[]).forEach(x=>{ d[x.env]=x; }); try{ localStorage.setItem(_GO_RULES, JSON.stringify({t:Date.now(), d:d})); }catch(_){} }).catch(()=>{});
 }
 function _goPick(env){
   const cands=_goCands(env), R=_goRules()[env], L=_goLocal();
