@@ -5320,9 +5320,9 @@ function renderLive(){
     return `<button role="tab" class="${_liveDay===d?'on':''}" aria-selected="${_liveDay===d?'true':'false'}" onclick="liveDay('${d}')">${lab}</button>`; }).join('');
     const on=dEl.querySelector('.on'); if(on && on.offsetLeft+on.offsetWidth>dEl.clientWidth) dEl.scrollLeft=on.offsetLeft-16; }
   const _ts=x=>new Date(x.start_at).getTime(), _rk=x=>(x.cat_rank==null?1:+x.cat_rank), _ng=x=>(x.is_night_tech===true?1:0);
-  // 날짜 → 심야 아닌 것 먼저 → 분류 순위 → 시작 시각 (날짜 머리줄이 쪼개지지 않게 받은 뒤 다시 정렬)
+  // 날짜 → 심야 아닌 것 먼저 → 시작 시각 (2026-12-03: 분류 순위로 묶으면 한 날짜 안에서 시각이 되감겨 보여 뺐다 · 심야 테크만 맨 아래 접기)
   const rows=catRows.filter(x=>!_liveDay||dayOf(x)===_liveDay).map(x=>({x:x,d:dayOf(x),t:_ts(x)}))
-    .sort((a,b)=>(a.d<b.d?-1:a.d>b.d?1:0)||(_ng(a.x)-_ng(b.x))||(_rk(a.x)-_rk(b.x))||(a.t-b.t)||(a.x.id-b.x.id)).map(o=>o.x);
+    .sort((a,b)=>(a.d<b.d?-1:a.d>b.d?1:0)||(_ng(a.x)-_ng(b.x))||(a.t-b.t)||(a.x.id-b.x.id)).map(o=>o.x);
   _lvStageStop();
   if(!rows.length){ list.innerHTML='<div class="sale-empty">예정된 라방이 없어요</div>'; return; }
   const now=Date.now();
@@ -5331,8 +5331,14 @@ function renderLive(){
   const _onAir=x=>{ const t=_ts(x); return now>=t && now<t+3600e3; };
   const _tier=x=>(_rk(x)===0 && !_dealer(x)) ? (_onAir(x)?0:1) : 2;
   const _byT=rows.slice().sort((a,b)=>(_ts(a)-_ts(b))||(a.id-b.id)), _day=_byT.filter(x=>!_ng(x));
-  const hero=[], _chSeen={};
-  (_day.length?_day:_byT).map((x,i)=>({x:x,i:i,r:_tier(x)})).sort((a,b)=>(a.r-b.r)||(a.i-b.i)).some(o=>{ const k=o.x.channel_key||o.x.channel_name||('#'+o.x.id); if(_chSeen[k]) return false; _chSeen[k]=1; hero.push(o.x); return hero.length>=6; });
+  // 2026-12-03 사장님: 무대가 육아·식품·살림으로만 차지 않게 뷰티·패션을 1칸씩 섞는다(그 분류 방송이 없으면 가까운 방송으로 채움)
+  let hero=[]; const _chSeen={};
+  const _cand=(_day.length?_day:_byT).map((x,i)=>({x:x,i:i,r:_tier(x)})).sort((a,b)=>(a.r-b.r)||(a.i-b.i)).map(o=>o.x);
+  const _take=(arr,n)=>{ const out=[]; for(const x of arr){ if(out.length>=n) break; const k=x.channel_key||x.channel_name||('#'+x.id); if(_chSeen[k]) continue; _chSeen[k]=1; out.push(x); } return out; };
+  const _core=_take(_cand.filter(x=>_tier(x)<2),4);
+  const _bf=_take(_cand.filter(x=>x.category==='뷰티'),1).concat(_take(_cand.filter(x=>x.category==='패션'),1));
+  const _fill=_take(_cand,6-_core.length-_bf.length);
+  { const a=_core.concat(_fill), b=_bf.slice(); while(a.length||b.length){ if(a.length) hero.push(a.shift()); if(a.length) hero.push(a.shift()); if(b.length) hero.push(b.shift()); } hero=hero.slice(0,6); }
   const heroId=new Set(hero.map(x=>x.id));
   const si=_lvStI<hero.length?_lvStI:0;
   let html=`<div class="lv-stage" id="lvStage">${hero.map((x,i)=>{ const w=_liveWhen(x.start_at); const tm=(w.day===todayStr?'':_liveDayLabel(w.day).replace(/^내일 · .*/,'내일')+' ')+w.time;
