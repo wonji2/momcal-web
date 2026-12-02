@@ -4597,7 +4597,7 @@ async function renderSearchAll(){
   }
 
   // 💬 커뮤니티 글 — 검색에도 보여 준다 (사장님 오더 2026-11-02 ORDER_ADMIN 작업1). 없으면 최근 30일 글을 먼저 가져온다
-  if(!_commData){
+  if(typeof _commData!=='undefined' && !_commData){
     try{
       const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10)+'T00:00:00Z';   // 날짜 단위로 고정 — 하루 동안 같은 주소라 캐시를 탄다(2026-11-19)
       const cr=await fetch(`${SUPABASE_URL}/rest/v1/community_posts?select=article_id,board_id,board,title,nick,comments,views,likes,is_notice,head,has_image,summary,image_url,posted_at,url,app_views,app_likes&posted_at=gte.${encodeURIComponent(since)}&order=posted_at.desc&limit=1000`,
@@ -4625,7 +4625,7 @@ async function renderSearchAll(){
   const hd = _keepOf(_hdA);
   const ex = _keepOf(_exA);
   const hdU = hdDedupe(hd);                                                                  // 중복 뺀 핫딜 — 건수도 이것으로 센다(2026-11-02 코덱스 지적)
-  const cm = (_commData||[]).filter(c=>(typeof _commVisible!=='function'||_commVisible(c))&&hit(c.title,c.summary,c.board,c.nick));                   // 💬 커뮤니티
+  const cm = (typeof _commData!=='undefined'&&_commData||[]).filter(c=>(typeof _commVisible!=='function'||_commVisible(c))&&hit(c.title,c.summary,c.board,c.nick));                   // 💬 커뮤니티
 
   // ── 정렬 (검색결과 상단 칩, 2026-08-31) — 공구 섹션에 적용 ──
   //    오픈일순(기본) = 기존 검색 정렬 그대로(cmpDatePartner: 오픈일 빠른 순, 같은 날짜는 파트너 우선)
