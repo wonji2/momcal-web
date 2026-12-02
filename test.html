@@ -2719,7 +2719,8 @@ window._mcNaverApp=function(url){
     var wv=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/i.test(ua);
     if(!sa && !wv) return null;
     var u=new URL(url, location.href);
-    if(!/^https?:$/i.test(u.protocol) || !/(^|\.)naver\.(me|com)$/i.test(u.hostname)) return null;
+    var _rn=(u.hostname==='r.momcalendar.com' && /^\/g\/\d+\/?$/.test(u.pathname) && u.searchParams.get('n')==='1');   // 도착지가 네이버인 이동 주소(원문 주소는 서버만 안다)
+    if(!/^https?:$/i.test(u.protocol) || (!/(^|\.)naver\.(me|com)$/i.test(u.hostname) && !_rn)) return null;
     var abs=u.href, enc=encodeURIComponent(abs);
     return {wv:wv, url:abs,
       intent:'intent://inappbrowser?url='+enc+'&target=new&version=6#Intent;scheme=naversearchapp;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.search;S.browser_fallback_url='+enc+';end',
@@ -10075,7 +10076,7 @@ function goCard(id, url){
   //    폰에서 이미 로그인돼 있어도 소용없다 — 웹뷰가 별개 저장소를 쓰기 때문이다.
   //    (사장님 지적 2026-08-10 "카페글로 가는데 2단계 인증하라고 뜬다")
   //    → 앱으로 실행 중일 때만 바깥 브라우저로 보낸다. 거기엔 로그인이 살아 있다.
-  var isCafe = /cafe\.naver\.com/.test(url);
+  var isCafe = /cafe\.naver\.com/.test(url) || /^https:\/\/r\.momcalendar\.com\/g\/\d+\?n=1$/.test(url);
   var inApp  = false;
   try{ inApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }catch(_){}
   // 살짝 지연시켜 통계 기록(keepalive)과 상태저장이 끝난 뒤 이동
