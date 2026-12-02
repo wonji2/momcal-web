@@ -1,6 +1,10 @@
 name: 검색 노출 페이지 매일 갱신
 
 on:
+  schedule:
+    - cron: '10 20 * * *'   # UTC 20:10 = KST 05:10
+    - cron: '47 21 * * *'   # KST 06:47
+    - cron: '23 0 * * *'    # KST 09:23
   workflow_dispatch:
     inputs:
       dry_run:
