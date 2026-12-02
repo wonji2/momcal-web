@@ -4109,7 +4109,10 @@ function _ggPicFetch(){
     .then(r=>r.ok?r.json():[]).then(a=>{ (a||[]).forEach(x=>{ if(x&&x.insta&&x.pic) _ggPic[x.insta]=x.pic; });
       try{ localStorage.setItem('mc_gpic',JSON.stringify({t:Date.now(),m:_ggPic})); }catch(_){}
       document.querySelectorAll('.gth.ph .gth-av[data-ins]').forEach(av=>{ const p=_ggPic[av.dataset.ins]; if(!p||av.querySelector('img')) return;
-        const i=document.createElement('img'); i.alt=''; i.onerror=function(){ _ggAvErr(this); }; i.src=p; av.textContent=''; av.appendChild(i); }); })
+        const i=document.createElement('img'); i.alt=''; i.onerror=function(){ _ggAvErr(this); }; i.src=p; av.textContent=''; av.appendChild(i); });
+      // TOP 100 칸: 아이콘 동그라미 안에 셀러 사진(같은 크기). 목록은 다시 그리지 않는다(2026-12-02)
+      document.querySelectorAll('.rkg-ph .rk-av[data-ins], .rkr-ph .rk-av[data-ins]').forEach(av=>{ const p=_ggPic[av.dataset.ins]; if(!p||av.querySelector('img')) return;
+        const i=document.createElement('img'); i.alt=''; i.referrerPolicy='no-referrer'; i.onerror=function(){ _ggAvErr(this); }; i.src=p; av.textContent=''; av.appendChild(i); }); })
     .catch(()=>{});
 }
 function renderCard(item){
@@ -4196,7 +4199,7 @@ function _rkPh(it,big){   // 사진 칸 — 상품 사진 → 셀러 프로필 �
   const pic=ins==='momcal_'?'https://momcalendar.com/momcal-appicon.png':(ins&&_ggPic[ins]);
   if(!src&&ins&&_ggPic[ins]===undefined) _ggPicAsk(ins);
   if(src) return '<img src="'+escHtml(_ggSrc(src).replace('w=160',big?'w=320':'w=160'))+'" alt="" loading="lazy" decoding="async" onerror="_rkErr(this)">';
-  return '<span class="rk-av" data-ins="'+escHtml(ins)+'" data-m="'+escHtml(it.major||'')+'" style="color:'+tone[1]+'">'+(pic?'<img src="'+escHtml(pic)+'" alt="" onerror="_ggAvErr(this)">':_ggIcon(it.major))+'</span>';
+  return '<span class="rk-av" data-ins="'+escHtml(ins)+'" data-m="'+escHtml(it.major||'')+'" style="color:'+tone[1]+'">'+(pic?'<img src="'+escHtml(pic)+'" alt="" referrerpolicy="no-referrer" onerror="_ggAvErr(this)">':_ggIcon(it.major))+'</span>';
 }
 function _rkErr(img){ const b=img&&img.parentNode; if(!b) return; const it=DATA.find(x=>String(x.id)===b.dataset.id); img.remove(); if(it){ delete _ggThumb[it.id]; b.innerHTML=_rkPh(it); b.style.background=(GG_TONE[it.major]||['#F6F3FA'])[0]; } }
 function _rkSub(it){   // 셀러 · 마감
