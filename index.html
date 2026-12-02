@@ -4580,6 +4580,7 @@ function hdFreshForSearch(h){
   return d >= y.toISOString().slice(0,10);
 }
 
+let _saCatTab = 'all';   // 검색 결과 분류 탭(전체·공구·핫딜·커뮤니티) — 쓰는 함수와 같은 스크립트에 둔다
 async function renderSearchAll(){
   const el=document.getElementById('searchAllView');
   if(!el) return;
@@ -13813,7 +13814,7 @@ window.finishMcob = function(wantNotif){
 };
 
 // ── 🔍 [과제 2 & 3 & 4] 검색 UX 전면 개편 상태 및 함수 ──
-let _saCatTab = 'all';
+// _saCatTab 선언은 renderSearchAll 앞으로 옮김(화면이 다 뜨기 전에 검색이 먼저 돌면 선언 전이라 오류가 났다)
 
 function getSearchSkeletonHtml() {
   return `<div class="sa-skeleton-wrap" style="padding:10px 0">
