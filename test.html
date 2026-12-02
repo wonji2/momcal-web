@@ -3296,8 +3296,8 @@ function ztGateLogin(){ try{ trackEvent('zt_gate_login',''); }catch(_){} openLog
 function _ztGateHtml(kind){   // 맛보기 끝·빈 분류에 놓는 안내 카드(핫딜 잠금 카드와 같은 꼴)
   const app=_ztApp();
   const msg = kind==='cat' ? (app?'이 카테고리 공구는 로그인하면 전체를 볼 수 있어요':'이 카테고리 공구는 앱에서 전체를 볼 수 있어요')
-                           : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'전체 공구 일정과 오픈 알림은 맘캘린더 앱/로그인에서 확인하실 수 있어요');
-  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">'+msg+'</b>'
+                           : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'전체 공구 일정과 오픈 알림은<br>앱이나 로그인에서 확인하실 수 있어요');
+  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance">'+msg+'</b>'
     + (app ? '<button class="mc-btn" type="button" onclick="ztGateLogin()">로그인</button>'
            : '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 확인하기</button><button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button>')
     + '</div>';
