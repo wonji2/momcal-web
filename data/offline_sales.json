@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-02T10:47:13Z",
+ "updatedAt": "2026-12-02T12:16:57Z",
  "items": [
   {
    "id": "68658386f80f",
@@ -47,7 +47,7 @@
    "preRegister": true,
    "source": "hall",
    "src": "exco",
-   "updatedAt": "2026-12-02T10:47:13Z"
+   "updatedAt": "2026-12-02T12:16:57Z"
   },
   {
    "id": "dc02bbd5a9d5",
@@ -112,6 +112,21 @@
    "source": "hall",
    "src": "ceco",
    "updatedAt": "2026-11-12T05:33:58Z"
+  },
+  {
+   "id": "7b1de9264ed6",
+   "title": "부산 드림 베이비페어 , 12월24일 벡스코 개최 ...베딧 팝업존·베딜 옥션 ...",
+   "category": "베이비페어",
+   "startDate": "2026-12-24",
+   "endDate": "2026-12-27",
+   "location": "벡스코",
+   "brand": "",
+   "benefits": "",
+   "link": "",
+   "newsUrl": "https://www.thepowernews.co.kr/view.php?ud=20261130152929464137600e7ec7_7",
+   "preRegister": false,
+   "source": "news",
+   "updatedAt": "2026-12-02T12:16:57Z"
   },
   {
    "id": "dfc0a492f32b",
