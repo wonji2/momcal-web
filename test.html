@@ -2558,7 +2558,7 @@ window._mcBanners=(function(){
 })();
 window._mcBannersOf=function(list,t){ return (list||[]).filter(function(x){ return x && x.type===t; }); };
 // ⚡ 찜 수(wish_counts)도 여기서 먼저 출발 (2026-10-25) — 스포 띠 🔔 숫자가 바탕값으로 먼저 그려졌다가 튀지 않게, 띠는 찜 수가 온 뒤 한 번에 그린다
-window._mcWcEarly=(function(){ var p=null; return function(){ if(!p){ p=fetch('https://api.momcalendar.com/api/v1/public/wish-counts').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); } return p; }; })();
+window._mcWcEarly=(function(){ var p=null; return function(){ if(!p){ var tk=''; try{ var mm=JSON.parse(localStorage.getItem('mc_member')||'null'); tk=(mm&&mm.kakao_id&&mm.token)||''; }catch(_){} p=fetch('https://api.momcalendar.com/api/v1/public/wish-counts?zt=1', tk?{headers:{Authorization:'Bearer '+tk}}:undefined).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); } return p; }; })();
 try{ window._mcWcEarly(); }catch(_){}
 // ⚡ 오픈 예정 스포(momcal_ 예정 공구) 요청도 여기서 먼저 출발 (2026-10-25) — _nxEarlyLoad 가 이 약속을 받아 쓴다. 주소는 _nxEarlyLoad 와 똑같다(캐시 같은 항목)
 window._mcNxEarly=(function(){ var p=null; return function(){ if(!p){ var d=new Date(); var t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); window._mcNxEarlyDay=t;
@@ -2674,7 +2674,7 @@ try{ window._mcNxEarly(); }catch(_){}
 //   카톡 채널(pf.kakao.com/<id>/chat·friend)도 같다 — 채널 페이지가 쓰는 그대로 intent://plusfriend/chat/<id> · plusfriend/home/<id>/add (scheme=kakaoplus) (사장님 2026-11-28)
 //   오늘의집(link.ohou.se·store.ohou.se·ohou.se)·토스쇼핑(toss.shopping)도 그 앱으로 바로 — 인터넷 앱으로 넘기면 오늘의집은 중간 페이지가 다시 ohouseapp:// 로 앱을 불렀고, 토스쇼핑은 웹 화면에서 「앱에서 가격 확인하기」를 한 번 더 눌러야 했다. 두 주소는 그 앱의 공식 앱 링크(assetlinks.json)라 앱이 https 를 그대로 받는다 · 앱이 없거나 못 받으면 browser_fallback_url 로 지금처럼 인터넷 앱 (2026-11-28)
 window._hdGate=function(h){ var id=h&&+h.id; if(h&&h.is_demo) return 'https://www.coupang.com/'; return id>0?'https://r.momcalendar.com/'+id:'#'; };
-window._mcHop=function(u){ try{ var _hg=window._mcCapAndroid&&window._mcCapAndroid()&&/^https:\/\/r\.momcalendar\.com\/(\d+)$/.exec(u); if(_hg) return 'intent://r.momcalendar.com/'+_hg[1]+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end'; if(window._mcCapAndroid&&window._mcCapAndroid()&&u.indexOf('https://click.linkprice.com/click.php?')===0) return 'intent://click.linkprice.com/click.php'+u.slice(u.indexOf('?'))+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end'; var _ok=window._mcCapAndroid&&window._mcCapAndroid()&&/^https:\/\/open\.kakao\.com\/o\/([A-Za-z0-9_-]+)\/?(?:[?#]|$)/.exec(u); if(_ok) return 'intent://join?l='+_ok[1]+'&r=EW#Intent;scheme=kakaoopen;package=com.kakao.talk;S.browser_fallback_url='+encodeURIComponent(u)+';end'; var _pf=window._mcCapAndroid()&&/^https:\/\/pf\.kakao\.com\/(_[A-Za-z0-9]+)\/(chat|friend)\/?(?:[?#]|$)/.exec(u); if(_pf) return 'intent://plusfriend/'+(_pf[2]==='chat'?'chat/'+_pf[1]:'home/'+_pf[1]+'/add')+'?fromtype=web#Intent;scheme=kakaoplus;package=com.kakao.talk;S.browser_fallback_url='+encodeURIComponent(u)+';end'; var _ap=window._mcCapAndroid()&&/^https:\/\/(link\.ohou\.se|store\.ohou\.se|ohou\.se|toss\.shopping)(\/[^#]*)$/.exec(u); if(_ap) return 'intent://'+_ap[1]+_ap[2]+'#Intent;scheme=https;package='+(_ap[1]==='toss.shopping'?'viva.republica.toss':'net.bucketplace')+';S.browser_fallback_url='+encodeURIComponent(u)+';end'; }catch(_){} return u; };
+window._mcHop=function(u){ try{ var _hg=window._mcCapAndroid&&window._mcCapAndroid()&&/^https:\/\/r\.momcalendar\.com\/((?:g\/)?\d+)$/.exec(u); if(_hg) return 'intent://r.momcalendar.com/'+_hg[1]+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end'; if(window._mcCapAndroid&&window._mcCapAndroid()&&u.indexOf('https://click.linkprice.com/click.php?')===0) return 'intent://click.linkprice.com/click.php'+u.slice(u.indexOf('?'))+'#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(u)+';end'; var _ok=window._mcCapAndroid&&window._mcCapAndroid()&&/^https:\/\/open\.kakao\.com\/o\/([A-Za-z0-9_-]+)\/?(?:[?#]|$)/.exec(u); if(_ok) return 'intent://join?l='+_ok[1]+'&r=EW#Intent;scheme=kakaoopen;package=com.kakao.talk;S.browser_fallback_url='+encodeURIComponent(u)+';end'; var _pf=window._mcCapAndroid()&&/^https:\/\/pf\.kakao\.com\/(_[A-Za-z0-9]+)\/(chat|friend)\/?(?:[?#]|$)/.exec(u); if(_pf) return 'intent://plusfriend/'+(_pf[2]==='chat'?'chat/'+_pf[1]:'home/'+_pf[1]+'/add')+'?fromtype=web#Intent;scheme=kakaoplus;package=com.kakao.talk;S.browser_fallback_url='+encodeURIComponent(u)+';end'; var _ap=window._mcCapAndroid()&&/^https:\/\/(link\.ohou\.se|store\.ohou\.se|ohou\.se|toss\.shopping)(\/[^#]*)$/.exec(u); if(_ap) return 'intent://'+_ap[1]+_ap[2]+'#Intent;scheme=https;package='+(_ap[1]==='toss.shopping'?'viva.republica.toss':'net.bucketplace')+';S.browser_fallback_url='+encodeURIComponent(u)+';end'; }catch(_){} return u; };
 window._mcCapAndroid=function(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'); }catch(_){ return false; } };
 // 아이폰 웹뷰 앱: 새 창은 앱이 앱 밖(카톡·사파리)으로 열고 null 을 돌려준다 — 실패가 아니니 「열림」으로 돌려줘 같은 화면으로 또 보내지 않게(2026-10-27)
 window._mcCapIos=function(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios'); }catch(_){ return false; } };
@@ -3261,6 +3261,48 @@ function igIcon(){
 // ── Supabase 연동 ──
 const SUPABASE_URL = 'https://api.momcalendar.com';   // 모든 서버 호출은 경유 서버 한 곳으로
 const MC_PUB = SUPABASE_URL + '/api/v1/public';   // 공개 읽기(목록·집계) 경로
+// ── 맛보기·전체 구분 ── 비로그인은 서버가 핫딜 20건·공구 TOP 100·검색 10건만 준다. 화면은 받은 것에 맞춰 그리기만 한다.
+//   목록 요청에 회원 토큰이 있으면 붙인다. 서버가 응답 머리말(x-momcal-tier)로 맛보기인지 전체인지 알려 준다. 틀린 토큰(401)이면 지우고 비로그인으로 한 번 더.
+let _ztGuestMode=false, _ztGgTotal=0, _ztWatchT=0, _ztTokAt='', _ztHdPrev=false;
+function _ztTok(){ try{ const m=JSON.parse(localStorage.getItem('mc_member')||'null'); return (m&&m.kakao_id&&m.token)||''; }catch(_){ return ''; } }
+function _ztDropToken(tok){ try{ const m=JSON.parse(localStorage.getItem('mc_member')||'null'); if(m && m.token===tok){ m.token=''; localStorage.setItem('mc_member', JSON.stringify(m)); } }catch(_){} try{ if(typeof paintMemberUI==='function') paintMemberUI(); }catch(_){} }
+async function _ztFetch(u){
+  const tok=_ztTok(), url=u+(u.indexOf('?')>=0?'&':'?')+'zt=1';
+  let r=await fetch(url, tok?{headers:{Authorization:'Bearer '+tok}}:undefined);
+  if(tok && r.status===401){ let bad=false; try{ bad=String(await r.clone().text()).indexOf('bad_token')>=0; }catch(_){}
+    if(bad){ _ztDropToken(tok); r=await fetch(url); } }
+  return r;
+}
+function _ztSetGuest(g){ _ztGuestMode=!!g; _ztTokAt=_ztTok();
+  if(g && !_ztWatchT) _ztWatchT=setInterval(function(){ try{ const t=_ztTok(); if(!t || t===_ztTokAt) return; clearInterval(_ztWatchT); _ztWatchT=0; _ztReload(); }catch(_){} }, 2000);   // 로그인이 끝나면(다른 창·같은 화면) 전체 목록으로
+}
+function _ztReload(){
+  try{ localStorage.removeItem('mc_thumb3'); if(typeof _ggMediaLoad==='function') _ggMediaLoad.p=null; }catch(_){}
+  try{ loadTopOrder(); }catch(_){} try{ loadWishCounts(); }catch(_){} try{ if(_vcLoaded) loadViewCounts(); }catch(_){}
+  try{ loadData(); }catch(_){}
+}
+function _ztItem(r){ return { id:r.id, influencer:_noTag(r.influencer), insta:(r.insta||'').replace('@','').trim().replace(/[^A-Za-z0-9._]/g,''), major:_noTag(r.major), minor:_noTag(r.minor), name:_noTag(r.name),
+  openDate:r.open_date||'', endDate:r.end_date||'', payLink:(r.pay_link||'').trim(), vendorId:r.vendor_id||null, always:r.always===true,
+  openTime:/^\d{2}:\d{2}$/.test(r.open_time||'') && /^caption/.test(r.open_time_src||'') ? r.open_time : '' }; }
+const _ztSearchC={};
+function _ztSearch(raw){   // 비로그인 공구 검색: 2자 이상일 때 서버 검색(최대 10건). 받아 둔 100건 안에서 찾은 것과 섞지 않는다
+  const q=String(raw||'').trim().toLowerCase(); if(q.length<2) return Promise.resolve([]);
+  if(!_ztSearchC[q]) _ztSearchC[q]=_ztFetch(MC_PUB+'/gonggu-search?q='+encodeURIComponent(q)).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(a=>(Array.isArray(a)?a:[]).map(_ztItem).filter(d=>d.name&&d.openDate)).catch(()=>{ delete _ztSearchC[q]; return []; });
+  return _ztSearchC[q];
+}
+function _ztApp(){ try{ return typeof _rkApp==='function' && _rkApp(); }catch(_){ return false; } }
+function ztGateLogin(){ try{ trackEvent('zt_gate_login',''); }catch(_){} openLoginSheet('전체 공구 보기', '', '', ''); }
+function _ztGateHtml(kind){   // 맛보기 끝·빈 분류에 놓는 안내 카드(핫딜 잠금 카드와 같은 꼴)
+  const app=_ztApp();
+  const msg = kind==='cat' ? (app?'이 카테고리 공구는 로그인하면 전체를 볼 수 있어요':'이 카테고리 공구는 앱에서 전체를 볼 수 있어요')
+                           : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'전체 공구 일정과 오픈 알림은 맘캘린더 앱/로그인에서 확인하실 수 있어요');
+  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">'+msg+'</b>'
+    + (app ? '<button class="mc-btn" type="button" onclick="ztGateLogin()">로그인</button>'
+           : '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 확인하기</button><button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button>')
+    + '</div>';
+}
+function _ztSearchNote(){ const app=_ztApp();
+  return '<div class="sa-empty-note">검색 결과가 더 있을 수 있어요</div><button class="mc-btn sub" type="button" style="margin:8px 10px 0;width:calc(100% - 20px)" onclick="'+(app?'ztGateLogin()':'hdLockApp()')+'">'+(app?'로그인하고 전체 검색':'앱에서 전체 검색')+'</button>'; }
 const SUPABASE_KEY = 'sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
 
 let DATA = [];
@@ -3284,7 +3326,7 @@ var TOP_ORDER={};
 function _topCmp(a,b){ const x=TOP_ORDER[a.id], y=TOP_ORDER[b.id]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return x-y; }
 async function loadTopOrder(){
   try{
-    const r=await fetch(`${MC_PUB}/top-order`);
+    const r=await _ztFetch(`${MC_PUB}/top-order`);
     if(!r.ok) return;
     const j=await r.json(), m={}; (Array.isArray(j)?j:[]).forEach(x=>{ if(x.top_order!=null) m[x.id]=x.top_order; });
     if(JSON.stringify(m)!==JSON.stringify(TOP_ORDER)){ TOP_ORDER=m; try{ _mcReRenderSoon(); }catch(_){} }
@@ -3365,7 +3407,7 @@ async function loadData() {
   const _GGKEY='mc_gg_cache', _GGTTL=5*60*1000;   // 5분 캐시
   // ⚠ 이 5분 캐시 빠른 경로는 return 으로 끝난다 — 아래 본경로에만 있는 초기화(buildHotTags 등)를 여기도 같이 불러야 한다
   //    (2026-08-31 사고: 핫 키워드 칩이 여기 빠져서 5분 안에 재접속하면 칩이 사라졌다)
-  try{ const c=JSON.parse(localStorage.getItem(_GGKEY)||'null'); if(c && c.date===todayStr && (Date.now()-c.ts)<_GGTTL && Array.isArray(c.data)){ _loadBusy=false; DATA=c.data; buildWeekTabs(); buildHotTags(); loadAliasDb(); loadDenyDb(); bootView(); return; } }catch(_){}
+  try{ const c=JSON.parse(localStorage.getItem(_GGKEY)||'null'); if(c && c.date===todayStr && (Date.now()-c.ts)<_GGTTL && Array.isArray(c.data) && c.zt===(_ztTok()?'full':'preview')){ _loadBusy=false; DATA=c.data; _ztSetGuest(c.zt==='preview'); _ztGgTotal=+c.tot||0; buildWeekTabs(); buildHotTags(); loadAliasDb(); loadDenyDb(); bootView(); return; } }catch(_){}
   try {
     // 진행중(마감일이 오늘 이후)인 공구는 오픈일이 오래됐어도 모두 가져오기 + 예정/최근 공구
     // (마감일 없는 공구는 클라이언트에서 오픈+3일로 만료 판정 → 최근 3일치 오픈만 있으면 충분)
@@ -3391,10 +3433,12 @@ async function loadData() {
     const PAGE = 1000;   // Supabase 한 번에 최대 1000건
     // ⚡ 4쪽을 동시에 받는다 (2026-10-25) — 전엔 한 쪽씩 차례로 받아 왕복이 네 번 쌓였다. 주소(limit·offset)는 그대로라 Worker 캐시·전송량은 같다.
     //   넷째 쪽이 꽉 차 있으면(4,000건↑) 그다음부터 한 쪽씩 더 받는다. 쪽 순서대로 합치고 아래 seen 으로 중복을 거른다.
-    const _getPage = async (from) => { const res = await fetch(`${baseUrl}&limit=${PAGE}&offset=${from}`); if (!res.ok) throw new Error('서버 오류 ' + res.status); return res.json(); };
-    const _np = (() => { try { const c = JSON.parse(localStorage.getItem(_GGKEY) || 'null'); const n = c && Array.isArray(c.data) ? c.data.length : 0; return n ? Math.max(1, Math.min(6, Math.ceil((n + 300) / PAGE))) : 5; } catch (_) { return 5; } })();   // 2026-11-25 주문서 B: 4쪽 상한 → 6쪽. 실측 4,056행이라 다섯째 쪽을 넷째 뒤에 따로 기다리던 왕복 한 번을 없앤다(주소 limit·offset 은 그대로 — 워커 캐시 그대로)   // 지난번 건수만큼만(+300 여유). 모자라면 아래가 이어받는다
+    let _tier = '';   // 서버가 알려 준 등급(preview = 맛보기)
+    const _getPage = async (from) => { const res = await _ztFetch(`${baseUrl}&limit=${PAGE}&offset=${from}`); if (!res.ok) { if (res.status === 401 && from > 0) return []; throw new Error('서버 오류 ' + res.status); } if (from === 0) { _tier = res.headers.get('x-momcal-tier') || ''; _ztGgTotal = +(res.headers.get('x-momcal-total') || 0) || 0; } return res.json(); };   // 맛보기는 첫 쪽뿐(그 너머 쪽은 401)
+    const _np = !_ztTok() ? 1 : (() => { try { const c = JSON.parse(localStorage.getItem(_GGKEY) || 'null'); const n = c && Array.isArray(c.data) ? c.data.length : 0; return n ? Math.max(1, Math.min(6, Math.ceil((n + 300) / PAGE))) : 5; } catch (_) { return 5; } })();   // 2026-11-25 주문서 B: 4쪽 상한 → 6쪽. 실측 4,056행이라 다섯째 쪽을 넷째 뒤에 따로 기다리던 왕복 한 번을 없앤다(주소 limit·offset 은 그대로 — 워커 캐시 그대로)   // 지난번 건수만큼만(+300 여유). 모자라면 아래가 이어받는다
     const _pages = await Promise.all(Array.from({ length: _np }, (_, i) => _getPage(i * PAGE)));
     for (let from = _np * PAGE; _pages[_pages.length - 1].length >= PAGE && from <= 50000; from += PAGE) _pages.push(await _getPage(from));
+    _ztSetGuest(_tier === 'preview');
     for (const page of _pages) {
       // 🔴 id 로 거른다 — 쪽마다 **받아온 시각이 다르다**(쪽별로 캐시 항목·시계가 따로다).
       //   그 사이 공구가 하나 들어오면 경계가 밀려 **같은 공구가 두 번** 오고, 하나 빠지면 **한 건이 조용히 사라진다.**
@@ -3422,7 +3466,7 @@ async function loadData() {
     //    "또또맘 인기간식" 이 그랬다. 카페 크롤러가 게시글 번호를 못 읽으면 이렇게 등록된다.
     //    데이터는 그대로 두고 화면에서만 뺀다 → 관리자에서 링크를 채우면 곧바로 다시 보인다.
       .filter(d => d.insta || /^https?:\/\//i.test(d.payLink));
-    try{ localStorage.setItem(_GGKEY, JSON.stringify({date:todayStr, ts:Date.now(), data:DATA})); }catch(_){}
+    try{ localStorage.setItem(_GGKEY, JSON.stringify({date:todayStr, ts:Date.now(), zt:(_tier==='preview'?'preview':'full'), tot:_ztGgTotal, data:DATA})); }catch(_){}
     if(_loadTry){ try{ trackEvent('data_load_retry_ok', String(_loadTry)); }catch(_){} _loadTry=0; }   // 재시도로 살아난 방문 — 빈 화면을 볼 뻔한 수 (9 = online 복귀)
     _loadBusy=false;
   } catch(e) {
@@ -3436,7 +3480,7 @@ async function loadData() {
     try{
       var old=JSON.parse(localStorage.getItem(_GGKEY)||'null');
       if(old && Array.isArray(old.data) && old.data.length){
-        DATA = old.data; used=true;
+        DATA = old.data; used=true; try{ _ztSetGuest(old.zt ? old.zt==='preview' : !_ztTok()); _ztGgTotal=+old.tot||0; }catch(_){}
         try{ trackEvent('data_load_fallback', String(old.date||'')); }catch(_){}
       }
     }catch(_){}
@@ -3532,7 +3576,7 @@ function ensureViewCounts(){ if(_vcLoaded) return; _vcLoaded=true; loadViewCount
 // 클릭수: DB가 미리 집계한 결과(id, clicks)만 받아옴 (예전처럼 events 로그를 통째로 내려받지 않음 → egress 최소)
 async function loadViewCounts(){
   try{
-    const res=await fetch(`${MC_PUB}/click-counts`);   // GET — 캐시 우회로를 탄다(2026-11-19)
+    const res=await _ztFetch(`${MC_PUB}/click-counts`);   // GET — 캐시 우회로를 탄다(2026-11-19)
     if(!res.ok) return;                       // 함수 없으면 조용히 패스(파트너 우선 정렬로 노출)
     const rows=await res.json();
     if(!Array.isArray(rows)) return;
@@ -4044,7 +4088,7 @@ function _ggPriceHtml(item){   // 셀러 줄 맨 앞 한 묶음 — 가격 보�
   return '<span class="card-price">'+(d>0?'<em>'+d+'%</em>':'')+(+p.price).toLocaleString()+'원</span>';
 }
 function _ggImgErr(img){ const b=img&&img.parentNode; if(!b) return; b.classList.add('ph'); img.remove(); const a=b.querySelector('.gth-av'); if(a&&a.dataset.ins&&_ggPic[a.dataset.ins]===undefined) _ggPicAsk(a.dataset.ins); }
-function _ggGet(path){ return fetch(MC_PUB+'/'+path).then(r=>r.ok?r.json():[]).catch(()=>[]); }
+function _ggGet(path){ return _ztFetch(MC_PUB+'/'+path).then(r=>r.ok?r.json():[]).catch(()=>[]); }
 function _ggGetAll(path){ const P=1000; const go=(o,acc)=>_ggGet(path+'&offset='+o).then(a=>{ acc=acc.concat(a||[]); return (a&&a.length===P&&o<20000)?go(o+P,acc):acc; }); return go(0,[]); }
 function _ggMediaLoad(){
   if(_ggMediaLoad.p) return _ggMediaLoad.p;
@@ -4229,7 +4273,7 @@ function renderList(){
   if(RK_ON && _rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop')) && !dayFilter && !fSearch){
     const el=document.getElementById('cardList'); try{ _listStop(); }catch(_){} updateStatCounts();
     document.querySelectorAll('.cchip').forEach(b=>b.classList.toggle('on', b.dataset.cat===fMajor)); try{ paintCatChips(); buildSubCats(); }catch(_){}
-    const arr=_rkArr(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr);
+    const arr=_rkArr(); el.innerHTML=_sortChipsHtml()+_rkHtml(arr)+(_ztGuestMode?_ztGateHtml(fMajor!=='전체'&&!arr.length?'cat':'all'):'');
     if(!renderList._rkMedia){ renderList._rkMedia=1; _ggMediaLoad().then(()=>{ if(_rkApp() && (fSt==='top100' || (fSt==='all' && _listSort==='pop'))) renderList(); }); }
     return;
   }
@@ -4259,7 +4303,7 @@ function _renderListOrig(){
     const arr2=_applyListSort(arr);   // 날짜를 고른 채로도 정렬(2026-11-18)
     el.innerHTML=_sortChipsHtml()+(arr2.length
       ?_appJoin(arr2.map(item=>renderCard(item,dayFilter)))
-      :`<div class="empty">이 날 오픈하는 공구가 없어요</div>`);
+      :(_ztGuestMode?_ztGateHtml('all'):`<div class="empty">이 날 오픈하는 공구가 없어요</div>`));
     return;
   }
 
@@ -4316,8 +4360,8 @@ function _renderListOrig(){
   if(!arr.length || arr.length<=LIST_CHUNK || !('IntersectionObserver' in window)){
     _listKey=''; _listArr=null; _listShown=0;
     el.innerHTML=_sortChipsHtml()+(arr.length
-      ?_injectInFeedGonggu(arr.map(item=>renderCard(item)), 0, arr.length)
-      :`<div class="empty">해당하는 공구가 없어요 🙅</div>`);
+      ?_injectInFeedGonggu(arr.map(item=>renderCard(item)), 0, arr.length)+(_ztGuestMode?_ztGateHtml('all'):'')
+      :(_ztGuestMode?_ztGateHtml(fMajor!=='전체'?'cat':'all'):`<div class="empty">해당하는 공구가 없어요 🙅</div>`));
     return;
   }
   const key=_listKeyNow();
@@ -4578,7 +4622,8 @@ async function renderSearchAll(){
   const _qs=expandQuery(q).map(x=>x.replace(/\s+/g,''));
   // 🚫 「다른 브랜드」 는 핫딜·체험단 섹션에서도 뺀다 — 공구만 막으면 오이코스 핫딜이 들어올 때 다시 샌다 (2026-09-21)
   const hit=(...vals)=>!denyHit(q, ...vals) && vals.some(v=>{const s=(v||'').toString().toLowerCase().replace(/\s+/g,''); return _qs.some(x=>s.includes(x));});
-  const gg = getFiltered(selWeekDate);                                   // 공구는 기존 검색 로직 그대로
+  const gg = _ztGuestMode ? await _ztSearch(fSearch) : getFiltered(selWeekDate);   // 공구는 기존 검색 로직 그대로(비로그인은 서버 검색 10건)
+  if(_ztGuestMode && (fSearch||'').trim().toLowerCase()!==q) return;   // 기다리는 사이 검색어가 바뀌었으면 버린다
   // 🔎 핫딜·체험단도 낱말 경계를 가로지른 일치는 의심으로 두고, 깨끗한 결과(공구 포함)의 대분류에 없을 때만 뺀다 (2026-11-27). 순서는 그대로
   const hitJ=(...vals)=>{ if(denyHit(q, ...vals)) return 0; let r=0; for(const v of vals){ const raw=(v||'').toString().toLowerCase(), s=raw.replace(/\s+/g,''); for(const x of _qs){ if(s.includes(x)){ const v=wsVerdict(raw,x); if(v===2) return 1; if(v===1) r=2; } } } return r; };
   const _head=wsHeadOf(q);   // 붙여 쓴 검색어의 품목 낱말 — 핫딜·체험단에도 같은 규칙(사장님 2026-11-27)
@@ -4646,6 +4691,7 @@ async function renderSearchAll(){
       <span style="font-size:11.5px;font-weight:700;color:#9A93A6">${ggS.length}건</span>
     </div>
     ${ggS.map(it => renderCard(it)).join('')}
+    ${_ztGuestMode?_ztSearchNote():''}
     <div style="height:12px"></div>
   ` : '';
 
@@ -4715,7 +4761,7 @@ async function renderSearchAll(){
   const _kwS = (fSearch||'').trim(), _kwG = (()=>{ try{ return [...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(_kwS)].map(x=>x.segment); }catch(_){ return [..._kwS]; } })(), _kwMax = /\p{Extended_Pictographic}/u.test(_kwS) ? 6 : 9, _kwShort = _kwG.length > _kwMax ? _kwG.slice(0, _kwMax).join('') + '…' : _kwS;   // 긴 검색어는 앞 9자 + … (제목 한 줄)
   const zeroHtml = `
     <div class="sa-zero-box">
-      <div class="sa-zero-title"><span class="sa-zero-kw">‘<b>${escHtml(_kwShort)}</b>’</span><span class="sa-zero-rest">검색 결과가 없어요</span></div>
+      <div class="sa-zero-title"><span class="sa-zero-kw">‘<b>${escHtml(_kwShort)}</b>’</span><span class="sa-zero-rest">${_ztGuestMode?(_ztApp()?'로그인하면 전체에서 찾아요':'웹에서는 10건까지만 보여요'):'검색 결과가 없어요'}</span></div>
       <button type="button" id="saZeroBtn" class="sa-zero-btn${_kwOn?' on':''}" ${_kwOn?'disabled':''} data-kw="${escHtml((fSearch||'').trim())}" onclick="registerKeywordAlertFromSearch(this.dataset.kw)">${_kwOn?'알림 받는 중':'새로 올라오면 알림 받기'}</button>
       <div id="pastWrap" style="margin-top:32px"></div>
     </div>
@@ -5520,23 +5566,24 @@ function emptyBox(kind){
 //   정렬·분류·몰 칩·같은 상품 묶기·TOP 10 은 서버 함수 hotdeal_tab_page 가 한다(supabase/sql/real_deal_222_tab_page.sql). 화면은 받은 순서대로 그린다.
 //   전체 목록(_hotdealData)은 검색·맘캘봇이 쓸 때만 받는다(_hdLoadAll). 비로그인 웹은 어디서든 맛보기(HD_PREVIEW_N)만.
 const HD_PAGE=20, HD_PREVIEW_N=20;   // 비로그인 웹 맛보기 건수는 여기 한 곳
-const HD_LIST_URL='v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500';
+const HD_LIST_URL='hotdeal-list';   // 핫딜 전체 목록(검색·맘캘봇용) — 로그인만
 window._hdById=window._hdById||{};
 let _hdTab={key:null,rows:[],seen:{},total:0,top:null,off:0,done:false,busy:false,loaded:false,promo:0,topHtml:''};
 let _hdAllP=null;
 function _hdReg(rows){ (rows||[]).forEach(function(h){ if(h&&h.id!=null) window._hdById[h.id]=h; }); return rows||[]; }
 function _hdFind(id){ return window._hdById[id] || (_hotdealData||[]).find(function(x){ return x.id===id; }) || null; }
-function _hdGuest(){ try{ return !_rkApp() && !isLoggedIn(); }catch(_){ return false; } }
-function _hdGet(path){ return fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
+function _hdGuest(){ try{ return !isLoggedIn() || _ztHdPrev; }catch(_){ return false; } }   // 앱도 로그인 안 했으면 같은 맛보기
+function _hdGet(path){ return _ztFetch(MC_PUB+'/'+path).then(function(r){ if(_ztTok() && r.headers.get('x-momcal-tier')==='preview' && !_ztHdPrev){ _ztHdPrev=true; setTimeout(function(){ _ztHdPrev=false; }, 60000); }   // 토큰이 있는데 맛보기가 왔다(확인 지연) → 1분 뒤 다시
+  if(!r.ok) throw 0; return r.json(); }); }
 function _hdKey(){
   if(_hdGuest()) return 'guest';
   var m=(window._selectedMalls && !_selectedMalls.has('all') && _selectedMalls.size) ? Array.from(_selectedMalls).sort().join(',') : 'all';
   return [_hdCurrentSort||'judge', _hdCurrentCat||'all', m, _hdOnlyLowest?'true':'false'].join('|');
 }
 function _hdPageUrl(key, off){
-  if(key==='guest') return 'rpc/hotdeal_tab_page?p_sort=judge&p_cat=all&p_malls=all&p_lowest=false&p_limit='+HD_PREVIEW_N+'&p_offset=0&p_top=false';
+  if(key==='guest') return 'hotdeals?p_offset=0';   // 정렬·분류·건수는 서버가 정한다
   var k=key.split('|');
-  return 'rpc/hotdeal_tab_page?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+HD_PAGE+'&p_offset='+off+'&p_top=true';
+  return 'hotdeals?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+HD_PAGE+'&p_offset='+off+'&p_top=true';
 }
 function _hdLoadAll(){
   if(_hotdealData) return Promise.resolve(_hotdealData);
@@ -5575,6 +5622,8 @@ function _hdCardsHtml(rows, start){
 }
 function _hdLockHtml(){
   var n=Math.max(0, (+_hdTab.total||0) - _hdTab.rows.length);
+  if(_ztApp()) return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">로그인하면 전체를 볼 수 있어요</b>'
+    + '<button class="mc-btn" type="button" onclick="hdLockLogin()">로그인</button>';   // 앱: 로그인 안 했으면 같은 맛보기
   return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">오늘의 검증 핫딜'+(n?' '+n.toLocaleString()+'건이':'이')+' 더 있어요</b>'
     + '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 확인하기</button>'
     + '<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="hdLockLogin()">로그인</button>';
@@ -5588,7 +5637,7 @@ function _hdTabPaint(start){
   var el=document.getElementById('hotdealList'), T=_hdTab; if(!el) return;
   if(!T.rows.length){ el.innerHTML=emptyBox('hotdeal'); return; }
   var grid=el.querySelector('.hotdeal-grid'), tail=el.querySelector('#hdTail');
-  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml(); }
+  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); el.innerHTML='<div class="hd-aff" style="font-size:12.5px;color:#6D6579;text-align:center;line-height:1.45;margin:0 0 10px;word-break:keep-all">일부 링크는 제휴 활동의 일환으로 일정액의 수수료를 제공받습니다</div><div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml(); }
   else { grid.insertAdjacentHTML('beforeend', _hdCardsHtml(T.rows.slice(start), start)); tail.outerHTML=_hdTailHtml(); }
   _hdTailWatch();
 }
@@ -6093,7 +6142,7 @@ window.handleHdCardClick = function(id, evt){
 async function openHdSheet(id){
 
   let h=_hdFind(id);
-  if(!h && +id>0){ try{ h=_hdReg((await _hdGet('v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&id=eq.'+(+id)+'&limit=1')).filter(_hdShowable))[0]; }catch(_){} }   // 공유 링크로 온 딜이 아직 안 받은 쪽에 있을 때
+  if(!h && +id>0){ try{ h=_hdReg((await _hdGet('hotdeals?id='+(+id))).filter(_hdShowable))[0]; }catch(_){} }   // 공유 링크로 온 딜이 아직 안 받은 쪽에 있을 때
   if(!h) return;
 
   let pts=[];
@@ -6176,9 +6225,9 @@ async function openHdSheet(id){
       var mallName=(h.mall||'');
       var safeLink = _hdGate(h);
 
-      return `<div class="hd-bottom"><div class="hd-diff" id="hdDiff"${df?'':' hidden'}><span class="l">평균가 대비</span><span class="v" id="hdDiffV">-${wonFmt(df)}</span></div>
-      <a class="hd-buy" href="${escHtml(window._mcHop(_httpOnly(safeLink)||'#'))}" target="_blank" rel="noopener noreferrer" onclick="trackHd(&quot;go&quot;,${+h.id||0});closeHdSheet()"><span class="t">${mallName?escHtml(mallName)+'에서 ':''}구매하러 가기</span><span class="ar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></a></div>
-      <div style="font-size:11px;color:#8E8E93;text-align:center;line-height:1.45;margin-top:10px;padding:0 8px;word-break:keep-all">링크를 통해 구매 시 맘캘린더에 일정액의 수수료가 제공되며, 서비스 운영 및 특가 데이터 수집에 사용됩니다.</div>`;
+      var affNote = /쿠팡/.test(mallName) ? '이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다' : '이 링크는 제휴 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다';
+      return `<div class="hd-aff" style="font-size:12.5px;color:#6D6579;text-align:center;line-height:1.45;margin:0 0 10px;padding:0 8px;word-break:keep-all">${affNote}</div><div class="hd-bottom"><div class="hd-diff" id="hdDiff"${df?'':' hidden'}><span class="l">평균가 대비</span><span class="v" id="hdDiffV">-${wonFmt(df)}</span></div>
+      <a class="hd-buy" href="${escHtml(window._mcHop(_httpOnly(safeLink)||'#'))}" target="_blank" rel="noopener noreferrer" onclick="trackHd(&quot;go&quot;,${+h.id||0});closeHdSheet()"><span class="t">${mallName?escHtml(mallName)+'에서 ':''}구매하러 가기</span><span class="ar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></a></div>`;
     })()}
 
     <button onclick="closeHdSheet()" style="width:100%;background:none;border:none;color:#bbb;font-size:12px;font-family:inherit;cursor:pointer;padding:10px 6px 2px">닫기</button>`;
@@ -7282,7 +7331,7 @@ async function _calShareOpen(){
   const have=new Map(DATA.map(d=>[d.id,d])); _wishExtra.forEach(x=>{ if(!have.has(x.id)) have.set(x.id,x); });
   const miss=ids.filter(id=>!have.has(id));
   if(miss.length){ try{
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/gonggu?id=in.(${miss.join(',')})&approved=eq.true&select=id,influencer,insta,major,minor,name,open_date,end_date,pay_link,always`,{headers:wishHeaders()});
+    const r=await _ztFetch(`${MC_PUB}/gonggu?ids=${miss.slice(0,100).join(',')}`);
     if(r.ok){ (await r.json()).forEach(x=>{ const it={id:x.id, influencer:_noTag(x.influencer), insta:(x.insta||'').replace('@','').trim().replace(/[^A-Za-z0-9._]/g,''), major:_noTag(x.major), minor:_noTag(x.minor), name:_noTag(x.name), openDate:x.open_date||'', endDate:x.end_date||'', payLink:(x.pay_link||'').trim(), always:x.always===true, openTime:''}; have.set(it.id,it); if(!_wishExtra.some(w=>w.id===it.id)) _wishExtra.push(it); }); }
   }catch(_){} }
   const items=ids.map(id=>have.get(id)).filter(it=>{ if(!it) return false; const e=realEnd(it); return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(e||'') && e>=todayStr && !isExpired(it); })
@@ -7597,7 +7646,7 @@ async function loadWishCounts(_try){
   try{
     let rows=null;
     if(!_wcEarlyUsed && window._mcWcEarly){ _wcEarlyUsed=true; rows=await window._mcWcEarly(); }   // 첫 번째는 먼저 출발한 요청을 받아 쓴다(같은 요청 두 번 안 보냄)
-    if(!Array.isArray(rows)){ const r=await fetch(`${MC_PUB}/wish-counts`); if(r.ok) rows=await r.json(); }
+    if(!Array.isArray(rows)){ const r=await _ztFetch(`${MC_PUB}/wish-counts`); if(r.ok) rows=await r.json(); }
     if(!Array.isArray(rows)){ _wcRetry(_try); return; }   // 못 받았으면 5·15·40초 뒤 다시(2026-11-16)
     _applyWishCounts(rows);
     try{ renderNextGonggu(); }catch(_){}   // 🔔 찜 수가 오면 스포 숫자도 다시
@@ -8831,7 +8880,7 @@ async function fetchWishExtra(){
     const have=new Set(DATA.map(d=>d.id));
     const miss=[...WISH].filter(id=>!have.has(id) && !_wishExtra.some(x=>x.id===id));
     if(!miss.length) return;
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/gonggu?id=in.(${miss.join(',')})&select=id,influencer,insta,major,minor,name,open_date,end_date,pay_link,vendor_id,always,open_time,open_time_src`,{headers:wishHeaders()});
+    const r=await _ztFetch(`${MC_PUB}/gonggu?ids=${miss.slice(0,100).join(',')}`);
     if(!r.ok) return;
     const rows=await r.json();
     _wishExtra=_wishExtra.concat(rows.map(x=>({
@@ -12036,7 +12085,7 @@ function ensure(){
     var now=Date.now(), H={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
     var pageHd=(typeof _hotdealData!=='undefined' && _hotdealData && _hotdealData.length);       // 핫딜 탭을 열어 이미 받은 목록이 더 새것이다
     if(!pageHd && !(typeof _hdGuest==='function' && _hdGuest()) && (!_kwHd || now-_hdAt>3600e3) && now-_hdTry>300e3){ _hdTry=now;
-      jobs.push(fetch(SUPABASE_URL+'/rest/v1/v_hotdeals_tab?select=id,title,major,minor,created_at,price,price_before,discount_rate,img_url,is_lowest,expires_at,deal_day,mall,pin_random,badge,tag,has_chart,has_key,is_demo,grp&or=(pin_random.is.true,expires_at.is.null,expires_at.gt.now())&order=created_at.desc,id.desc&limit=500',{headers:H}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      jobs.push(_ztFetch(MC_PUB+'/hotdeal-list').then(function(r){ return r.ok?r.json():null; }).then(function(d){
         if(!Array.isArray(d)) return;
         _kwHd=d.map(function(x){ return {id:x.id,title:x.title,pin_random:x.pin_random,expires_at:x.expires_at,created_at:x.created_at}; }); _hdAt=Date.now();
         lset(K_D1,{t:_hdAt,rows:_kwHd});
@@ -12647,7 +12696,7 @@ async function paintDemand(){
   var box=$('hdDemand'); if(!box) return;
   if(!BOT_ON || _hdGuest()){ box.innerHTML=''; return; }
   var terms=[]; try{ terms=(await loadTrendingQ()).map(norm).filter(function(t){ return t.length>=2; }); }catch(_){}
-  var url='rpc/hotdeal_tab_demand?p_terms='+encodeURIComponent(terms.join(','))+'&p_ess='+encodeURIComponent(ESS.join(','));
+  var url='hotdeal-demand?p_terms='+encodeURIComponent(terms.join(','))+'&p_ess='+encodeURIComponent(ESS.join(','));
   var pick=[];
   try{ if(paintDemand._u===url && paintDemand._p) pick=paintDemand._p; else { pick=await _hdGet(url); paintDemand._u=url; paintDemand._p=pick; } }catch(_){ pick=[]; }
   if(_hdGuest()){ box.innerHTML=''; return; }
