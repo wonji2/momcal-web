@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T21:00:24Z",
+ "updatedAt": "2026-12-02T10:47:13Z",
  "items": [
   {
    "id": "68658386f80f",
@@ -18,36 +18,20 @@
    "updatedAt": "2026-11-12T05:33:58Z"
   },
   {
-   "id": "670e997d72c5",
-   "title": "수원 코베 베이비페어&유아교육전",
+   "id": "31f15be5c309",
+   "title": "코베 베이비페어",
    "category": "베이비페어",
    "startDate": "2026-11-26",
    "endDate": "2026-11-29",
-   "location": "수원메쎄 HALL1+HALL2",
-   "brand": "㈜메쎄이상",
+   "location": "수원 수원메쎄",
+   "brand": "메쎄이상",
    "benefits": "",
-   "link": "https://cobe.co.kr/__suwon.php",
-   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-11-01&kboard_option_end_date=2028-01-04&uid=662",
+   "link": "https://www.cobe.co.kr/__suwon.php",
+   "newsUrl": "https://www.cobe.co.kr/",
    "preRegister": true,
-   "source": "hall",
-   "src": "suwon",
-   "updatedAt": "2026-11-25T21:01:17Z"
-  },
-  {
-   "id": "6d058b439e43",
-   "title": "제55회 맘앤베이비엑스포",
-   "category": "베이비페어",
-   "startDate": "2026-11-26",
-   "endDate": "2026-11-29",
-   "location": "일산 킨텍스 전시홀 10",
-   "brand": "(주)유아림",
-   "benefits": "",
-   "link": "http://www.momnbabyexpo.co.kr",
-   "newsUrl": "https://www.kintex.com/web/ko/event/view.do?seq=26091701",
-   "preRegister": false,
-   "source": "hall",
-   "src": "kintex",
-   "updatedAt": "2026-11-12T05:03:26Z"
+   "source": "org",
+   "src": "cobe",
+   "updatedAt": "2026-12-02T10:47:13Z"
   },
   {
    "id": "01d5d52fe2ce",
@@ -58,14 +42,12 @@
    "location": "대구 엑스코",
    "brand": "",
    "benefits": "",
-   "link": "https://iryan.kr/t8hdfn2ool",
+   "link": "https://www.cobe.co.kr/__exco.php",
    "newsUrl": "https://www.exco.co.kr/schedule/schedule_list.html",
    "preRegister": true,
    "source": "hall",
    "src": "exco",
-   "updatedAt": "2026-11-29T21:00:24Z",
-   "orgLink": "https://www.cobe.co.kr/__exco.php",
-   "aff": true
+   "updatedAt": "2026-12-02T10:47:13Z"
   },
   {
    "id": "dc02bbd5a9d5",
@@ -194,6 +176,22 @@
    "source": "hall",
    "src": "coex",
    "updatedAt": "2026-11-25T00:40:42Z"
+  },
+  {
+   "id": "dc3a229cdc17",
+   "title": "대전iok베이비&키즈페어",
+   "category": "베이비페어",
+   "startDate": "2027-05-06",
+   "endDate": "2027-05-09",
+   "location": "대전 DCC 1홀+2홀+3홀+4홀",
+   "brand": "아이오케이에이전시 주식회사 대전지부",
+   "benefits": "",
+   "link": "",
+   "newsUrl": "https://www.dcckorea.or.kr/event/view.do?id=5070&menuKey=178",
+   "preRegister": false,
+   "source": "hall",
+   "src": "dcc",
+   "updatedAt": "2026-12-02T10:47:13Z"
   }
  ]
 }
