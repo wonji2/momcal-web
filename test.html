@@ -5296,7 +5296,9 @@ function _lvStageStart(){
 function _lvBadge(x,now){ const st=new Date(x.start_at).getTime(); return (now>=st && now<st+3600e3)?'<span class="live-badge"><i></i>LIVE</span>':(st>now && st-now<3600e3)?'<span class="live-badge soon">곧 시작</span>':''; }
 function _lvHM(iso){ const k=new Date(new Date(iso).getTime()+9*3600e3); return String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0'); }
 function _lvPrice(x){ return x.prod_price?`<div class="lv-p">${x.prod_rate?`<b>${x.prod_rate}%</b>`:''}${Number(x.prod_price).toLocaleString()}원</div>`:''; }
-function _lvImg(x,eager){ return x.image_url?`<img src="${escHtml(x.image_url)}" alt="" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="this.remove()">`:''; }
+// 2026-12-03: 사진이 한 번 실패했다고 바로 지우지 않는다 — 수백 장을 한꺼번에 받다 생긴 일시 실패였다(주소는 정상). 두 번 더 받아 보고 그래도 안 되면 지운다
+function _lvImgErr(im){ const n=+(im.dataset.retry||0); if(n>=2){ im.remove(); return; } im.dataset.retry=n+1; const u=im.getAttribute('src'); setTimeout(()=>{ if(im.isConnected){ im.removeAttribute('src'); im.setAttribute('src',u); } }, 900*(n+1)); }
+function _lvImg(x,eager){ return x.image_url?`<img src="${escHtml(x.image_url)}" alt="" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="_lvImgErr(this)">`:''; }
 function _lvSrc(x){ return '<b style="font-weight:700;opacity:.72;margin-right:4px">'+((+x.id>=1000000000)?'카카오':'네이버')+'</b>'; }   // 출처는 글자로만(2026-12-01)
 function _lvA(x){ return `href="${escHtml(x.link_url||((+x.id>=1000000000)?'https://shoppinglive.kakao.com/':'https://shoppinglive.naver.com/'))}" target="_blank" rel="noopener" onclick="try{trackEvent('live_click','${x.id}')}catch(_){}"`; }
 function renderLive(){
