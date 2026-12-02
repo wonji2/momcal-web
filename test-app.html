@@ -2361,7 +2361,7 @@ async function loadData() {
     //    데이터는 그대로 두고 화면에서만 뺀다 → 관리자에서 링크를 채우면 곧바로 다시 보인다.
       .filter(d => d.insta || /^https?:\/\//i.test(d.payLink));
     try{ localStorage.setItem(_GGKEY, JSON.stringify({date:todayStr, ts:Date.now(), data:DATA})); }catch(_){}
-    console.log(`✅ Supabase ${DATA.length}건 로드`);
+    console.log(`✅ 공구 ${DATA.length}건 로드`);
     if(_loadTry){ try{ trackEvent('data_load_retry_ok', String(_loadTry)); }catch(_){} _loadTry=0; }   // 재시도로 살아난 방문 — 빈 화면을 볼 뻔한 수 (9 = online 복귀)
     _loadBusy=false;
   } catch(e) {
