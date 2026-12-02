@@ -5324,7 +5324,7 @@ function renderLive(){
     if(heroId.has(x.id)) continue;
     const w=_liveWhen(x.start_at);
     if(w.day!==lastDay){ const lab=_liveDayLabel(w.day); const m=lab.match(/^(오늘|내일)/); html+=`<div class="live-day">${m?m[1]:escHtml(lab)}${m?`<small>${+w.day.slice(5,7)}.${+w.day.slice(8,10)} ${'일월화수목금토'[new Date(w.day+'T12:00:00+09:00').getUTCDay()]}</small>`:''}</div>`; lastDay=w.day; }
-    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${Array.isArray(x.benefit_tags)&&x.benefit_tags.length?`<div class="lv-tags">${x.benefit_tags.slice(0,2).map(t=>`<i>${escHtml(t)}</i>`).join('')}</div>`:''}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
+    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${(()=>{const g=Array.isArray(x.benefit_tags)?x.benefit_tags.filter(t=>t==='선착순'||t==='1시간특가'):[];return g.length?`<div class="lv-tags">${g.map(t=>`<i>${escHtml(t)}</i>`).join('')}</div>`:'';})()}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
   }
   list.innerHTML=html;
   _lvStageStart();
