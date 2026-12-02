@@ -690,6 +690,8 @@ body.srch-suggest #searchDrop{display:block}
 .lv-p{font-size:14px;font-weight:800;color:#191F28;margin-top:4px}
 .lv-p b{color:#F04452;margin-right:3px}
 .lv-ben{font-size:12px;color:#6B7684;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-tags{display:flex;gap:4px;margin-top:3px;overflow:hidden}
+.lv-tags i{font-style:normal;font-size:11px;line-height:16px;padding:0 6px;border-radius:6px;background:#FFF1E6;color:#E8590C;font-weight:700;white-space:nowrap}
 .sale-head{margin:2px 2px 10px}
 .sale-h1{font-size:15px;font-weight:800;color:#185FA5}
 .sale-h2{font-size:11.5px;color:#7A8794;margin-top:2px}
@@ -5179,7 +5181,7 @@ async function loadLive(){
     // 2시간 전 시작한 방송까지(지금 방송 중일 수 있다). 🔑 정각으로 내린다 — 밀리초까지 넣으면 주소가 매번 달라 Worker 캐시가 안 잡힌다(2026-10-24 검증)
     const from=new Date(Math.floor((Date.now()-2*3600e3)/3600e3)*3600e3).toISOString().replace('.000Z','Z');
     // 화면용 가벼운 칸만 읽는다(products·benefits 전체 = 144KB/회 → 전송량)
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/live_shows?select=id,title,channel_name,category,start_at,image_url,link_url,prod_name,prod_price,prod_rate,benefit&start_at=gte.${encodeURIComponent(from)}&order=start_at.asc,id.asc&limit=1500`,
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/live_shows?select=id,title,channel_name,category,start_at,image_url,link_url,prod_name,prod_price,prod_rate,benefit,benefit_tags&start_at=gte.${encodeURIComponent(from)}&order=start_at.asc,id.asc&limit=1500`,
       {headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
     if(r.ok) _liveData=await r.json();
   }catch(_){}
@@ -5322,7 +5324,7 @@ function renderLive(){
     if(heroId.has(x.id)) continue;
     const w=_liveWhen(x.start_at);
     if(w.day!==lastDay){ const lab=_liveDayLabel(w.day); const m=lab.match(/^(오늘|내일)/); html+=`<div class="live-day">${m?m[1]:escHtml(lab)}${m?`<small>${+w.day.slice(5,7)}.${+w.day.slice(8,10)} ${'일월화수목금토'[new Date(w.day+'T12:00:00+09:00').getUTCDay()]}</small>`:''}</div>`; lastDay=w.day; }
-    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
+    html+=`<a class="lv-row" ${_lvA(x)}><div class="tm">${_lvHM(x.start_at)}</div><div class="im">${_lvImg(x)}${_lvBadge(x,now)}</div><div class="bd2"><div class="t">${escHtml(x.title)}</div><div class="ch">${_lvSrc(x)}${escHtml(x.channel_name||'')}</div>${_lvPrice(x)}${Array.isArray(x.benefit_tags)&&x.benefit_tags.length?`<div class="lv-tags">${x.benefit_tags.slice(0,2).map(t=>`<i>${escHtml(t)}</i>`).join('')}</div>`:''}${x.benefit?`<div class="lv-ben">${escHtml(x.benefit)}</div>`:''}</div>${_lvHeart(x.id,'sale-wish',x.start_at)}</a>`;
   }
   list.innerHTML=html;
   _lvStageStart();
