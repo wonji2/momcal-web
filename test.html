@@ -14526,7 +14526,7 @@ async function registerKeywordAlertFromSearch(kw) {
 .rk-dd{flex:none}.rk-u{color:#E8445A;font-weight:700}
 .rkr-ht.wbtn{position:static;width:40px;height:40px;border:0;border-left:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;padding:0}
 /* 안 B — 「이런 상품 찾으셨나요?」 3열: 칸 사이 10 · 줄 사이 20 · 사진↔이름 8 */
-.rk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px;padding-bottom:24px}
+.rk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;padding-bottom:24px}   /* 2026-12-01 한 줄 2개(3개는 너무 작다) */
 body.native-app .rk-list,body.native-app .rk-grid{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}   /* 앱: 하단 탭바·+ 단추 위로 마지막 줄을 올린다(375 실측으로 정함) */
 .rkg{min-width:0;cursor:pointer}.rkg:active{transform:scale(.98)}
 .rkg-ph{position:relative;width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F5F6F8}
