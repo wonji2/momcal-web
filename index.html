@@ -9571,7 +9571,7 @@ async function _nxEarlyLoad(){
     if(!(typeof DATA!=='undefined' && DATA && DATA.length)) renderNextGonggu();   // 전체가 이미 왔으면 그쪽이 그린다
   }catch(_){}
 }
-function _nxItems(){ const _src=(typeof DATA!=='undefined'&&DATA&&DATA.length)?DATA:(_NX_EARLY||[]); return _src.filter(it=>it.insta==='momcal_' && it.openDate>todayStr).sort((a,b)=>a.openDate<b.openDate?-1:a.openDate>b.openDate?1:a.id-b.id); }
+function _nxItems(){ const _seen=new Set(); const _src=((typeof DATA!=='undefined'&&DATA&&DATA.length)?DATA:[]).concat(_NX_EARLY||[]).filter(it=>{ const k=Number(it.id); if(_seen.has(k)) return false; _seen.add(k); return true; });   /* 2026-12-03: 맛보기 목록엔 예정 내 공구가 없을 수 있어 먼저 받은 목록과 합친다 */ return _src.filter(it=>it.insta==='momcal_' && it.openDate>todayStr).sort((a,b)=>a.openDate<b.openDate?-1:a.openDate>b.openDate?1:a.id-b.id); }
 function _nxBanner(it){ const all=(window._mcAllBanners||[]).filter(x=>x&&(x.type==='main'||x.type==='seller')); /* 판매 배너(promo_card 등)가 썸네일로 잡히지 않게 (2026-10-15) */ const pay=(it.payLink||'').trim(); const head=(it.name||'').split(' ')[0]; let b=null; if(pay) b=all.find(x=>x&&x.link===pay&&x.img_url); if(!b&&head) b=all.find(x=>x&&x.img_url&&typeof x.title==='string'&&x.title.indexOf(head)===0); return b||null; }
 function _nxCard(it, wide){
   const b=_nxBanner(it); const img=b&&b.img_url?mcApiSrc(b.img_url):''; const sub=(b&&b.subtitle)||[it.major,it.minor].filter(Boolean).join(' · ');
