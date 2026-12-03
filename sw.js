@@ -5,7 +5,7 @@
 
 // 아이콘 파일을 바꾸면 이 버전을 반드시 올릴 것.
 // 안 올리면 이미 앱을 설치한 사람은 예전 아이콘을 계속 보게 된다.
-const CACHE = 'momcal-v7';   // 2026-10-25 알림 외부 링크 새 창
+const CACHE = 'momcal-v8';   // 2026-10-25 알림 외부 링크 새 창
 const ASSETS = [
   '/momcal-badge.png',
   '/momcal-appicon.png',
