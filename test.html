@@ -6883,7 +6883,7 @@ function _inqCapture(){
 // 오류 제보에 붙일 환경 — 손님이 적지 않아도 어디서·무엇으로 봤는지 안다
 function _inqMeta(){
   const ua=navigator.userAgent||''; let env='web';
-  try{ if(typeof _isNativeApp==='function' && _isNativeApp()) env=(window.Capacitor&&Capacitor.getPlatform?Capacitor.getPlatform():'app')+'_app'; else if(/KAKAOTALK/i.test(ua)) env='kakao'; else if(/Instagram/i.test(ua)) env='insta'; else if(typeof _isInApp==='function'&&_isInApp()) env='inapp'; else if(typeof _isStandalone==='function'&&_isStandalone()) env='pwa'; }catch(_){}
+  try{ if(typeof _isNativeApp==='function' && _isNativeApp()) env=(window.Capacitor&&Capacitor.getPlatform?Capacitor.getPlatform():'app')+'_app'; else if(/KAKAOTALK/i.test(ua)) env='kakao'; else if(/Barcelona/i.test(ua)) env='threads'; else if(/Instagram/i.test(ua)) env='insta'; else if(typeof _isInApp==='function'&&_isInApp()) env='inapp'; else if(typeof _isStandalone==='function'&&_isStandalone()) env='pwa'; }catch(_){}
   let logged=false, push=false; try{ logged=!!(typeof memberGet==='function'&&memberGet()); }catch(_){} try{ push=!!(typeof notiGranted==='function'&&notiGranted()); }catch(_){}
   return { env:env, ua:ua.slice(0,300), vw:window.innerWidth, vh:window.innerHeight, dpr:window.devicePixelRatio||1, url:location.href.slice(0,300),
     at:new Date().toISOString(), logged:logged, push:push, tab:(typeof fSt!=='undefined'?String(fSt):''), errs:(window.__mcErrs||[]).slice(-5) };
@@ -7210,7 +7210,7 @@ async function saveCalImage(){
     const _nat=(window._mcNative && window._mcNative());
     if(_nat && _nat.saveFile){ try{ const b64=await new Promise((r,j)=>{ const fr=new FileReader(); fr.onload=()=>r(String(fr.result).split(',')[1]||''); fr.onerror=j; fr.readAsDataURL(blob); }); const res=await _nat.saveFile({name:name, mime:'image/png', base64:b64, open:false}); if(res && res.uri){ album=true; shared=true; try{ mcToast('앨범에 저장했어요'); }catch(_){} } }catch(_){} }
     try{ if(!album && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'내 찜 캘린더'}); shared=true; } }catch(e){ if(e && e.name==='AbortError') shared=true; }
-    const noDl=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(navigator.userAgent) || !('download' in HTMLAnchorElement.prototype);   // 인앱 웹뷰는 파일 내려받기가 안 된다(2026-11-02 코덱스 지적)
+    const noDl=/KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|NAVER\(inapp|Line\//i.test(navigator.userAgent) || !('download' in HTMLAnchorElement.prototype);   // 인앱 웹뷰는 파일 내려받기가 안 된다(2026-11-02 코덱스 지적)
     if(!shared && noDl){ _calImgOverlay(URL.createObjectURL(blob)); }
     else if(!shared){ const a=document.createElement('a'); a.download=name; a.href=URL.createObjectURL(blob); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000); }
     try{ trackEvent('cal_image', album?'album':shared?'share':(noDl?'longpress':'download')); }catch(_){}
@@ -9314,7 +9314,7 @@ function _isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && !wind
 function _isSamsung(){ return /SamsungBrowser/i.test(navigator.userAgent); }  // 삼성 인터넷 브라우저
 function _isInApp(){ // 인스타·카톡·네이버·페북·라인 등 인앱 웹뷰
   if(window._mcCapAndroid && window._mcCapAndroid()) return false;   // 우리 안드로이드 웹뷰 앱(UA 에 「; wv)」 가 있다, 2026-10-26)
-  return /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(navigator.userAgent||'');
+  return /KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(navigator.userAgent||'');
 }
 function _isMobile(){ // 모바일/태블릿에서만 PWA 유도(모바일 퍼스트) — PC엔 안 띄움
   return _isIOS() || _isSamsung() || _isInApp() || /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini|Silk/i.test(navigator.userAgent||'');
@@ -9345,6 +9345,7 @@ function _appName(ua){
   ua = ua || navigator.userAgent || '';
   if(/KAKAOTALK/i.test(ua)) return 'kakao';
   if(/NAVER/i.test(ua)) return 'naver';
+  if(/Barcelona/i.test(ua)) return 'threads';   // 스레드 인앱(2026-12-03)
   if(/Instagram/i.test(ua)) return 'instagram';
   if(/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook';
   if(/Line\//i.test(ua)) return 'line';
@@ -9357,6 +9358,7 @@ function _appGuide(ua){
   var where = {
     naver:     '네이버 앱 <b>우측 아래 ⋯</b> → <b>Safari로 열기</b>',
     instagram: '인스타 <b>우측 위 ⋯</b> → <b>외부 브라우저에서 열기</b>',
+    threads:   '스레드 <b>우측 위 ⋯</b> → <b>브라우저에서 열기</b>',
     facebook:  '<b>우측 위 ⋯</b> → <b>외부 브라우저에서 열기</b>',
     line:      '<b>우측 아래 ⋯</b> → <b>다른 앱으로 열기</b>',
     daum:      '<b>우측 아래 ⋯</b> → <b>Safari로 열기</b>'
