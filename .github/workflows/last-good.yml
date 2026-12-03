@@ -29,9 +29,18 @@ jobs:
       - name: 라이브가 정상이면 지금 판을 backup/last-good 으로
         env:
           GH_TOKEN: ${{ github.token }}
+          MC_GATE_SECRET: ${{ secrets.MC_GATE_SECRET }}
         run: |
           set -euo pipefail
-          read -r CODE SIZE <<<"$(curl -s -o /tmp/i.html -w '%{http_code} %{size_download}' --max-time 60 https://momcalendar.com/)"
+          # 2026-12-04: 미국 러너의 curl 기본 표시가 클라우드플레어 관문에 403(12-03 06:03~ 멈춤) → 통행증 머리말(x-mc-gate, 값은 시크릿) + 손님 브라우저 표시로 연다
+          UA='Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+          GATE=()
+          if [ -n "${MC_GATE_SECRET:-}" ]; then echo "::add-mask::${MC_GATE_SECRET}"; GATE=(-H "x-mc-gate: ${MC_GATE_SECRET}"); else echo "::warning::MC_GATE_SECRET 없음 — 브라우저 표시만으로 연다"; fi
+          CODE=000; SIZE=0
+          for i in 1 2 3; do
+            read -r CODE SIZE <<<"$(curl -s -o /tmp/i.html -w '%{http_code} %{size_download}' --max-time 60 -A "$UA" "${GATE[@]}" https://momcalendar.com/ || echo '000 0')"
+            [ "$CODE" = 200 ] && break; echo "시도 $i: $CODE"; sleep 10
+          done
           echo "라이브 $CODE ${SIZE}B"
           [ "$CODE" = 200 ] && [ "$SIZE" -ge 500000 ] || { echo "라이브가 정상이 아니라 기록하지 않는다"; exit 1; }
           git init -q r; cd r
