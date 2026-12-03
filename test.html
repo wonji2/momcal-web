@@ -3704,7 +3704,7 @@ async function loadAliasDb(){
     if(c && (Date.now()-c.ts) < 30*60e3 && Array.isArray(c.d)){ _aliasDb = c.d; return _aliasDb; }   // 30분 — 별칭은 넣자마자 손님 화면에도 반영돼야 한다(사장님 지시)
   }catch(_){}
   try{
-    const r = await fetch(SUPABASE_URL + '/rest/v1/bot_alias?select=term,expand',
+    const r = await fetch(SUPABASE_URL + '/api/v1/public/alias',
       { headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY } });
     if(!r.ok) throw new Error('HTTP '+r.status);
     const j = await r.json();
@@ -3731,7 +3731,7 @@ async function loadDenyDb(){
     for(let off=0;;off+=1000){
       let pg;
       try{
-        const r = await fetch(SUPABASE_URL + '/rest/v1/bot_alias_deny?select=term,expand&order=term.asc,expand.asc&limit=1000&offset=' + off,
+        const r = await fetch(SUPABASE_URL + '/api/v1/public/alias-deny?offset=' + off,
           { headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY } });
         if(!r.ok) throw new Error('HTTP '+r.status);
         pg = await r.json(); if(!Array.isArray(pg)) throw new Error('not array');   // 배열이 아닌 응답도 실패로 본다(Codex 지적)
@@ -4599,7 +4599,7 @@ async function renderSearchAll(){
     el.innerHTML=skelHtml(4);
     await Promise.all([
       _hotdealData?null:_hdLoadAll(),
-      _expData?null:fetch(`${SUPABASE_URL}/rest/v1/experiences?select=*&limit=200`,
+      _expData?null:fetch(`${SUPABASE_URL}/api/v1/public/experiences`,
         {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}})
         .then(r=>r.ok?r.json():[]).then(j=>{_expData=j;}).catch(()=>{_expData=[];})
     ]);
@@ -4610,7 +4610,7 @@ async function renderSearchAll(){
   if(typeof _commData!=='undefined' && !_commData){
     try{
       const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10)+'T00:00:00Z';   // 날짜 단위로 고정 — 하루 동안 같은 주소라 캐시를 탄다(2026-11-19)
-      const cr=await fetch(`${SUPABASE_URL}/rest/v1/community_posts?select=article_id,board_id,board,title,nick,comments,views,likes,is_notice,head,has_image,summary,image_url,posted_at,url,app_views,app_likes&posted_at=gte.${encodeURIComponent(since)}&order=posted_at.desc&limit=1000`,
+      const cr=await fetch(`${SUPABASE_URL}/api/v1/public/community`,
         {headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined});
       if(cr.ok) _commData=await cr.json();   // 실패하면 null 로 둔다 — 커뮤니티 탭이 다시 받을 수 있게
     }catch(_){}
@@ -5183,7 +5183,7 @@ async function loadLive(){
     // 2시간 전 시작한 방송까지(지금 방송 중일 수 있다). 🔑 정각으로 내린다 — 밀리초까지 넣으면 주소가 매번 달라 Worker 캐시가 안 잡힌다(2026-10-24 검증)
     const from=new Date(Math.floor((Date.now()-2*3600e3)/3600e3)*3600e3).toISOString().replace('.000Z','Z');
     // 화면용 가벼운 칸만 읽는다(products·benefits 전체 = 144KB/회 → 전송량)
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/live_shows?select=id,title,channel_name,category,start_at,image_url,link_url,prod_name,prod_price,prod_rate,benefit,benefit_tags,channel_key,group_key,is_night_tech,cat_rank&start_at=gte.${encodeURIComponent(from)}&order=is_night_tech.asc,start_at.asc,id.asc&limit=1500`,
+    const r=await fetch(`${SUPABASE_URL}/api/v1/public/live`,
       {headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
     if(r.ok) _liveData=await r.json();
   }catch(_){}
@@ -5419,7 +5419,7 @@ async function loadSale(){
   _saleWLoad();
   const box=document.getElementById('saleList'); if(box) box.innerHTML=skelHtml(3, true);
   try{
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/sale_events?select=id,brand,slug,title,tag,start_date,end_date,url,aff_merchant&order=start_date.asc&limit=200`,
+    const r=await fetch(`${SUPABASE_URL}/api/v1/public/sales`,
       {headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
     _saleData=r.ok?await r.json():[];
   }catch(_){ _saleData=[]; }
@@ -5599,7 +5599,7 @@ function emptyBox(kind){
 // ── 핫딜 탭: 20건씩 이어 받기 + 비로그인 웹 맛보기 20건 (2026-12-02) ──
 //   정렬·분류·몰 칩·같은 상품 묶기·TOP 10 은 서버 함수 hotdeal_tab_page 가 한다(supabase/sql/real_deal_222_tab_page.sql). 화면은 받은 순서대로 그린다.
 //   전체 목록(_hotdealData)은 검색·맘캘봇이 쓸 때만 받는다(_hdLoadAll). 비로그인 웹은 어디서든 맛보기(HD_PREVIEW_N)만.
-const HD_PAGE=20, HD_PREVIEW_N=20;   // 비로그인 웹 맛보기 건수는 여기 한 곳
+const HD_PAGE=20, HD_PREVIEW_N=30;   // 비로그인 웹 맛보기 건수는 여기 한 곳
 const HD_LIST_URL='hotdeal-list';   // 핫딜 전체 목록(검색·맘캘봇용) — 로그인만
 window._hdById=window._hdById||{};
 let _hdTab={key:null,rows:[],seen:{},total:0,top:null,off:0,done:false,busy:false,loaded:false,promo:0,topHtml:''};
@@ -6301,7 +6301,7 @@ async function loadExperiences(){
   if(_expData){ renderExperiences(); return; }
   el.innerHTML=skelHtml(4, true);
   try{
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/experiences?select=*&limit=200`,{
+    const r=await fetch(`${SUPABASE_URL}/api/v1/public/experiences`,{
       headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}
     });
     if(!r.ok) throw 0;
@@ -9817,7 +9817,7 @@ async function loadSellers(){
   let rows=[];
   try{
     // 필요한 컬럼만 명시 — 로그인 정보(login_pw 등)는 anon 권한에서 아예 차단돼 있음
-    const res=await fetch(`${SUPABASE_URL}/rest/v1/sellers?is_partner=eq.true&active=eq.true&select=id,name,insta,grade,start_date,end_date,active,is_partner,pin_order&limit=${5000+Math.floor(Date.now()/180000)%500}`,{
+    const res=await fetch(`${SUPABASE_URL}/api/v1/public/partners`,{
       headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}
     });
     if(res.ok) rows=await res.json();
@@ -11115,7 +11115,7 @@ async function loadCommunity(force){
   list.innerHTML=skelHtml(4);
   try{
     const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10)+'T00:00:00Z';   // 날짜 단위로 고정 — 하루 동안 같은 주소라 캐시를 탄다(2026-11-19)
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/community_posts?select=article_id,board_id,board,title,nick,comments,views,likes,is_notice,head,has_image,summary,image_url,posted_at,url,app_views,app_likes&posted_at=gte.${encodeURIComponent(since)}&order=posted_at.desc&limit=1000`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
+    const r=await fetch(`${SUPABASE_URL}/api/v1/public/community`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
     const rawList=r.ok?await r.json():[];
     _commData=rawList.filter(p=>p && p.article_id!==44088 && !/초강대국|박시구/.test(p.title||''));
   }catch(_){ _commData=[]; }
@@ -11248,6 +11248,8 @@ function cuOpenPick(then){
 }
 function commGo(url, ev){
   if(ev) ev.preventDefault();
+  // 웹(앱이 아닌 모든 브라우저·인앱): 고르기 팝업 없이 보던 창에서 카페를 연다(사장님 2026-12-03 「팝업 빼고 걍 당연히 보던 웹사이트에서 카페 열리면 됨」). 앱은 아래 예전 길 그대로
+  try{ if(!(typeof _isNativeApp==='function' && _isNativeApp())){ try{ trackEvent('link_try', 'web|same|'+Date.now().toString(36)); }catch(_){} location.href=url; return false; } }catch(_){}
   try{ const env0=_goEnv(), opts=_cuOpenOpts(env0); if(opts){ const k=_cuOpenGet(); if(k && opts.includes(k)) return _cuOpenGo(k,url,env0); cuOpenPick(k2=>_cuOpenGo(k2,url,env0)); return false; } }catch(_){}
   let env='o|tab|etc', s='plain';
   try{ env=_goEnv(); s=_goPick(env); }catch(_){}
@@ -12126,7 +12128,7 @@ function ensure(){
       }).catch(function(){})); }
     var pageSl=(typeof _saleData!=='undefined' && _saleData && _saleData.length);
     if(!pageSl && (!_kwSale || now-_slAt>3*3600e3) && now-_slTry>300e3){ _slTry=now;
-      jobs.push(fetch(SUPABASE_URL+'/rest/v1/sale_events?select=id,brand,slug,title,tag,start_date,end_date,url,aff_merchant&order=start_date.asc&limit=200',{headers:H}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      jobs.push(fetch(SUPABASE_URL+'/api/v1/public/sales',{headers:H}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
         if(!Array.isArray(d)) return;
         _kwSale=d.map(function(e){ return {id:e.id,brand:e.brand,title:e.title,end_date:e.end_date}; }); _slAt=Date.now();
         lset(K_D2,{t:_slAt,rows:_kwSale});
