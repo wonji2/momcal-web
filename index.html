@@ -878,6 +878,7 @@ body.srch-mode .next-zone{display:none!important}
 .ao-t{font-size:20px;font-weight:700;color:#191F28;margin:4px 0 8px}
 .ao-btn{display:block;width:100%;text-align:center;text-decoration:none;background:#7C54C4;color:#fff;border-radius:14px;padding:15px;font-size:16px;font-weight:700}
 .ao-btn.i{background:#191F28}
+.comm-ad:empty,.cu-ad:empty{display:none}
 .ao-btn.l{background:#F6F3FA;color:#6B45B3;border:0;font-family:inherit;cursor:pointer}
 .ao-x{border:0;background:none;color:#8B95A1;font-size:14px;font-family:inherit;padding:8px;cursor:pointer}
 /* ── 맘캘 부품 mc-ui (2026-10-26) — 새 화면은 이것만 쓴다 · 규격 references/apps/COMPONENTS.md ── */
@@ -2007,6 +2008,8 @@ function handleInFeedPromoClick(id, arg2, arg3) {
 }
 
 function renderInFeedPromoCard(promo, context) {
+  if (!promo) return '';
+  if (String(promo.id).indexOf('ad_') !== 0 && !((typeof _rkApp === 'function') && _rkApp())) return '';   // 제휴(CPA) 광고는 앱에서만
   var isGrid = (context === 'hotdeal');
   var oc = 'handleInFeedPromoClick(\'' + promo.id + '\', event)';
 
@@ -3288,15 +3291,20 @@ function _ztApp(){ try{ return typeof _rkApp==='function' && _rkApp(); }catch(_)
 function ztGateLogin(){ try{ trackEvent('zt_gate_login',''); }catch(_){} openLoginSheet('전체 공구 보기', '', '', ''); }
 function _ztGateHtml(kind){   // 맛보기 끝·빈 분류에 놓는 안내 카드(핫딜 잠금 카드와 같은 꼴)
   const app=_ztApp();
-  const msg = kind==='cat' ? (app?'이 카테고리 공구는 로그인하면 전체를 볼 수 있어요':'이 카테고리 공구는 앱에서 전체를 볼 수 있어요')
-                           : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'전체 공구 일정과 오픈 알림은<br>앱이나 로그인에서 확인하실 수 있어요');
+  const msg = kind==='cat' ? (app?'이 카테고리 공구는 로그인하면 전체를 볼 수 있어요':'앱에서 전체보기')
+                           : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'앱에서 전체보기');
   return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance">'+msg+'</b>'
     + (app ? '<button class="mc-btn" type="button" onclick="ztGateLogin()">로그인</button>'
-           : '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 확인하기</button><button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button>')
+           : _ztStoreBtns('gate')+'<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button>')
     + '</div>';
 }
+function _ztStoreBtns(where){   // Google Play · App Store 단추 두 개(맨 위 앱 설치 띠와 같은 구성 — 기기를 가리지 않고 둘 다 보인다)
+  const b=(k,t,bg)=>'<a class="mc-btn" href="'+APP_STORE_URL[k]+'" target="_blank" rel="noopener" style="flex:1;width:auto;min-width:0;margin-top:0;display:flex;align-items:center;justify-content:center;text-decoration:none'+(bg?';background:'+bg:'')+'" onclick="try{trackEvent(\'zt_store_go\',\''+k+'|'+where+'\')}catch(_){}">'+t+'</a>';
+  return '<div style="display:flex;gap:8px;margin-top:16px">'+b('android','Google Play','')+b('ios','App Store','#191F28')+'</div>';
+}
 function _ztSearchNote(){ const app=_ztApp();
-  return '<div class="sa-empty-note">검색 결과가 더 있을 수 있어요</div><button class="mc-btn sub" type="button" style="margin:8px 10px 0;width:calc(100% - 20px)" onclick="'+(app?'ztGateLogin()':'hdLockApp()')+'">'+(app?'로그인하고 전체 검색':'앱에서 전체 검색')+'</button>'; }
+  if(app) return '<button class="mc-btn sub" type="button" style="margin:8px 10px 0;width:calc(100% - 20px)" onclick="ztGateLogin()">로그인하고 전체 검색</button>';
+  return '<div class="zt-gate" style="margin:12px 2px 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em">앱에서 전체검색</b>'+_ztStoreBtns('search')+'<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button></div>'; }
 const SUPABASE_KEY = 'sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
 
 let DATA = [];
@@ -5082,7 +5090,7 @@ function switchContent(ct){
     if(ct!=='gonggu') window.scrollTo(0,0);
     var sIn = document.getElementById('sInput');
     if(sIn) {
-      if(ct === 'hotdeal') sIn.placeholder = '11월, 진짜 실속 핫딜 찾기';
+      if(ct === 'hotdeal') sIn.placeholder = (new Date(Date.now()+9*3600e3).getUTCMonth()+1)+'월, 진짜 실속 핫딜 찾기';
       else sIn.placeholder = '브랜드, 상품명 검색';
     }
   }catch(_){}   // 공구 외 탭(핫딜·세일·커뮤니티)에서는 위쪽 공구 배너를 숨기고 맨 위로(사장님 2026-11-02, ORDER_HOTDEAL_POLCENT_KILLER 특명 1과 같은 data-ct 방식)
@@ -5648,8 +5656,8 @@ function _hdLockHtml(){
   var n=Math.max(0, (+_hdTab.total||0) - _hdTab.rows.length);
   if(_ztApp()) return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">로그인하면 전체를 볼 수 있어요</b>'
     + '<button class="mc-btn" type="button" onclick="hdLockLogin()">로그인</button>';   // 앱: 로그인 안 했으면 같은 맛보기
-  return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">오늘의 검증 핫딜'+(n?' '+n.toLocaleString()+'건이':'이')+' 더 있어요</b>'
-    + '<button class="mc-btn" type="button" onclick="hdLockApp()">앱에서 확인하기</button>'
+  return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">앱에서 전체보기</b>'
+    + _ztStoreBtns('hotdeal')
     + '<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="hdLockLogin()">로그인</button>';
 }
 function _hdTailHtml(){
