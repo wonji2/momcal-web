@@ -731,7 +731,7 @@ function showMy(){['signupView','loginView','pendingView'].forEach(id=>document.
 //   폼 입력칸을 처음 누르면 그 폼의 .mc-ts 상자(data-ts=서버 action 이름)에 위젯을 그린다 → 보낼 때 토큰(1회용·300초)을 x-turnstile-token 머리말로 → 답을 받으면 초기화
 var MC_TS_KEY='0x4AAAAAAGeKrksxubi13Ftu', MC_TS_MSG='아래 「사람 확인」을 마친 뒤 다시 눌러 주세요', _mcTsP=null;
 function mcTsLoad(){ if(window.turnstile) return Promise.resolve(); if(_mcTsP) return _mcTsP;
-  _mcTsP=new Promise(function(res){ var sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async=true; sc.onload=function(){ res(); }; sc.onerror=function(){ _mcTsP=null; res(); }; document.head.appendChild(sc); });
+  _mcTsP=new Promise(function(res){ var tm=setTimeout(res,5000); var sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async=true; sc.onload=function(){ clearTimeout(tm); res(); }; sc.onerror=function(){ clearTimeout(tm); _mcTsP=null; res(); }; document.head.appendChild(sc); });   // 5초 안에 안 오면 위젯 없이 보낸다(스크립트가 늦게 오면 다음 누름부터 그린다)
   return _mcTsP; }
 function mcTsMount(box){ if(!box) return Promise.resolve(); if(box._ts!=null) return mcTsLoad(); box._ts=-1;
   return mcTsLoad().then(function(){ if(!window.turnstile){ box._ts=null; return; }
