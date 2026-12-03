@@ -4208,6 +4208,7 @@ function _rkArr(){   // 진행 중 공구를 조회수+찜 수 순으로 100개(
   const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
   return DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,100);
 }
+function _rkgDd(it){ if(it.always) return ''; const e=realEnd(it); if(!e) return ''; const d=_ggDd(todayStr,e); if(!(d>=0)) return ''; if(d===0) return '<span class="tz-dd e0">오늘 마감</span>'; if(d===1) return '<span class="tz-dd e1">내일 마감</span>'; return '<span class="tz-dd">D-'+d+'</span>'; }   // TOP 100 격자 딱지: 오늘 마감·내일 마감·D-n (상시는 없음, 2026-12-03 사장님)
 function _rkHtml(arr){
   const m=_rkMode(), grid=m==='b';
   const tog='<span class="rk-tog"><button class="'+(grid?'':'on')+'" onclick="rkView(\'a\')" aria-label="줄로 보기"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="'+(grid?'on':'')+'" onclick="rkView(\'b\')" aria-label="격자로 보기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button></span>';
@@ -4215,7 +4216,7 @@ function _rkHtml(arr){
   if(!arr.length) return h+'<div class="empty">진행 중인 공구가 없어요</div>';
   if(grid){
     h+='<div class="rk-grid">'+arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0];
-      return '<div class="rkg" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span></div>'
+      return '<div class="rkg" onclick="'+_rkGo(it)+'"><div class="rkg-ph" data-id="'+it.id+'" style="'+(_ggThumb[it.id]?'':'background:'+tone)+'">'+_rkPh(it,true)+'<span class="rkg-no'+(i<3?' t':'')+'">'+(i+1)+'</span>'+_rkgDd(it)+'</div>'
         +'<div class="rkg-nm">'+escHtml(it.name)+'</div><div class="rkg-sl">'+_rkSub(it).replace(/<span class="rk-dd">[\s\S]*$/,'')+'</div></div>'; }).join('')+'</div>';
   } else {
     h+='<div class="rk-list'+(m==='abox'?' box':'')+'">'+arr.map((it,i)=>{ const tone=(GG_TONE[it.major]||['#F6F3FA'])[0];
