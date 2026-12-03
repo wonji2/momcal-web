@@ -35,8 +35,8 @@ a.g{background:var(--line);color:#4E5968}
   try{ var x=new URL(q.get('u')||''); if(x.protocol==='https:' && /(^|\.)cafe\.naver\.com$/i.test(x.hostname)) u=x.href; }catch(_){}
   if(!u){ location.replace('/'); return; }
   var env=(q.get('e')||'').slice(0,40), s=(q.get('s')||'').replace(/[^a-z_]/g,'').slice(0,20), n=(q.get('n')||'').replace(/[^a-z0-9]/gi,'').slice(0,20);
-  var K='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
-  function ev(type,data){ try{ fetch('https://hycaqsqeogjtbscmzrtm.supabase.co/rest/v1/events',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K,Prefer:'return=minimal'},body:JSON.stringify({event_type:type,event_data:data})}).catch(function(){}); }catch(_){} }
+  var K='';
+  function ev(type,data){ try{ fetch('https://api.momcalendar.com/rest/v1/events',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K,Prefer:'return=minimal'},body:JSON.stringify({event_type:type,event_data:data})}).catch(function(){}); }catch(_){} }
   if(env && s && n){
     ev('link_fb', env+'|'+s+'|'+n);
     try{ var L=JSON.parse(localStorage.getItem('mc_go_learn')||'{}')||{}; var o=L[s]||{ok:0,bad:0}; if(o.ok>0) o.ok--; o.bad++; o.t=Date.now(); L[s]=o; localStorage.setItem('mc_go_learn', JSON.stringify(L)); }catch(_){}

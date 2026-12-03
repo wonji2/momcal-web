@@ -60,7 +60,7 @@ input[type=date]{flex:1;height:44px;border:1px solid #E5E0EE;border-radius:12px;
 <script>
 const MAX_PAGES=4;
 // 핫딜 사진 중계 함수(supabase/functions/img-proxy, 사장님이 2026-11-01 운영 이름으로 배포)
-const IMG_PROXY='https://hycaqsqeogjtbscmzrtm.supabase.co/functions/v1/img-proxy';
+const IMG_PROXY='https://api.momcalendar.com/functions/v1/img-proxy';
 const todayKST=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const fmtMD=d=>{const [y,m,dd]=d.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,dd).getDay()];return `${m}/${dd}(${w})`;};
 const $=id=>document.getElementById(id);

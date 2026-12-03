@@ -66,7 +66,7 @@ tr.bad td{background:#FFF3F2}
   <div class="foot">서버 쪽(pg_cron·오류 레이더·건수)은 지금 시각 기준, PC 쪽(예약작업·블로그·스레드·카페·파싱)은 <b>ops_status_push.mjs</b> 가 30분마다 올린 시각 기준. PC 상태가 90분 넘게 안 올라오면 PC 가 꺼졌거나 예약작업이 죽은 것.</div>
 </div>
 <script>
-const SB='https://hycaqsqeogjtbscmzrtm.supabase.co', KEY='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
+const SB='https://api.momcalendar.com', KEY='';
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const at=()=>localStorage.getItem('mc_admin_at');
 async function login(){
@@ -110,7 +110,7 @@ async function refresh(){
 }
 // ── 챗봇 실측: 스킬 서버가 살아 있나 (anon 으로 ping — 실제 손님 발화처럼)
 async function probeBot(){
-  // ⚠ 엣지 함수는 브라우저 CORS 헤더가 없어 supabase.co 직접 호출은 status 0 이 된다 → CORS 를 붙여주는 우회로(api.momcalendar.com)로 잰다
+  // ⚠ 엣지 함수는 브라우저 CORS 헤더가 없어 원서버 직접 호출은 status 0 이 된다 → CORS 를 붙여주는 우회로(api.momcalendar.com)로 잰다
   // user.id 는 BOT+대문자 규약(kakao-skill 의 robot 판정) — 안 지키면 손님 통계·kakao_bot_miss 학습 입력·AI 호출을 오염시킨다(검증 지적 2026-09-29)
   try{ const t0=Date.now(); const r=await fetch(`https://api.momcalendar.com/functions/v1/kakao-skill`,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({userRequest:{utterance:'ping',user:{id:'BOTOPS'}}})}); return {code:r.status, ms:Date.now()-t0}; }catch(e){ return {code:0, ms:0}; }
 }

@@ -87,7 +87,7 @@
     var q='kakao='+encodeURIComponent((d&&d.kakao==='ok')?'ok':'fail')+((d&&d.why)?'&why='+encodeURIComponent(String(d.why).replace(/[^a-z]/g,'')):'');
     location.replace(back+(back.indexOf('?')>=0?'&':'?')+q);
   };
-  fetch('https://hycaqsqeogjtbscmzrtm.supabase.co/functions/v1/owner-notify?op=seller_callback',{method:'POST',headers:{'Content-Type':'application/json'},
+  fetch('https://api.momcalendar.com/functions/v1/owner-notify?op=seller_callback',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({code:p.get('code')||'',state:st,error:p.get('error')||'',token:tok})})
     .then(function(r){ return r.json(); }).catch(function(){ return null; }).then(done);
 })();
@@ -95,8 +95,8 @@
 <script>
   var JS_KEY='04a73b2b11a54e8c11be73309e1b217c';
   var REDIRECT='https://momcalendar.com/kktest.html';
-  var FN='https://hycaqsqeogjtbscmzrtm.supabase.co/functions/v1/kakao-auth';
-  var ANON='sb_publishable_u4hR4mdNTSss3kdjFH6R5Q_iuJ2MuGE';
+  var FN='https://api.momcalendar.com/functions/v1/kakao-auth';
+  var ANON='';
   function log(s){ var el=document.getElementById('log'); el.textContent += s + '\n'; }
   try{ if(window.Kakao && !Kakao.isInitialized()) Kakao.init(JS_KEY); log('Kakao SDK init: '+(window.Kakao? Kakao.isInitialized() : 'SDK 없음')); }catch(e){ log('init 오류 '+e); }
 
