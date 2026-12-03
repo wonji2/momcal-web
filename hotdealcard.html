@@ -11,22 +11,25 @@
      ?d=YYYY-MM-DD 로 날짜. 준비되면 window.__DATA=[day,today,alive], window.__READY=true -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<script id="mc-card-auth">/* 내부 카드: 스탭·관리자 로그인 토큰으로 전체 DB 를 받는다(2026-12-03) */
-(function(){var B='https://api.momcalendar.com',of=window.fetch.bind(window),pend=null,warned=false;
+<script id="mc-card-auth">/* 내부 카드: 스탭·관리자 로그인 토큰으로 전체 DB 를 받는다(2026-12-03 2판) */
+(function(){var B='https://api.momcalendar.com',of=window.fetch.bind(window),pend=null,warned=false,dead={};
 function exp(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(_){return 0}}
-function src(){try{var s=JSON.parse(localStorage.getItem('staffSess')||'null');if(s&&(s.at||s.rt))return{k:'staff',at:s.at||'',rt:s.rt||''}}catch(_){}
-try{var a=localStorage.getItem('mc_admin_at')||'',r=localStorage.getItem('mc_admin_rt')||'';if(a||r)return{k:'admin',at:a,rt:r}}catch(_){}return null}
+function srcs(){var a=[];try{var s=JSON.parse(localStorage.getItem('staffSess')||'null');if(s&&(s.at||s.rt))a.push({k:'staff',at:s.at||'',rt:s.rt||''})}catch(_){}
+try{var t=localStorage.getItem('mc_admin_at')||'',r=localStorage.getItem('mc_admin_rt')||'';if(t||r)a.push({k:'admin',at:t,rt:r})}catch(_){}return a}
 function save(k,d){try{if(k==='staff')localStorage.setItem('staffSess',JSON.stringify({rt:d.refresh_token||'',at:d.access_token||''}));else{localStorage.setItem('mc_admin_at',d.access_token);if(d.refresh_token)localStorage.setItem('mc_admin_rt',d.refresh_token)}}catch(_){}}
-function tok(){var s=src();if(!s)return Promise.resolve('');if(s.at&&exp(s.at)-Date.now()>60000)return Promise.resolve(s.at);if(!s.rt)return Promise.resolve('');
-if(!pend)pend=of(B+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})})
-.then(function(r){return r.json()}).then(function(d){if(d&&d.access_token){save(s.k,d);return d.access_token}return ''}).catch(function(){return ''}).finally(function(){pend=null});return pend}
+function refresh(s){return of(B+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})})
+.then(function(r){return r.json()}).then(function(d){if(d&&d.access_token){save(s.k,d);return d.access_token}dead[s.k+s.rt]=1;return ''}).catch(function(){dead[s.k+s.rt]=1;return ''})}
+function tok(){var a=srcs(),i;for(i=0;i<a.length;i++)if(a[i].at&&exp(a[i].at)-Date.now()>60000)return Promise.resolve(a[i].at);
+var c=a.filter(function(s){return s.rt&&!dead[s.k+s.rt]});if(!c.length)return Promise.resolve('');
+if(!pend)pend=c.reduce(function(p,s){return p.then(function(t){return t||refresh(s)})},Promise.resolve('')).finally(function(){pend=null});return pend}
 function warn(){if(warned)return;warned=true;var f=function(){var d=document.createElement('div');d.setAttribute('data-html2canvas-ignore','true');
 d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#C0392B;color:#fff;font:700 14px/1.4 sans-serif;padding:10px 14px;text-align:center';
 d.innerHTML='로그인이 없어 일부만 받았습니다. <a href="/staff.html" style="color:#fff;text-decoration:underline">스탭·관리자 로그인</a> 뒤 이 화면을 다시 열어 주세요.';document.body.appendChild(d)};
 if(document.body)f();else document.addEventListener('DOMContentLoaded',f)}
-window.fetch=function(u,o){var url=typeof u==='string'?u:(u&&u.url)||'';if(url.indexOf(B+'/rest/v1/')!==0)return of(u,o);
-return tok().then(function(t){o=Object.assign({},o||{});var h=new Headers(o.headers||{});if(t){h.set('Authorization','Bearer '+t)}o.headers=h;
-return of(typeof u==='string'?u:url,o).then(function(r){try{if(r.headers.get('x-momcal-tier')==='preview'||r.headers.get('x-momcal-gate')==='soft')warn()}catch(_){}return r})})};})();
+window.fetch=function(u,o){var isReq=typeof u!=='string'&&u&&typeof u.url==='string',url=typeof u==='string'?u:isReq?u.url:String(u||'');if(url.indexOf(B+'/rest/v1/')!==0)return of(u,o);
+return tok().then(function(t){var p;if(isReq){var rq=new Request(u,o);if(t){var hh=new Headers(rq.headers);hh.set('Authorization','Bearer '+t);rq=new Request(rq,{headers:hh})}p=of(rq)}
+else{var o2=Object.assign({},o||{}),h=new Headers(o2.headers||{});if(t)h.set('Authorization','Bearer '+t);o2.headers=h;p=of(url,o2)}
+return p.then(function(r){try{if(r.headers.get('x-momcal-tier')==='preview'||r.headers.get('x-momcal-gate')==='soft')warn()}catch(_){}return r})})};})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.11/dist/html2canvas-pro.min.js"></script>
 <style>
