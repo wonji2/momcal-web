@@ -1462,6 +1462,7 @@ body[data-ct="mypage"] .unused_cseg {
 }
 
 body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;}
+.mc-ts{margin:6px 0 10px}.mc-ts:empty{margin:0}
 </style>
 <!-- 🔎 구조화 데이터 (2026-09-23) — 크롤러·AI 답변엔진이 이 사이트가 무엇인지 알게 한다.
      홈은 CSR 이라 JS 없이 받은 HTML 에 제목도 구조도 없었다(h1 0개·JSON-LD 0블록).
@@ -6830,12 +6831,14 @@ function openInqSheet(){
     <textarea id="inqText" rows="5" placeholder="어떤 화면에서 무엇이 안 되었는지 적어주시면 큰 도움이 돼요"
       style="width:100%;border:1.5px solid #E7E3EE;border-radius:12px;padding:12px;font-size:13px;font-family:inherit;line-height:1.7;resize:none;margin-bottom:9px"></textarea>
     <label id="inqShotBox" style="display:none;align-items:center;gap:10px;margin-bottom:10px;font-size:12.5px;color:#6B6480;cursor:pointer"><input type="checkbox" id="inqShotOn" checked style="width:16px;height:16px;accent-color:#7C54C4"><img alt="" style="width:44px;height:78px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid #E7E3EE">화면 같이 보내기</label>
+    <div class="mc-ts" id="tsInq" data-ts="inquiry"></div>
     <button id="inqBtn" onclick="sendInquiry()"
       style="width:100%;background:linear-gradient(135deg,#FF9DC0,#7C54C4);color:#fff;border:none;border-radius:13px;padding:15px;font-size:14.5px;font-weight:900;font-family:inherit;cursor:pointer">보내기</button>
     <div style="font-size:10.5px;color:#B0AABD;text-align:center;line-height:1.7;margin-top:10px">
       남겨주신 내용은 서비스 개선에만 써요<br>앱 문의 <a href="mailto:app@momcalendar.com" style="color:#7C54C4;font-weight:700;text-decoration:underline">app@momcalendar.com</a>
     </div>`);
   window.__inqKind='bug';
+  try{ mcTsMount(document.getElementById('tsInq')); }catch(_){}
 }
 function pickInqKind(k, el){
   window.__inqKind=k;
@@ -6846,15 +6849,32 @@ function pickInqKind(k, el){
     b.style.color=on?'#7C54C4':'#8A8395';
   });
 }
+// ── 🛡 Cloudflare Turnstile 사람 확인(2026-12-03 사장님 방어 오더) — 사이트 키는 공개 값, 시크릿은 경유 서버(워커 비밀)에만 ──
+//   폼 입력칸을 처음 누르면 그 폼의 .mc-ts 상자(data-ts=서버 action 이름)에 위젯을 그린다 → 보낼 때 토큰(1회용·300초)을 x-turnstile-token 머리말로 → 답을 받으면 초기화
+var MC_TS_KEY='0x4AAAAAAGeKrksxubi13Ftu', MC_TS_MSG='아래 「사람 확인」을 마친 뒤 다시 눌러 주세요', _mcTsP=null;
+function mcTsLoad(){ if(window.turnstile) return Promise.resolve(); if(_mcTsP) return _mcTsP;
+  _mcTsP=new Promise(function(res){ var sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async=true; sc.onload=function(){ res(); }; sc.onerror=function(){ _mcTsP=null; res(); }; document.head.appendChild(sc); });
+  return _mcTsP; }
+function mcTsMount(box){ if(!box) return Promise.resolve(); if(box._ts!=null) return mcTsLoad(); box._ts=-1;
+  return mcTsLoad().then(function(){ if(!window.turnstile){ box._ts=null; return; }
+    try{ box._ts=window.turnstile.render(box,{sitekey:MC_TS_KEY, action:box.getAttribute('data-ts'), language:'ko', size:'flexible', theme:'light', 'refresh-expired':'auto'}); }catch(e){ box._ts=null; } }); }
+function mcTsTok(box){ try{ return (window.turnstile && box && box._ts!=null && box._ts!==-1) ? (window.turnstile.getResponse(box._ts)||'') : ''; }catch(e){ return ''; } }
+async function mcTsHeader(id){ var box=document.getElementById(id); if(!box) return {};
+  try{ await mcTsMount(box); for(var i=0;i<20;i++){ var t=mcTsTok(box); if(t) return {'x-turnstile-token':t}; await new Promise(function(r){ setTimeout(r,200); }); } }catch(e){}
+  return {}; }   // 4초 안에 토큰이 없으면 머리말 없이 보낸다(서버가 기록·판정)
+function mcTsReset(id){ var box=document.getElementById(id); try{ if(window.turnstile && box && box._ts!=null && box._ts!==-1) window.turnstile.reset(box._ts); }catch(e){} }
+function mcTsDenied(r,d){ return !!(r && r.status===403 && d && d.code==='CHALLENGE_REQUIRED'); }
+document.addEventListener('focusin', function(e){ try{ var el=e.target; for(var k=0; el && k<5; k++, el=el.parentElement){ var b=el.querySelector && el.querySelector('.mc-ts'); if(b){ mcTsMount(b); return; } } }catch(_){} });
 async function sendInquiry(){
   const t=document.getElementById('inqText'), b=document.getElementById('inqBtn');
   const txt=(t.value||'').trim();
   if(txt.length<5){ mcToast('조금만 더 자세히 적어 주세요'); t.focus(); return; }
   b.disabled=true; b.textContent='보내는 중...';
   try{
+    const _ts=await mcTsHeader('tsInq');
     const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_inquiry`,{
       method:'POST',
-      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},
+      headers:Object.assign({'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},_ts),
       body:JSON.stringify({p_kind:window.__inqKind||'etc', p_content:txt, p_contact:null,
         p_device:(typeof deviceId==='function'?deviceId():null), p_page:location.pathname+location.search,
         p_token:(typeof mcToken==='function'?mcToken():''),
@@ -6862,6 +6882,8 @@ async function sendInquiry(){
         p_shot:(function(){ try{ const on=document.getElementById('inqShotOn'); return (on&&on.checked&&window.__inqShot)||null; }catch(_){ return null; } })()})
     });
     const d=await r.json();
+    mcTsReset('tsInq');
+    if(mcTsDenied(r,d)){ mcToast(MC_TS_MSG); b.disabled=false; b.textContent='보내기'; return; }
     if(d && d.ok){
       _openInfo(`<div style="text-align:center;padding:26px 6px">
           <div style="font-size:38px;margin-bottom:10px">💜</div>
