@@ -10230,8 +10230,15 @@ function trackCard(id){
 }
 
 // 카드 클릭 → 통계 저장 + 안전 이동 (뒤로가기 후 다른 카드 안 눌리던 문제 방지)
+/* CAFE-BUY-1203 카페 공구 중 글 속 판매 링크가 있는 번호(이동 서버 /gb) — 10분마다 새로 받음 */
+window._mcCafeBuy=null;
+function _mcCafeBuyLoad(){ try{ var t=+(window._mcCafeBuyAt||0); if(Date.now()-t<600000) return; window._mcCafeBuyAt=Date.now();
+  fetch('https://r.momcalendar.com/gb',{cache:'default'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&Array.isArray(j.ids)){ var s={}; j.ids.forEach(function(n){ s[+n]=1; }); window._mcCafeBuy=s; } }).catch(function(){});
+}catch(_){} }
+try{ (window.requestIdleCallback||function(f){ setTimeout(f,1500); })(_mcCafeBuyLoad); }catch(_){}
 function goCard(id, url){
   try{ trackCard(id); }catch(_){}
+  try{ _mcCafeBuyLoad(); if(window._mcCafeBuy && window._mcCafeBuy[+id] && (/cafe\.naver\.com\/momcal\//.test(url) || /^https:\/\/r\.momcalendar\.com\/g\/\d+/.test(url))) url='https://r.momcalendar.com/g/'+(+id);   /* CAFE-BUY-1203 */ }catch(_){}
   // ⚠️ 네이버 카페 글은 앱(PWA) 안에서 열면 안 된다.
   //    PWA 웹뷰에는 네이버 로그인 세션이 없어서 "2단계 인증 / 로그인" 화면이 뜬다.
   //    폰에서 이미 로그인돼 있어도 소용없다 — 웹뷰가 별개 저장소를 쓰기 때문이다.
