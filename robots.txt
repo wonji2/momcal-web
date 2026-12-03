@@ -8,6 +8,10 @@ Disallow: /staff.html
 Disallow: /register.html
 Disallow: /rest/
 Disallow: /functions/
+Disallow: /cdn-cgi/
+Disallow: /i/
+Disallow: /api/
+Disallow: /auth/
 Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
 
 User-agent: Yeti
@@ -17,6 +21,10 @@ Disallow: /staff.html
 Disallow: /register.html
 Disallow: /rest/
 Disallow: /functions/
+Disallow: /cdn-cgi/
+Disallow: /i/
+Disallow: /api/
+Disallow: /auth/
 Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
 
 # AI training-only crawlers: prohibited (Terms art. 13, https://momcalendar.com/terms.html). Search and AI-answer bots that cite the source are welcome.
@@ -42,6 +50,36 @@ User-agent: Kangaroo Bot
 User-agent: ICC-Crawler
 User-agent: Scrapy
 User-agent: VelenPublicWebCrawler
+User-agent: python-requests
+User-agent: python-httpx
+User-agent: python-urllib
+User-agent: aiohttp
+User-agent: curl
+User-agent: Wget
+User-agent: Go-http-client
+User-agent: node-fetch
+User-agent: axios
+User-agent: HeadlessChrome
+User-agent: PhantomJS
+Disallow: /
+
+# SEO analytics crawlers and site copiers: prohibited (Terms art. 13).
+User-agent: AhrefsBot
+User-agent: AhrefsSiteAudit
+User-agent: SemrushBot
+User-agent: SemrushBot-SA
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: serpstatbot
+User-agent: Barkrowler
+User-agent: MegaIndex.ru
+User-agent: ias_crawler
+User-agent: HTTrack
+User-agent: libwww-perl
+User-agent: okhttp
+User-agent: Java
 Disallow: /
 
 Sitemap: https://momcalendar.com/sitemap.xml
