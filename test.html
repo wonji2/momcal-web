@@ -193,7 +193,7 @@ body.native-app .menu-btn{display:none!important}
 .srch input::-webkit-search-cancel-button,.srch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .srch input:focus{border-color:#C5B8FF}
 .srch .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:15px;color:#bbb;pointer-events:none}
-.srch .sc{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;display:none}
+.srch .sc{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;display:none;padding:12px 12px;line-height:1}   /* AGT-FIX-1203 누르는 자리 넓힘(글자 자리는 그대로) */
 .intro-strip{background:var(--main-pale);color:var(--main-d);font-size:11px;text-align:center;padding:8px 16px;line-height:1.5}
 .intro-emph{font-weight:700}
 
@@ -266,7 +266,7 @@ body.srch-suggest #searchDrop{display:block}
 .side-menu{position:fixed;top:0;left:0;width:min(290px,85vw);height:100%;background:#fff;z-index:501;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
 .side-menu.on{transform:translateX(0)}
 .side-hd{background:var(--main-d);padding:20px 16px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-.side-close{background:none;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer}
+.side-close{background:none;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;min-width:44px;min-height:44px;margin:-7px -10px -7px 0}   /* AGT-FIX-1203 */
 .side-body{flex:1;overflow-y:auto;padding:12px 0 30px;min-height:0}
 .side-sec-title{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.08em;padding:4px 16px 6px}
 .side-all-btn{display:flex;align-items:center;gap:10px;padding:11px 16px;font-size:14px;font-weight:700;color:var(--main);cursor:pointer;border:none;background:none;font-family:inherit;width:100%;transition:.15s}
@@ -596,7 +596,10 @@ body.srch-suggest #searchDrop{display:block}
 .bni.on .bni-lbl{color:var(--main)}
 
 /* 떠다니는 카톡 버튼 */
-.chat-fab-wrap{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:300;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.chat-fab-wrap{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:300;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;transition:transform .22s cubic-bezier(.2,0,0,1),opacity .22s}
+.chat-fab-wrap.fab-away{transform:translateY(calc(100% + 40px));opacity:0}.chat-fab-wrap.fab-away *{pointer-events:none!important}   /* AGT-FIX-1203 훑는 동안 비켜남 */
+@media (prefers-reduced-motion:reduce){.chat-fab-wrap{transition:none}}
+@media (max-width:359px){.app-bn-tx{display:none}.app-bn-x{margin-left:auto}}   /* AGT-FIX-1203 좁은 폰: 앱 띠 글자가 단추에 깔리던 것 */
 /* 홈 화면 앱(PWA)으로 열면 하단 홈바 때문에 너무 아래 → 위로 올림 */
 @media(display-mode:standalone){.chat-fab-wrap{bottom:calc(48px + env(safe-area-inset-bottom))}}
 @media(min-width:480px){.chat-fab-wrap{right:calc(50% - 240px + 16px)}}
@@ -828,7 +831,7 @@ body.srch-mode #topZone{display:none!important}
 .tz-more i{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
 .tz-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .tz-more:active,.tzc:active{transform:scale(.97)}
-.nx-more{background:none;border:none;color:var(--t3);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.nx-more{background:none;border:none;color:var(--t3);font:inherit;font-size:12px;cursor:pointer;padding:12px 6px;margin:-12px -6px}   /* AGT-FIX-1203 누르는 자리 44px */
 .nx-scroll{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 한 장씩 가로 캐러셀(맘맘 「두근두근 다음 핫딜 일정」 참고) — 2026-10-15 「손으로 밀 때만·자동 넘김 없음」 → 2026-10-23 사장님 "공구예고배너도 자동으로 넘어가게 해줘" 로 4초 자동 넘김(_nxAutoStart) */
 .nx-scroll::-webkit-scrollbar{display:none}
 .nx-card{display:flex;gap:12px;align-items:stretch;border:none;border-radius:0;overflow:visible;background:none;cursor:pointer}
@@ -4730,6 +4733,8 @@ async function renderSearchAll(){
   }
 
   html += secExp + secComm;
+  if(_saCatTab==='hotdeal' && !hdU.length) html += '<div class="sa-empty-note" style="margin:12px 10px">이 검색어로 찾은 핫딜이 없어요</div>';   /* AGT-FIX-1203 */
+  if(_saCatTab==='comm' && !cm.length) html += '<div class="sa-empty-note" style="margin:12px 10px">이 검색어로 찾은 커뮤니티 글이 없어요</div>';
 
   if (!promoPlaced && promoSearch) {
     html += promoSearch;
@@ -5274,6 +5279,7 @@ function _lvStageStart(){
   st.addEventListener('click',e=>{ if(st.dataset.sw){ e.preventDefault(); e.stopPropagation(); } },true);   // 밀어서 넘긴 손가락이 링크를 누른 것으로 치지 않게
   _lvStT=setInterval(()=>{
     if(!document.body.contains(st)){ _lvStageStop(); return; }
+    if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;   /* AGT-FIX-1203 동작 줄이기(무대가 빠지면 위에서 먼저 정리) */
     if(Date.now()<hold || st.offsetParent===null || document.hidden) return;
     go(i+1);
   },4000);
@@ -7450,7 +7456,7 @@ let subIdx=0;
   if(!dots||!el) return; // 슬림배너 제거됨 → 스킵
   dots.innerHTML=SUBADS.map((_,i)=>`<div class="sub-dot${i===0?' on':''}" onclick="goSub(${i})"></div>`).join('');
   goSub(0);
-  setInterval(()=>goSub((subIdx+1)%SUBADS.length),4500);
+  setInterval(()=>{ if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return; goSub((subIdx+1)%SUBADS.length); },4500);   /* AGT-FIX-1203 */
   let sx=0,sy=0;
   el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
   el.addEventListener('touchend',e=>{
@@ -9702,7 +9708,7 @@ function _nxAutoStart(sc){
   ['touchstart','pointerdown','wheel'].forEach(ev=>sc.addEventListener(ev,hold,{passive:true}));
   document.getElementById('nextDots').addEventListener('click',hold);
   window._nxTimer=setInterval(()=>{
-    if(document.hidden || Date.now()<resumeAt) return;
+    if(document.hidden || Date.now()<resumeAt || (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;   /* AGT-FIX-1203 */
     const n=sc.querySelectorAll('.nxd, .nx-card').length; if(n<2) return;
     if(document.querySelector('#nxdAsk.open, #nextSheet.open')) return;
     const r=sc.getBoundingClientRect(); if(!r.width || r.bottom<0 || r.top>innerHeight) return;   // 화면 밖이면 그대로
@@ -9912,7 +9918,7 @@ function buildMainSlider(){
   loadSlideBg(0); loadSlideBg(1%MAIN_BANNERS.length);   // 첫 배너(+다음) 이미지만 우선 로드
   clearInterval(window._mainTimer); clearTimeout(window._mainTimer0);
   // 2026-11-22 사장님 「방장보증배너 맨 처음 켜지고 두번째 넘어갈 때 쫌만 더 길게 · 걔만」 — 첫 장만 5초(같은 날 「넘 길다 조금 줄여」로 6→5초), 그다음부터 4초
-  window._mainTimer0=setTimeout(()=>{ goMainBanner((mainIdx+1)%MAIN_BANNERS.length);
+  window._mainTimer0=setTimeout(()=>{ if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return; /* AGT-FIX-1203 */ goMainBanner((mainIdx+1)%MAIN_BANNERS.length);
     window._mainTimer=setInterval(()=>goMainBanner((mainIdx+1)%MAIN_BANNERS.length),4000); },5000);
 }
 
@@ -10009,7 +10015,7 @@ function startSubAuto(row, n){
   ['touchstart','pointerdown','wheel'].forEach(ev=>row.addEventListener(ev,hold,{passive:true}));
 
   window._subTimer=setInterval(()=>{
-    if(document.hidden) return;                       // 안 보이는 탭에선 돌리지 않는다
+    if(document.hidden || (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;   // 안 보이는 탭·동작 줄이기에선 돌리지 않는다 (AGT-FIX-1203)
     if(paused){ if(Date.now()<resumeAt) return; paused=false; }
     const card=row.querySelector('.sub-card'); if(!card) return;
     const step=card.getBoundingClientRect().width+9;  // 카드 폭 + gap
@@ -10160,6 +10166,14 @@ function closeChatMenu(){
   document.getElementById('chatFab').classList.remove('open');
   document.getElementById('chatMenu').classList.remove('open');
 }
+/* AGT-FIX-1203 떠 있는 + 버튼: 아래로 훑으면 비켜나고, 위로 올리거나 0.9초 멈추면 돌아온다(당근 글쓰기 단추처럼) — 카드 하트·마감 글자를 가리지 않게 */
+(function(){ var y0=window.pageYOffset||0, t=0;
+  function wrap(){ return document.querySelector('.chat-fab-wrap'); }
+  window.addEventListener('scroll',function(){ var w=wrap(); if(!w) return; var y=window.pageYOffset||0, d=y-y0; y0=y;
+    var open=document.getElementById('chatFab'); if(open&&open.classList.contains('open')){ w.classList.remove('fab-away'); return; }
+    if(d>6&&y>160) w.classList.add('fab-away'); else if(d<-6||y<=160) w.classList.remove('fab-away');
+    clearTimeout(t); t=setTimeout(function(){ var ww=wrap(); if(ww) ww.classList.remove('fab-away'); },900); },{passive:true});
+})();
 </script>
 
 <!-- 떠다니는 카톡 채팅방 버튼 -->

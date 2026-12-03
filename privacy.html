@@ -18,6 +18,7 @@
   .back{display:inline-block;margin-bottom:20px;font-size:13px;color:#602090;text-decoration:none}
   table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
   th,td{border:1px solid #E9E2F2;padding:7px 9px;text-align:left;vertical-align:top}
+  td{word-break:keep-all;overflow-wrap:anywhere}td:first-child{min-width:4.6em}   /* AGT-FIX-1203 첫 칸이 한 글자씩 세로로 쪼개지던 것 */
   th{background:#F9F4FD;color:#4A1A78;white-space:nowrap}
 </style>
 <script>/* 아이폰 앱 안에서 열리면 상태바·홈 막대에 안 가리게 (2026-10-26) */(function(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){var v=document.querySelector('meta[name="viewport"]');if(v&&!/viewport-fit/.test(v.content))v.content+=', viewport-fit=cover';document.documentElement.classList.add('native-app');}}catch(e){}})();</script>
