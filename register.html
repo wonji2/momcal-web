@@ -317,6 +317,7 @@ a.pn-cta{text-decoration:none;box-sizing:border-box}
 .pn-cafe{display:flex;flex-direction:column;gap:2px;margin:18px 2px 8px}
 .pn-cafe b{font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em}
 .pn-cafe span{font-size:12px;font-weight:600;color:#8B95A1}
+.mc-ts{margin:6px 0 10px}.mc-ts:empty{margin:0}
 </style>
 <script>/* 아이폰 앱 안에서 열리면 상태바·홈 막대에 안 가리게 (2026-10-26) */(function(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){var v=document.querySelector('meta[name="viewport"]');if(v&&!/viewport-fit/.test(v.content))v.content+=', viewport-fit=cover';document.documentElement.classList.add('native-app');}}catch(e){}})();</script>
 <style>html.native-app body{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}html.native-app body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#fff;z-index:2147483000;pointer-events:none}</style>
@@ -374,6 +375,7 @@ a.pn-cta{text-decoration:none;box-sizing:border-box}
       <input id="suPw" type="password" placeholder="비밀번호를 설정해주세요">
     </div>
     <div class="fl"><label>비밀번호 확인 *</label><input id="suPw2" type="password" placeholder="비밀번호를 한 번 더 입력해주세요" onkeydown="if(event.key==='Enter')doSignup()"></div>
+    <div class="mc-ts" id="tsSu" data-ts="seller_signup"></div>
     <button class="btn btn-p" onclick="doSignup()" style="margin-top:4px">가입 신청하기</button>
     <div class="err" id="suErr"></div>
     <div style="background:#FFF8E1;border-radius:10px;padding:11px 13px;font-size:11px;color:#7A5C00;line-height:1.7;margin-top:10px">
@@ -405,6 +407,7 @@ a.pn-cta{text-decoration:none;box-sizing:border-box}
       <div class="pfx"><span>@</span><input id="liInsta" type="text" placeholder="momcal_" autocapitalize="none"></div>
     </div>
     <div class="fl"><label>비밀번호</label><input id="liPw" type="password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="mc-ts" id="tsLi" data-ts="seller_login"></div>
     <button class="btn btn-p" onclick="doLogin()" style="margin-top:4px">로그인</button>
     <div class="err" id="liErr"></div>
     <div class="divider">아직 가입을 안 하셨나요?</div>
@@ -578,6 +581,7 @@ a.pn-cta{text-decoration:none;box-sizing:border-box}
     <div class="fl"><label>현재 비밀번호</label><input id="pwOld" type="password" placeholder="현재 비밀번호"></div>
     <div class="fl"><label>새 비밀번호 (6자 이상)</label><input id="pwNew" type="password" placeholder="새 비밀번호"></div>
     <div class="fl"><label>새 비밀번호 확인</label><input id="pwNew2" type="password" placeholder="새 비밀번호 다시 입력" onkeydown="if(event.key==='Enter')doChangePw()"></div>
+    <div class="mc-ts" id="tsPw" data-ts="seller_pw"></div>
     <div class="err" id="pwErr"></div>
     <div class="modal-acts">
       <button class="btn btn-g" onclick="closePwModal()">취소</button>
@@ -620,6 +624,7 @@ a.pn-cta{text-decoration:none;box-sizing:border-box}
   window.fetch=function(input, init){
     var url=(typeof input==='string')?input:(input && typeof input.url==='string'?input.url:'');
     var base = url.indexOf(PRIMARY)===0 ? PRIMARY : (url.indexOf(FALLBACK)===0 ? FALLBACK : null);
+    try{ var _th=init&&init.headers; if(_th && (_th['x-turnstile-token'] || (typeof _th.get==='function' && _th.get('x-turnstile-token')))) return _fetch(input, init); }catch(_){}   // 사람 확인 토큰은 1회용 — 다시 보내지 않는다(2026-12-03)
     if(!base || typeof input!=='string') return _fetch(input, init);       // 우리 서버가 아니거나 Request 객체면 그대로
     var rest=url.slice(base.length), first=remembered(), second=(first===PRIMARY)?FALLBACK:PRIMARY;
     var oneShot = rest.indexOf('/functions/v1/kakao-auth')===0;
@@ -722,6 +727,22 @@ function showSignup(){document.getElementById('signupView').style.display='block
 function showPending(){document.getElementById('signupView').style.display='none';document.getElementById('loginView').style.display='none';document.getElementById('pendingView').style.display='block';}
 function showMy(){['signupView','loginView','pendingView'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById('myView').style.display='block';document.getElementById('logoutBtn').style.display='block';}
 
+// ── 🛡 Cloudflare Turnstile 사람 확인(2026-12-03 사장님 방어 오더) — 사이트 키는 공개 값, 시크릿은 경유 서버(워커 비밀)에만 ──
+//   폼 입력칸을 처음 누르면 그 폼의 .mc-ts 상자(data-ts=서버 action 이름)에 위젯을 그린다 → 보낼 때 토큰(1회용·300초)을 x-turnstile-token 머리말로 → 답을 받으면 초기화
+var MC_TS_KEY='0x4AAAAAAGeKrksxubi13Ftu', MC_TS_MSG='아래 「사람 확인」을 마친 뒤 다시 눌러 주세요', _mcTsP=null;
+function mcTsLoad(){ if(window.turnstile) return Promise.resolve(); if(_mcTsP) return _mcTsP;
+  _mcTsP=new Promise(function(res){ var sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async=true; sc.onload=function(){ res(); }; sc.onerror=function(){ _mcTsP=null; res(); }; document.head.appendChild(sc); });
+  return _mcTsP; }
+function mcTsMount(box){ if(!box) return Promise.resolve(); if(box._ts!=null) return mcTsLoad(); box._ts=-1;
+  return mcTsLoad().then(function(){ if(!window.turnstile){ box._ts=null; return; }
+    try{ box._ts=window.turnstile.render(box,{sitekey:MC_TS_KEY, action:box.getAttribute('data-ts'), language:'ko', size:'flexible', theme:'light', 'refresh-expired':'auto'}); }catch(e){ box._ts=null; } }); }
+function mcTsTok(box){ try{ return (window.turnstile && box && box._ts!=null && box._ts!==-1) ? (window.turnstile.getResponse(box._ts)||'') : ''; }catch(e){ return ''; } }
+async function mcTsHeader(id){ var box=document.getElementById(id); if(!box) return {};
+  try{ await mcTsMount(box); for(var i=0;i<20;i++){ var t=mcTsTok(box); if(t) return {'x-turnstile-token':t}; await new Promise(function(r){ setTimeout(r,200); }); } }catch(e){}
+  return {}; }   // 4초 안에 토큰이 없으면 머리말 없이 보낸다(서버가 기록·판정)
+function mcTsReset(id){ var box=document.getElementById(id); try{ if(window.turnstile && box && box._ts!=null && box._ts!==-1) window.turnstile.reset(box._ts); }catch(e){} }
+function mcTsDenied(r,d){ return !!(r && r.status===403 && d && d.code==='CHALLENGE_REQUIRED'); }
+document.addEventListener('focusin', function(e){ try{ var el=e.target; for(var k=0; el && k<5; k++, el=el.parentElement){ var b=el.querySelector && el.querySelector('.mc-ts'); if(b){ mcTsMount(b); return; } } }catch(_){} });
 // ── 가입 ──
 async function doSignup(){
   const insta=document.getElementById('suInsta').value.trim().replace('@','');
@@ -739,9 +760,10 @@ async function doSignup(){
   if(!pw||pw.length<6){err.textContent='비밀번호는 6자 이상이어야 해요.';return;}
   if(pw!==pw2){err.textContent='비밀번호가 일치하지 않아요.';return;}
   try{
+    const _ts=await mcTsHeader('tsSu');
     const r=await fetch(`${SB}/rest/v1/rpc/seller_signup`,{
       method:'POST',
-      headers:{...H,'Content-Type':'application/json'},
+      headers:{...H,'Content-Type':'application/json',..._ts},
       body:JSON.stringify({
         p_insta:insta,
         p_pw:pw,
@@ -752,6 +774,7 @@ async function doSignup(){
       })
     });
     const d=await r.json();
+    mcTsReset('tsSu'); if(mcTsDenied(r,d)){err.textContent=MC_TS_MSG;return;}
     if(!r.ok){err.textContent='가입 실패: '+(d.message||JSON.stringify(d));return;}
     if(!d.ok){
       err.textContent=d.msg==='exists'?'이미 가입된 아이디예요. 로그인 해주세요.':'가입 실패. 다시 시도해주세요.';
@@ -769,12 +792,14 @@ async function doLogin(){
   err.textContent='';
   if(!insta||!pw){err.textContent='아이디와 비밀번호를 입력해주세요.';return;}
   try{
+    const _ts=await mcTsHeader('tsLi');
     const r=await fetch(`${SB}/rest/v1/rpc/seller_login`,{
       method:'POST',
-      headers:{...H,'Content-Type':'application/json'},
+      headers:{...H,'Content-Type':'application/json',..._ts},
       body:JSON.stringify({p_insta:insta,p_pw:pw})
     });
     const d=await r.json();
+    mcTsReset('tsLi'); if(mcTsDenied(r,d)){err.textContent=MC_TS_MSG;return;}
     if(!r.ok){err.textContent='로그인 오류. 다시 시도해주세요.';return;}
     if(!d.ok){
       if(d.msg==='notfound') err.textContent='등록되지 않은 아이디예요.';
@@ -1990,12 +2015,14 @@ async function doChangePw(){
   if(newPw!==newPw2){err.textContent='새 비밀번호가 일치하지 않아요.';return;}
   const insta=(_seller.login_insta||_seller.seller_insta||'').replace('@','');
   try{
+    const _ts=await mcTsHeader('tsPw');
     const r=await fetch(`${SB}/rest/v1/rpc/seller_change_pw`,{
       method:'POST',
-      headers:{...H,'Content-Type':'application/json'},
+      headers:{...H,'Content-Type':'application/json',..._ts},
       body:JSON.stringify({p_insta:insta,p_old:oldPw,p_new:newPw})
     });
     const d=await r.json();
+    mcTsReset('tsPw'); if(mcTsDenied(r,d)){err.textContent=MC_TS_MSG;return;}
     if(!r.ok){err.textContent='변경 실패. 다시 시도해주세요.';return;}
     if(!d.ok){
       err.textContent=d.msg==='wrongpw'?'현재 비밀번호가 틀렸어요.':(d.msg==='notfound'?'계정을 찾을 수 없어요.':'변경 실패.');

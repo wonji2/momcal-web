@@ -45,6 +45,7 @@
   .modal .inner{background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px}
   .x{background:none;border:none;font-size:22px;cursor:pointer;color:#999}
   .glist-card{background:#fff;border:1px solid #eee;border-radius:10px;padding:9px 10px;margin-bottom:6px}
+.mc-ts{margin:6px 0 10px}.mc-ts:empty{margin:0}
 </style>
 </head>
 <body>
@@ -66,6 +67,7 @@
     <input id="suPw" type="password" placeholder="비밀번호 (6자 이상)" style="margin-bottom:8px" autocomplete="new-password">
     <input id="suPw2" type="password" placeholder="비밀번호 확인" style="margin-bottom:8px" autocomplete="new-password">
     <input id="suCode" type="text" placeholder="가입코드" onkeydown="if(event.key==='Enter')doSignup()">
+    <div class="mc-ts" id="tsSf" data-ts="staff_signup"></div>
     <button class="btn" onclick="doSignup()">가입하기</button>
     <div style="margin-top:13px;font-size:12px;color:#888">이미 계정이 있나요? <a href="#" onclick="showLogin();return false" style="color:var(--p);font-weight:700;text-decoration:none">로그인</a></div>
   </div>
@@ -250,6 +252,7 @@
   window.fetch=function(input, init){
     var url=(typeof input==='string')?input:(input && typeof input.url==='string'?input.url:'');
     var base = url.indexOf(PRIMARY)===0 ? PRIMARY : (url.indexOf(FALLBACK)===0 ? FALLBACK : null);
+    try{ var _th=init&&init.headers; if(_th && (_th['x-turnstile-token'] || (typeof _th.get==='function' && _th.get('x-turnstile-token')))) return _fetch(input, init); }catch(_){}   // 사람 확인 토큰은 1회용 — 다시 보내지 않는다(2026-12-03)
     if(!base || typeof input!=='string') return _fetch(input, init);       // 우리 서버가 아니거나 Request 객체면 그대로
     var rest=url.slice(base.length), first=remembered(), second=(first===PRIMARY)?FALLBACK:PRIMARY;
     var oneShot = rest.indexOf('/functions/v1/kakao-auth')===0;
@@ -327,6 +330,22 @@ async function doLogin(){
   }catch(e){ msg.textContent='로그인 오류: '+(e&&e.message||e); }
 }
 
+// ── 🛡 Cloudflare Turnstile 사람 확인(2026-12-03 사장님 방어 오더) — 사이트 키는 공개 값, 시크릿은 경유 서버(워커 비밀)에만 ──
+//   폼 입력칸을 처음 누르면 그 폼의 .mc-ts 상자(data-ts=서버 action 이름)에 위젯을 그린다 → 보낼 때 토큰(1회용·300초)을 x-turnstile-token 머리말로 → 답을 받으면 초기화
+var MC_TS_KEY='0x4AAAAAAGeKrksxubi13Ftu', MC_TS_MSG='아래 「사람 확인」을 마친 뒤 다시 눌러 주세요', _mcTsP=null;
+function mcTsLoad(){ if(window.turnstile) return Promise.resolve(); if(_mcTsP) return _mcTsP;
+  _mcTsP=new Promise(function(res){ var sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async=true; sc.onload=function(){ res(); }; sc.onerror=function(){ _mcTsP=null; res(); }; document.head.appendChild(sc); });
+  return _mcTsP; }
+function mcTsMount(box){ if(!box) return Promise.resolve(); if(box._ts!=null) return mcTsLoad(); box._ts=-1;
+  return mcTsLoad().then(function(){ if(!window.turnstile){ box._ts=null; return; }
+    try{ box._ts=window.turnstile.render(box,{sitekey:MC_TS_KEY, action:box.getAttribute('data-ts'), language:'ko', size:'flexible', theme:'light', 'refresh-expired':'auto'}); }catch(e){ box._ts=null; } }); }
+function mcTsTok(box){ try{ return (window.turnstile && box && box._ts!=null && box._ts!==-1) ? (window.turnstile.getResponse(box._ts)||'') : ''; }catch(e){ return ''; } }
+async function mcTsHeader(id){ var box=document.getElementById(id); if(!box) return {};
+  try{ await mcTsMount(box); for(var i=0;i<20;i++){ var t=mcTsTok(box); if(t) return {'x-turnstile-token':t}; await new Promise(function(r){ setTimeout(r,200); }); } }catch(e){}
+  return {}; }   // 4초 안에 토큰이 없으면 머리말 없이 보낸다(서버가 기록·판정)
+function mcTsReset(id){ var box=document.getElementById(id); try{ if(window.turnstile && box && box._ts!=null && box._ts!==-1) window.turnstile.reset(box._ts); }catch(e){} }
+function mcTsDenied(r,d){ return !!(r && r.status===403 && d && d.code==='CHALLENGE_REQUIRED'); }
+document.addEventListener('focusin', function(e){ try{ var el=e.target; for(var k=0; el && k<5; k++, el=el.parentElement){ var b=el.querySelector && el.querySelector('.mc-ts'); if(b){ mcTsMount(b); return; } } }catch(_){} });
 async function doSignup(){
   const idRaw=document.getElementById('suId').value.trim();
   const pw=document.getElementById('suPw').value;
@@ -343,11 +362,13 @@ async function doSignup(){
   //    → 가입코드를 서버에서 확인하고 계정을 만들어 주는 staff-signup 을 쓴다.
   //    계정만 생기고 권한은 없다. 사장님이 스탭 관리에서 승인해야 쓸 수 있다.
   try{
+    const _ts=await mcTsHeader('tsSf');
     const res=await fetch(`${SB_URL}/functions/v1/staff-signup`,{
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', headers:Object.assign({'Content-Type':'application/json'},_ts),
       body:JSON.stringify({email:idToEmail(idRaw), password:pw, code:code})
     });
     const data=await res.json().catch(()=>({}));
+    mcTsReset('tsSf'); if(mcTsDenied(res,data)){ msg.textContent=MC_TS_MSG; return; }
     if(!res.ok){ msg.textContent = data.error || ('가입 실패 (오류 '+res.status+')'); return; }
     // 만들어졌으니 곧바로 로그인시킨다
     const lr=await fetch(`${SB_URL}/auth/v1/token?grant_type=password`,{
