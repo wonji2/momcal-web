@@ -3513,7 +3513,7 @@ async function loadData() {
         return;   // 아래 buildWeekTabs·bootView 는 재시도가 끝난 뒤(성공 경로 또는 최종 실패) 한 번만
       }
       DATA = []; _loadTry=0;   // 다음 호출(다시 불러오기·bfcache·online)은 새 기회
-      try{ trackEvent('data_load_fail', String(e && e.message || '').slice(0,60)); }catch(_){}
+      try{ trackEvent(/bot|spider|crawl|slurp|facebookexternalhit|yeti//i.test(navigator.userAgent||'') ? 'data_load_fail_bot' : 'data_load_fail', String(e && e.message || '').slice(0,60)); }catch(_){}   // 스스로 로봇이라 밝힌 UA(바이두·구글 등 그리기 로봇)는 따로 센다 — 12-03 빈 화면 18건이 전부 Baiduspider-render
       setTimeout(function(){
         var el=document.getElementById('cardList');
         if(el && !DATA.length){   // ⚠ children 검사는 항상 거짓이었다 — bootView() 가 먼저 "없어요" 를 그린다 (2026-09-22 검증자 지적, 라이브도 같은 결함)
@@ -8119,6 +8119,8 @@ function startKakaoLogin(){
     if(!window.__kkoWait){ window.__kkoWait=1; let n=0; const t=setInterval(function(){ n++; if(kkoInit()){ clearInterval(t); window.__kkoWait=0; window.__kkoSkipGuide=true; startKakaoLogin(); } else if(n>=100){ clearInterval(t); window.__kkoWait=0; alert('카카오 로그인을 불러오지 못했어요. 잠시 후 다시 시도해주세요.'); } },100); }
     return;
   }
+  if(window.__mcLoginXchg==='wait') return;   // 로그인에서 돌아와 마무리 중 — 또 시작하면 화면이 넘어가며 마무리 요청이 끊긴다(2026-12-03 network 실패)
+  if(_kkoNative() && !window.__kkoAuto){ var _tapNow=Date.now(); if(window.__kkoTapAt && _tapNow-window.__kkoTapAt<3000) return; window.__kkoTapAt=_tapNow; }   // 앱: 카톡이 뜨기 전 두 번 누름 — 두 번째가 state 를 덮어 첫 번째가 app_state 로 실패한다(3초 = 아이폰 「카톡이 안 떴다」 판정과 같은 길이)
   try{ localStorage.setItem('mc_login_from', location.pathname+location.search); }catch(_){}
   try{ localStorage.setItem('mc_login_intent', window.__loginIntent||''); }catch(_){}
   // 돌아오지 못하면 이 흔적이 남는다 → 다음 방문 때 checkLoginFail 이 '실패'로 확정해 기록
@@ -8321,6 +8323,8 @@ function _kkoRestartOnce(why){
     // ⚠ 카카오에서 돌아온 시점에 시도 흔적을 지운다 — 안 지우면 성공한 회차까지 '추정 실패' 로 집계된다
     //    (2026-09-02 검증자 지적: code 가 이미 URL 에서 지워져 checkLoginFail 의 가드가 무용지물이었다)
     window.__kkoReturning = true;   // 카카오에서 돌아와 처리 중 — checkLoginFail 이 '추정' 으로 세지 않게
+    window.__mcLoginXchg='wait';    // 마무리 중 — 그동안 로그인 단추를 다시 보이지도, 다시 시작하지도 않는다(2026-12-03)
+    setTimeout(function(){ if(window.__mcLoginXchg==='wait') window.__mcLoginXchg='fail'; }, 20000);   // 응답이 끝내 안 오면 20초 뒤 풀어 준다 — 단추가 영영 막히지 않게
     fetch(KKO_FN,{ method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
       body:JSON.stringify({ code:code, redirect_uri:kkoRedirect(), device_id:(typeof deviceId==='function'?deviceId():null), code_verifier:kkoVerifier||undefined, auto:kkoAuto?true:undefined })
@@ -8328,6 +8332,7 @@ function _kkoRestartOnce(why){
       return r.json().catch(function(){ return null; });
     }).then(function(d){
       if(d && d.ok){
+        window.__mcLoginXchg='ok';
         // token = 회원 세션. 출석·캘린더 내보내기를 서버에서 검증할 때 쓴다.
         try{ localStorage.setItem('mc_member', JSON.stringify({kakao_id:d.kakao_id, nickname:d.nickname||'', token:d.token||''})); }catch(_){}
         // 무사히 돌아왔으니 실패 흔적을 지운다 (안 지우면 '실패'로 잘못 기록됨)
@@ -8359,6 +8364,7 @@ function _kkoRestartOnce(why){
         //    (2026-08-05 전면 재검증에서 발견 — 오늘 미완료 건의 일부가 이것일 수 있다)
         // ⚠ 원인을 남긴다 — 'server' 한 단어면 사후에 무엇이 틀렸는지 영영 알 수 없다(2026-09-02 검증자 지적)
         // 카카오가 준 정확한 진단(KOE320 등)까지 남긴다 — 'server' 한 단어로는 사후에 아무것도 모른다
+        window.__mcLoginXchg='fail';
         var _why = d && d.error ? String(d.error) : ('server' + (window.__kkoHttp ? '_' + window.__kkoHttp : ''));
         try{ var _dt = d && d.detail;
           if(_dt){ var _c = (typeof _dt === 'string') ? _dt
@@ -8367,7 +8373,7 @@ function _kkoRestartOnce(why){
         if(kkoAuto){ var nm=(d && d.error==='not_member'); var bk=_kkoAutoEnd(nm?'none':'fail', (nm?'none|':'fail|')+_why.slice(0,40)); _kkoAutoGo(bk); return; }   // 손님이 누른 게 아니다 — 실패 띠 없이
         kkoLoginFailed(_why.slice(0,60));
       }
-    }).catch(function(e){ if(kkoAuto){ _kkoAutoGo(_kkoAutoEnd('fail','fail|network')); return; } kkoLoginFailed('network'); });
+    }).catch(function(e){ if(window.__mcLoginXchg==='wait') window.__mcLoginXchg='fail'; if(kkoAuto){ _kkoAutoGo(_kkoAutoEnd('fail','fail|network')); return; } kkoLoginFailed('network'); });
   }catch(_){}
 })();
 // 카톡 인앱 자동 로그인 마무리 — 결과를 mc_kko_auto 에 적고(쉬는 기간 계산용) 이벤트를 남긴 뒤, 돌아갈 주소를 준다
@@ -12467,6 +12473,7 @@ function _nvWhere(){ try{ if(/[?&]e2e=nv(&|$)/.test(location.search)) return 'e2
 // 앱 자동 시험(ios-sim-check): 주소에 ?e2e=nv 가 있으면 7초 뒤 네이버 로그인을 시작해 네이버 화면이 앱 안에서 열리는지 본다. 손님 주소에는 이 값이 없다
 try{ if(/[?&]e2e=nv(&|$)/.test(location.search) && isApp()) setTimeout(function(){ try{ console.log('E2E|nv_start|1|'); window.startNaverLogin(); }catch(e){ console.log('E2E|nv_start|0|'+String(e).slice(0,60)); } }, 7000); }catch(_){}
 window.startNaverLogin=function(){
+  if(window.__mcLoginXchg==='wait') return;   // 로그인에서 돌아와 마무리 중(2026-12-03)
   try{ localStorage.setItem('mc_login_from', location.pathname+location.search); localStorage.setItem('mc_login_intent', window.__loginIntent||''); localStorage.setItem('mc_login_try', JSON.stringify({t:Date.now(), p:location.pathname, v:'naver'})); }catch(_){}
   try{ trackEvent('naver_login_start', _nvWhere()); }catch(_){}
   var st='nv_'+_kkoRand(16);   // 네이버 보안 권장: 추측 못 하는 state — 돌아온 값과 대조(로그인 CSRF 방지)
@@ -12483,12 +12490,14 @@ window.startNaverLogin=function(){
   try{ localStorage.removeItem('mc_login_try'); }catch(_){}
   if(!code){ try{ trackEvent('naver_login_cancel', String(p.get('error')||'').slice(0,30)); }catch(_){} toast('로그인을 취소했어요'); return; }
   if(!want || want.s!==st || Date.now()-want.at>20*60e3){ try{ trackEvent('naver_login_fail', want?'state_mismatch':'state_none'); }catch(_){} toast('로그인을 다시 시도해 주세요'); return; }
+  window.__mcLoginXchg='wait'; setTimeout(function(){ if(window.__mcLoginXchg==='wait') window.__mcLoginXchg='fail'; }, 20000);   // 20초 뒤엔 풀어 준다
   try{ toast('네이버 로그인 중이에요'); }catch(_){}   // 서버 응답(2~4초) 동안 아무 반응이 없던 것(사장님 2026-11-02)
   fetch(NV_FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},
     body:JSON.stringify({code:code,state:st,redirect_uri:kkoRedirect(),device_id:(typeof deviceId==='function'?deviceId():null)})})
   .then(function(r){ return r.json().catch(function(){ return null; }); })
   .then(function(d){
     if(d && d.ok && d.token){
+      window.__mcLoginXchg='ok';
       try{ localStorage.setItem('mc_member', JSON.stringify({kakao_id:d.kakao_id, nickname:d.nickname||'', token:d.token||'', provider:'naver'})); }catch(_){}
       try{ localStorage.removeItem('mc_login_fail'); localStorage.removeItem('mc_relogin_done'); localStorage.removeItem('mc_withdrawn'); }catch(_){}
       try{ if(typeof reloginStripHide==='function') reloginStripHide(); }catch(_){}
@@ -12502,8 +12511,8 @@ window.startNaverLogin=function(){
       if(intent==='attend') setTimeout(function(){ if(typeof openAttendSheet==='function') openAttendSheet(); }, 700);
       else if(intent==='ics') setTimeout(function(){ if(typeof exportWishIcs==='function') exportWishIcs(); }, 700);
       else if(intent==='mypage') setTimeout(function(){ try{ if(typeof appNavGo==='function') appNavGo('mypage'); }catch(_){} }, 700);   // 마이를 눌러 로그인한 손님은 내정보로
-    }else{ try{ trackEvent('naver_login_fail', 'server_'+String((d&&d.error)||'none').slice(0,30)); }catch(_){} toast('로그인하지 못했어요. 다시 눌러 주세요'); }
-  }).catch(function(){ try{ trackEvent('naver_login_fail','net'); }catch(_){} toast('로그인하지 못했어요. 다시 눌러 주세요'); });
+    }else{ window.__mcLoginXchg='fail'; try{ trackEvent('naver_login_fail', 'server_'+String((d&&d.error)||'none').slice(0,30)); }catch(_){} toast('로그인하지 못했어요. 다시 눌러 주세요'); }
+  }).catch(function(){ if(window.__mcLoginXchg==='wait') window.__mcLoginXchg='fail'; try{ trackEvent('naver_login_fail','net'); }catch(_){} toast('로그인하지 못했어요. 다시 눌러 주세요'); });
 }catch(e){} })();
 function busySheet(){
   try{
@@ -13039,7 +13048,19 @@ function build(){
   // 로그인이 끝나면(애플처럼 화면이 안 바뀌는 길) 스스로 닫는다
   var chk=setInterval(function(){ if(!W){ clearInterval(chk); return; } try{ if(typeof isLoggedIn==='function' && isLoggedIn()){ clearInterval(chk); close(true); } }catch(_){} },1000);
 }
-function boot(){ if(shouldShow()) build(); }
+// 로그인에서 돌아와 마무리 중이면 로그인 단추 대신 한 줄만 — 끝나면 닫고, 실패하면(또는 20초 넘으면) 첫 화면을 다시 보인다(2026-12-03)
+function waitLogin(){
+  var c=document.createElement('div'); c.id='appOnbWait'; c.setAttribute('role','status');
+  c.style.cssText='position:fixed;inset:0;z-index:99997;background:#fff;color:#191F28;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;font-family:inherit';
+  c.textContent='로그인 중이에요';
+  document.body.appendChild(c);
+  var t0=Date.now(), iv=setInterval(function(){
+    var s=window.__mcLoginXchg, li=false; try{ li=(typeof isLoggedIn==='function' && isLoggedIn()); }catch(_){}
+    if(li){ clearInterval(iv); if(c.parentNode) c.parentNode.removeChild(c); close(true); return; }   // 로그인이 실제로 저장됐을 때만 닫는다
+    if(s!=='wait' || Date.now()-t0>20000){ clearInterval(iv); if(c.parentNode) c.parentNode.removeChild(c); if(shouldShow()) build(); }
+  },150);
+}
+function boot(){ if(!shouldShow()) return; if(window.__mcLoginXchg==='wait'){ waitLogin(); return; } build(); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
