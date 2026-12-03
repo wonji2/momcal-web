@@ -8062,7 +8062,7 @@ function startKakaoLogin(){
   try{ localStorage.setItem('mc_login_intent', window.__loginIntent||''); }catch(_){}
   // 돌아오지 못하면 이 흔적이 남는다 → 다음 방문 때 checkLoginFail 이 '실패'로 확정해 기록
   try{ localStorage.setItem('mc_login_try', JSON.stringify({t:Date.now(), p:location.pathname})); }catch(_){}
-  try{ trackEvent('kakao_login_start', ((typeof _isNativeApp==='function'&&_isNativeApp())?'app':_isStandalone()?'pwa':(_isInApp()?'inapp':'web')) + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })() + (function(){ try{ return _isInApp() ? '|k=' + ((typeof _appName==='function')?_appName():'inapp') + '|' + (_isIOS()?'ios':'android') : ''; }catch(_){ return ''; } })() + (window.__kkoFrom ? '|f=' + window.__kkoFrom : '')); }catch(_){}
+  try{ trackEvent('kakao_login_start', ((typeof _isNativeApp==='function'&&_isNativeApp())?'app':_isStandalone()?'pwa':(_isInApp()?'inapp':'web')) + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })() + (function(){ try{ return _isInApp() ? '|k=' + ((typeof _appName==='function')?_appName():'inapp') + '|' + (_isIOS()?'ios':'android') : ''; }catch(_){ return ''; } })() + (window.__kkoFrom ? '|f=' + window.__kkoFrom : '') + (function(){ try{ return _kkoNative() ? '|n=' + Capacitor.getPlatform() : ''; }catch(_){ return ''; } })()); }catch(_){}   // n= 앱 기기(ios·android) — 앱 로그인 고장을 기기별로 본다(2026-12-04)
   // 🔴 2026-10-27: 앱은 카카오톡 앱으로 바로 로그인(_appTalkLogin). 크롬 창을 띄우지 않는다(사장님 지시 「바로 카톡 로그인이돼야지」)
   if(_kkoNative()){ _appTalkLogin(); return; }
   // ⚠️ throughTalk 기본값은 true = "카카오톡 앱을 띄워서 인증".
@@ -8255,7 +8255,8 @@ function _kkoRestartOnce(why){
     // 앱이 연 로그인(state=a.…)이 시스템 브라우저로 돌아왔다 → 교환하지 않고 앱으로만 넘긴다(취소·에러도 넘겨 창을 닫게)
     if(kst.indexOf('a.')===0 && !_kkoNative() && (code || p.get('error'))){ _appBounce(); return; }
     if(kst.indexOf('t.')===0 && !_kkoNative() && (code || p.get('error'))){ _talkBack(); return; }   // 앱 카톡 로그인이 앱 밖에서 끝난 것 — code 는 넘기지 않고 앱만 부른다(앱 화면이 code 를 기다려 받는다)
-    if(!code){ if(p.get('error') && (kst.indexOf('w.')===0 || kst.indexOf('t.')===0)){ try{ localStorage.removeItem('mc_kko_state'); }catch(_){} } return; }
+    if(!code){ if(p.get('error')){ try{ trackEvent('kakao_login_cancel', String(p.get('error')).slice(0,30) + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); }catch(_){} }   // 2026-12-04: 카카오 화면에서 손님이 취소·거절한 것 — 「못 들어온 손님」(고장)과 가르려고 남긴다
+      if(p.get('error') && (kst.indexOf('w.')===0 || kst.indexOf('t.')===0)){ try{ localStorage.removeItem('mc_kko_state'); }catch(_){} } return; }
     var kkoVerifier=null;
     if(kst.indexOf('a.')===0){
       // 앱: 자기가 만든 state 일 때만 — 남이 만든 주소면 버린다
