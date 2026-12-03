@@ -8105,21 +8105,38 @@ function _appTalkLogin(){
   var opt={ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState('t.'), throughTalk:true };
   var web=function(why){ try{ trackEvent('kakao_talk_none', why); }catch(_){} Kakao.Auth.authorize({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false }); };
   if(!ios){ Kakao.Auth.authorize(opt); return; }   // 안드: SDK 가 intent: 로 카톡을 부르고 앱이 연다(없으면 앱 화면 안 웹 로그인)
-  var orig=window.open, hid=false;
-  var onVis=function(e){ if(e.type!=='visibilitychange' || document.visibilityState==='hidden') hid=true; };
-  document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onVis); window.addEventListener('pagehide', onVis);
+  var orig=window.open, hid=false, sig='', appL=null;
+  // 🔴 2026-12-03 아이폰 앱 로그인 고침(IOS-TALK-1203): 앱 화면(WKWebView)은 카톡으로 넘어가도 visibilitychange·blur 를 안 주고 몇 초간 타이머도 돈다 → 카톡이 열렸는데도 3초 뒤 웹 로그인으로 화면을 옮겨 SDK 의 code 기다림(poller)을 끊었다(11-30~12-03 talk_none 31건 중 15건 미완료, 같은 기기 1분 뒤 재시도). 앱의 진짜 신호(appStateChange·pause)와 타이머 지연으로 「카톡으로 넘어감」을 판정한다
+  var onVis=function(e){ if(e && e.type==='visibilitychange' && document.visibilityState!=='hidden') return; hid=true; if(!sig) sig=(e&&e.type)||'x'; };
+  document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onVis); window.addEventListener('pagehide', onVis); document.addEventListener('pause', onVis);
+  try{ Capacitor.Plugins.App.addListener('appStateChange', function(st){ if(st && st.isActive===false) onVis({type:'appstate'}); }).then(function(h){ appL=h; }, function(){}); }catch(_){}
   window.open=function(u){
     window.open=orig;
     var m=/^https:\/\/talk-apps\.kakao\.com\/scheme\/([^&]+)/.exec(String(u||'')), talk='';
     try{ talk=m ? decodeURIComponent(m[1]) : ''; }catch(_){ talk=''; }
     if(talk.indexOf('kakaotalk://')!==0){ document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); web('ios_url'); return {closed:true, close:function(){}}; }
     location.href=talk;   // 앱 밖 스킴 → 카톡 실행. 이 화면은 그대로 남아 code 를 기다린다
-    setTimeout(function(){ document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); if(!hid && document.visibilityState==='visible') web('ios'); }, 3000);
+    var t0=Date.now();
+    setTimeout(function(){ var late=Date.now()-t0; if(late>4500){ hid=true; if(!sig) sig='late'; }   // 타이머가 늦게 돌았다 = 앱이 잠시 멈췄다(카톡으로 넘어감)
+      document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); document.removeEventListener('pause', onVis); try{ appL && appL.remove && appL.remove(); }catch(_){}
+      if(hid || document.visibilityState!=='visible'){ try{ trackEvent('kakao_talk_open', 'ios|'+(sig||'hidden')+'|ms='+late); }catch(_){} _kkoTalkBackWatch(web, sig==='late'); return; }   // 카톡이 열렸다 — 화면을 옮기지 않고 code 를 기다린다
+      web('ios'); }, 3500);
     return {closed:false, close:function(){}};
   };
   setTimeout(function(){ if(window.open!==orig) window.open=orig; }, 5000);
   opt.isPopup=true;
   try{ Kakao.Auth.authorize(opt); }catch(e){ window.open=orig; web('ios_err'); }
+}
+// 카톡에서 앱으로 돌아왔는데 8초 안에 로그인이 안 끝나면(그냥 돌아옴·신호 오판) 앱 화면 안 카카오 웹 로그인을 띄운다 — 손님이 안내 없이 기다리지 않게(검증자 지적, 2026-12-03)
+function _kkoTalkBackWatch(web, now){
+  var done=false, act=true, appL=null, tm=null;
+  var stop=function(){ done=true; clearTimeout(tm); try{ appL && appL.remove && appL.remove(); }catch(_){} document.removeEventListener('visibilitychange', onV); document.removeEventListener('resume', arm); window.removeEventListener('focus', arm); };
+  var arm=function(){ if(done) return; clearTimeout(tm); tm=setTimeout(function(){ if(done) return; if(!act || document.visibilityState!=='visible') return; if(/[?&]code=/.test(location.search)) return stop(); stop(); web('ios_back'); }, 8000); };
+  var onV=function(){ if(document.visibilityState==='visible') arm(); };
+  document.addEventListener('visibilitychange', onV); document.addEventListener('resume', arm); window.addEventListener('focus', arm);
+  try{ Capacitor.Plugins.App.addListener('appStateChange', function(st){ act=!!(st && st.isActive); if(act) arm(); else clearTimeout(tm); }).then(function(h){ appL=h; if(done){ try{ h.remove(); }catch(_){} } }, function(){}); }catch(_){}
+  if(now) arm();
+  setTimeout(stop, 10*60e3);   // SDK 기다림(약 10분)이 끝나면 함께 정리
 }
 function _kkoNative(){ try{ return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }catch(_){ return false; } }
 function _appBrowserLogin(){ try{ return _kkoNative() && !!(Capacitor.isPluginAvailable && Capacitor.isPluginAvailable('Browser') && Capacitor.isPluginAvailable('App')); }catch(_){ return false; } }
@@ -9210,7 +9227,7 @@ function _isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && !wind
 function _isSamsung(){ return /SamsungBrowser/i.test(navigator.userAgent); }  // 삼성 인터넷 브라우저
 function _isInApp(){ // 인스타·카톡·네이버·페북·라인 등 인앱 웹뷰
   if(window._mcCapAndroid && window._mcCapAndroid()) return false;   // 우리 안드로이드 웹뷰 앱(UA 에 「; wv)」 가 있다, 2026-10-26)
-  return /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(navigator.userAgent||'');
+  return /KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(navigator.userAgent||'');
 }
 function _isMobile(){ // 모바일/태블릿에서만 PWA 유도(모바일 퍼스트) — PC엔 안 띄움
   return _isIOS() || _isSamsung() || _isInApp() || /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini|Silk/i.test(navigator.userAgent||'');
