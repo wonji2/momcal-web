@@ -3489,7 +3489,7 @@ async function loadData() {
         return;   // 아래 buildWeekTabs·bootView 는 재시도가 끝난 뒤(성공 경로 또는 최종 실패) 한 번만
       }
       DATA = []; _loadTry=0;   // 다음 호출(다시 불러오기·bfcache·online)은 새 기회
-      try{ trackEvent(/bot|spider|crawl|slurp|facebookexternalhit|yeti//i.test(navigator.userAgent||'') ? 'data_load_fail_bot' : 'data_load_fail', String(e && e.message || '').slice(0,60)); }catch(_){}   // 스스로 로봇이라 밝힌 UA(바이두·구글 등 그리기 로봇)는 따로 센다 — 12-03 빈 화면 18건이 전부 Baiduspider-render
+      try{ trackEvent(/spider|crawl|slurp|facebookexternalhit|yeti|googlebot|bingbot|yandexbot|petalbot|applebot|ahrefsbot|semrushbot|daumoa/i.test(navigator.userAgent||'') ? 'data_load_fail_bot' : 'data_load_fail', String(e && e.message || '').slice(0,60)); }catch(_){}   // 스스로 로봇이라 밝힌 UA(바이두·구글 등 그리기 로봇)는 따로 센다 — 12-03 빈 화면 18건이 전부 Baiduspider-render
       setTimeout(function(){
         var el=document.getElementById('cardList');
         if(el && !DATA.length){   // ⚠ children 검사는 항상 거짓이었다 — bootView() 가 먼저 "없어요" 를 그린다 (2026-09-22 검증자 지적, 라이브도 같은 결함)
