@@ -3275,18 +3275,22 @@ function _ztGateHtml(kind){   // 맛보기 끝·빈 분류에 놓는 안내 카�
   const app=_ztApp();
   const msg = kind==='cat' ? (app?'이 카테고리 공구는 로그인하면 전체를 볼 수 있어요':'앱에서 전체보기')
                            : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'앱에서 전체보기');
-  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance">'+msg+'</b>'
-    + (app ? '<button class="mc-btn" type="button" onclick="ztGateLogin()">로그인</button>'
-           : _ztStoreBtns('gate')+'<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button>')
+  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'
+    + (app ? '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance">'+msg+'</b><button class="mc-btn" type="button" onclick="ztGateLogin()">로그인</button>'
+           : _ztEndInner('gate','ztGateLogin'))
     + '</div>';
 }
 function _ztStoreBtns(where){   // Google Play · App Store 단추 두 개(맨 위 앱 설치 띠와 같은 구성 — 기기를 가리지 않고 둘 다 보인다)
-  const b=(k,t,bg)=>'<a class="mc-btn" href="'+APP_STORE_URL[k]+'" target="_blank" rel="noopener" style="flex:1;width:auto;min-width:0;margin-top:0;display:flex;align-items:center;justify-content:center;text-decoration:none'+(bg?';background:'+bg:'')+'" onclick="try{trackEvent(\'zt_store_go\',\''+k+'|'+where+'\')}catch(_){}">'+t+'</a>';
-  return '<div style="display:flex;gap:8px;margin-top:16px">'+b('android','Google Play','')+b('ios','App Store','#191F28')+'</div>';
+  const b=(k,t)=>'<a class="mc-btn" href="'+APP_STORE_URL[k]+'" target="_blank" rel="noopener" style="flex:1;width:auto;min-width:0;margin-top:0;display:flex;align-items:center;justify-content:center;text-decoration:none;background:#fff;color:#191F28;border:1px solid #E5E8EB;box-sizing:border-box" onclick="try{trackEvent(\'zt_store_go\',\''+k+'|'+where+'\')}catch(_){} return mcStoreGo(\''+k+'\',event)">'+t+'</a>';
+  return '<div style="display:flex;gap:8px;margin-top:8px">'+b('android','Google Play')+b('ios','App Store')+'</div>';
+}
+function _ztEndInner(where, loginFn){   // 비로그인 끝 카드 속(공구·핫딜·검색 공통): 문구 → 로그인 → 스토어 단추 둘
+  return '<b style="display:block;font-size:14.5px;line-height:1.45;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">로그인하면 이어서 볼 수 있고,<br>앱에서는 더 편하게 전체보기 가능해요</b>'
+    + '<button class="mc-btn" type="button" style="margin-top:16px" onclick="'+loginFn+'()">로그인</button>' + _ztStoreBtns(where);
 }
 function _ztSearchNote(){ const app=_ztApp();
   if(app) return '<button class="mc-btn sub" type="button" style="margin:8px 10px 0;width:calc(100% - 20px)" onclick="ztGateLogin()">로그인하고 전체 검색</button>';
-  return '<div class="zt-gate" style="margin:12px 2px 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center"><b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em">앱에서 전체검색</b>'+_ztStoreBtns('search')+'<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="ztGateLogin()">로그인</button></div>'; }
+  return '<div class="zt-gate" style="margin:12px 2px 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'+_ztEndInner('search','ztGateLogin')+'</div>'; }
 const SUPABASE_KEY = '';   // 경유 서버가 붙인다
 
 let DATA = [];
@@ -5639,9 +5643,7 @@ function _hdLockHtml(){
   var n=Math.max(0, (+_hdTab.total||0) - _hdTab.rows.length);
   if(_ztApp()) return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">로그인하면 전체를 볼 수 있어요</b>'
     + '<button class="mc-btn" type="button" onclick="hdLockLogin()">로그인</button>';   // 앱: 로그인 안 했으면 같은 맛보기
-  return '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all">앱에서 전체보기</b>'
-    + _ztStoreBtns('hotdeal')
-    + '<button class="mc-btn sub" type="button" style="margin-top:8px" onclick="hdLockLogin()">로그인</button>';
+  return _ztEndInner('hotdeal','hdLockLogin');
 }
 function _hdTailHtml(){
   var T=_hdTab;
@@ -5673,7 +5675,7 @@ function _hdTailWatch(){
 }
 function hdLockSheet(){ try{ trackEvent('hd_lock_open',''); }catch(_){} mcSheet('hdLockSheet', _hdLockHtml()); }
 function hdLockLogin(){ try{ trackEvent('hd_lock_login',''); }catch(_){} var s=document.getElementById('hdLockSheet'); if(s) s.classList.remove('open'); setTimeout(function(){ openLoginSheet('핫딜 전체 보기', '', '', ''); }, 180); }
-function hdLockApp(){ var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||''); try{ trackEvent('hd_lock_app', ios?'ios':'android'); }catch(_){} openLink(APP_STORE_URL[ios?'ios':'android']); }
+function hdLockApp(){ var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||''); try{ trackEvent('hd_lock_app', ios?'ios':'android'); }catch(_){} if(mcStoreGo(ios?'ios':'android')) openLink(APP_STORE_URL[ios?'ios':'android']); }
 async function loadHotdeals(){ renderHotdeals(); }
 // ⚠ 테스트 전용: ?hddemo=1 일 때만 뜨는 '예시' 카드 (실제 가격 아님)
 function _hdDemo(){
@@ -7498,7 +7500,7 @@ function mcShare(){
   // 카카오 도구를 늦게 받는다 → 카톡 인앱에서 아직이면 잠깐 기다렸다가 카카오 공유창(없으면 08-20 처럼 「복사됐어요」로 빠진다, 검증자 2026-10-27)
   if(_isInApp() && !window.Kakao && !window.__shareWaited){ window.__shareWaited=1; var _n=0; var _t=setInterval(function(){ _n++; if(window.Kakao||_n>=100){ clearInterval(_t); mcShare(); window.__shareWaited=0; } },100); return; }
   var url='https://momcalendar.com/';
-  var _st=(typeof _UPD_STORE_URL!=='undefined'&&_UPD_STORE_URL)||{ios:'https://apps.apple.com/kr/app/id6826126083',android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar'};
+  var _st=(typeof _UPD_STORE_URL!=='undefined'&&_UPD_STORE_URL)||{ios:'https://apps.apple.com/kr/app/%EB%A7%98%EC%BA%98%EB%A6%B0%EB%8D%94-%EA%B3%B5%EA%B5%AC-%EC%9D%BC%EC%A0%95-%EA%B3%B5%EB%8F%99%EA%B5%AC%EB%A7%A4-%ED%95%AB%EB%94%9C/id6826126083',android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar'};
   var appUrl='https://momcalendar.com/app.html';
   var shareText='공구 핫딜 정보 공유 커뮤니티 맘캘린더\n웹 '+url+'\n아이폰 앱 '+_st.ios+'\n갤럭시 앱 '+_st.android;   // 앱 설치 링크도 같이(2026-11-16)
   var data={ title:'맘캘린더', text:shareText };
@@ -7773,7 +7775,7 @@ function isLoggedIn(){ var m=memberGet(); return !!(m && m.kakao_id && m.token);
 // 앱 강제 업데이트(웹 쪽 장치, 2026-10-27 선기획 3절 A9) — 앱 파일을 꼭 바꿔야 하는 고침이 나가면 여기 숫자만 올린다.
 //   그보다 낮은 빌드의 앱을 켠 손님에게 스토어로 가는 시트를 한 번(하루) 띄운다. 0 이면 아무 일 없음.
 const _UPD_MIN_BUILD={ ios:0, android:0 };
-const _UPD_STORE_URL={ ios:'https://apps.apple.com/kr/app/id6826126083', android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar' };
+const _UPD_STORE_URL={ ios:'https://apps.apple.com/kr/app/%EB%A7%98%EC%BA%98%EB%A6%B0%EB%8D%94-%EA%B3%B5%EA%B5%AC-%EC%9D%BC%EC%A0%95-%EA%B3%B5%EB%8F%99%EA%B5%AC%EB%A7%A4-%ED%95%AB%EB%94%9C/id6826126083', android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar' };
 setTimeout(async function(){
   try{
     if(!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
@@ -8641,7 +8643,20 @@ async function wnAllow(){
 // 실제 푸시 구독 → 서버 저장
 // ── 📲 웹 알림 → 앱에서만 (매니저님 2026-11-10: 알림은 앱에서만 가능, 웹은 로그인·찜 저장만) ──
 const WEB_PUSH_APP_ONLY=true;
-const APP_STORE_URL={ ios:'https://apps.apple.com/kr/app/id6826126083', android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar' };
+const APP_STORE_URL={ ios:'https://apps.apple.com/kr/app/%EB%A7%98%EC%BA%98%EB%A6%B0%EB%8D%94-%EA%B3%B5%EA%B5%AC-%EC%9D%BC%EC%A0%95-%EA%B3%B5%EB%8F%99%EA%B5%AC%EB%A7%A4-%ED%95%AB%EB%94%9C/id6826126083', android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar' };
+// 스토어 단추 공통(2026-12-03): 인앱 웹뷰가 스토어 웹 화면을 직접 그리다 오류 나는 것을 피한다. true 를 돌려주면 원래 링크대로 연다
+window.mcStoreGo=function(k,ev){
+  try{
+    var url=APP_STORE_URL[k], ua=navigator.userAgent||'', stop=function(){ try{ if(ev&&ev.preventDefault) ev.preventDefault(); }catch(_){} };
+    if(window._mcNative&&window._mcNative()){ stop(); openLink(url); return false; }
+    var ios=/iPhone|iPad|iPod/i.test(ua), and=/Android/i.test(ua), wv=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Barcelona|Line\/|NAVER\(inapp|; wv\)/i.test(ua);
+    if(k==='ios' && ios){ stop(); var t=Date.now(); location.href='itms-apps://apps.apple.com/kr/app/id6826126083';
+      setTimeout(function(){ var h=false; try{ h=document.hidden; }catch(_){} if(!h && Date.now()-t<4000) location.href=url; },1600); return false; }
+    if(k==='ios' && and && wv){ stop(); location.href='intent://'+url.replace(/^https:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(url)+';end'; return false; }
+    if(k==='android' && and && wv){ stop(); location.href='intent://details?id=com.wantsb.momcalendar#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url='+encodeURIComponent(url)+';end'; return false; }
+  }catch(_){}
+  return true;
+};
 // 📲 앱 다운로드 띠 (2026-11-01) — 모바일 웹에만. 앱 안·홈화면 앱(standalone)·PC 는 안 띄움. 닫기 7일(mc_appbn_next). 누르면 push_app_banner_go
 function appBnClose(){ try{ localStorage.setItem('mc_appbn_next', String(Date.now()+7*864e5)); }catch(_){} var el=document.getElementById('appBn'); if(el) el.style.display='none'; try{ trackEvent('app_banner_close',''); }catch(_){} }
 (function(){
@@ -8712,7 +8727,7 @@ function _appOnlyBell(where, force, mode){
   let el=document.getElementById('aoSheet');
   if(!el){ el=document.createElement('div'); el.id='aoSheet'; el.className='ao-sheet'; el.onclick=e=>{ if(e.target===el) el.classList.remove('open'); }; document.body.appendChild(el); }
   const ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/i.test(ua), and=/Android/i.test(ua);
-  const btn=k=>`<a class="ao-btn${k==='ios'?' i':''}" href="${APP_STORE_URL[k]}" target="_blank" rel="noopener" onclick="try{trackEvent('push_app_only_go','${k}|${where||''}')}catch(_){}">${k==='ios'?'App Store':'Google Play'}</a>`;
+  const btn=k=>`<a class="ao-btn${k==='ios'?' i':''}" href="${APP_STORE_URL[k]}" target="_blank" rel="noopener" onclick="try{trackEvent('push_app_only_go','${k}|${where||''}')}catch(_){} return mcStoreGo('${k}',event)">${k==='ios'?'App Store':'Google Play'}</a>`;
   const wish=(mode==='wish');
   el.innerHTML=`<div class="ao-box"><img class="ao-ic" src="momcal-appicon-128.png" alt=""><b class="ao-t">${wish?'찜과 알림은 앱에서 해요':'알림은 앱에서 받아요'}</b>${and?btn('android')+btn('ios'):btn('ios')+btn('android')}<button class="ao-x" type="button" onclick="document.getElementById('aoSheet').classList.remove('open')">닫기</button></div>`;
   requestAnimationFrame(()=>el.classList.add('open'));
@@ -12017,7 +12032,7 @@ var MC_REVIEW_ON=true;
   function webGuide(kw){
     var n=0; (function go(){
       if(typeof mcSheet!=='function'||typeof escHtml!=='function'){ if(++n<40) setTimeout(go,250); return; }
-      var U={ios:'https://apps.apple.com/kr/app/id6826126083',android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar'};
+      var U={ios:'https://apps.apple.com/kr/app/%EB%A7%98%EC%BA%98%EB%A6%B0%EB%8D%94-%EA%B3%B5%EA%B5%AC-%EC%9D%BC%EC%A0%95-%EA%B3%B5%EB%8F%99%EA%B5%AC%EB%A7%A4-%ED%95%AB%EB%94%9C/id6826126083',android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar'};
       var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/i.test(ua), and=/Android/i.test(ua);
       var btn=function(u,t,sub){ return '<a class="mc-btn'+(sub?' sub':'')+'" href="'+u+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px">'+t+'</a>'; };
       var h='<div><div style="font-size:18px;font-weight:800;color:#191F28">'+escHtml(kw)+' 공구 오픈 알림</div>'
@@ -13052,7 +13067,7 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   document.head.appendChild(st);
   var AP='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
   var GP='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00D7FE" d="M3.6 1.9 13.7 12 3.6 22.1Q3.1 21.7 3.1 21V3Q3.1 2.3 3.6 1.9z"/><path fill="#00F076" d="M3.6 1.9 17 8.9 13.7 12z"/><path fill="#FF3A44" d="M3.6 22.1 17 15.1 13.7 12z"/><path fill="#FFD500" d="M17 8.9 21 11.1c.7.4.7 1.4 0 1.8L17 15.1 13.7 12z"/></svg>';
-  var U=(typeof _UPD_STORE_URL!=='undefined'&&_UPD_STORE_URL)||{ios:'https://apps.apple.com/kr/app/id6826126083',android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar'};
+  var U=(typeof _UPD_STORE_URL!=='undefined'&&_UPD_STORE_URL)||{ios:'https://apps.apple.com/kr/app/%EB%A7%98%EC%BA%98%EB%A6%B0%EB%8D%94-%EA%B3%B5%EA%B5%AC-%EC%9D%BC%EC%A0%95-%EA%B3%B5%EB%8F%99%EA%B5%AC%EB%A7%A4-%ED%95%AB%EB%94%9C/id6826126083',android:'https://play.google.com/store/apps/details?id=com.wantsb.momcalendar'};
   function sheet(where){
     if(typeof _appOnlyBell==='function'){ _appOnlyBell(where||'wn', true); return; }   // 2026-11-29 사장님 「전부다 그걸로」: 앱 받기는 aoSheet 하나(mcWoSheet 화면은 안 씀)
     try{ trackEvent('web_app_only', where||''); }catch(_){}
@@ -14180,7 +14195,7 @@ window.openMcOnboard = function(){
     }
     var ua = navigator.userAgent||"", ios = /iPhone|iPad|iPod/i.test(ua), and = /Android/i.test(ua);
     var storeUrl = {
-      ios: "https://apps.apple.com/kr/app/id6826126083",
+      ios: "https://apps.apple.com/kr/app/%EB%A7%98%EC%BA%98%EB%A6%B0%EB%8D%94-%EA%B3%B5%EA%B5%AC-%EC%9D%BC%EC%A0%95-%EA%B3%B5%EB%8F%99%EA%B5%AC%EB%A7%A4-%ED%95%AB%EB%94%9C/id6826126083",
       android: "https://play.google.com/store/apps/details?id=com.wantsb.momcalendar"
     };
     var btn = function(k){ return '<a class="ao-btn' + (k==="ios"?" i":"") + '" href="' + storeUrl[k] + '" target="_blank" rel="noopener">' + (k==="ios"?"App Store":"Google Play") + '</a>'; };
