@@ -1455,8 +1455,18 @@ function doLogout(){
 
 // ── 데이터 로드 ──
 async function loadData(){
+  // 취소·내림한 공구(서버 seller_hold_ids)는 승인대기가 아니다 — 「내림」으로 표시하고 승인대기·달력에서 뺀다(2026-12-04).
+  //   목록과 동시에 부르고 2.5초 넘게 늦으면 기다리지 않는다(늦게 오면 그때 다시 그린다). 못 읽으면 예전처럼 보인다. 로그아웃시키지 않게 sellerRpc 를 안 쓴다
+  const hp=_tok ? fetch(SB+'/rest/v1/rpc/seller_hold_ids',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_token:_tok})}).then(r=>r.ok?r.json():null).catch(()=>null) : Promise.resolve(null);
   const rows=await sellerRpc('seller_list_gonggu');
   _data=Array.isArray(rows)?rows:[];
+  const mine=_data;
+  const applyHeld=hd=>{ if(!Array.isArray(hd)||!hd.length) return false; const hs=new Set(hd.map(Number)); let ch=false; mine.forEach(x=>{ if(!x.approved&&!x._held&&hs.has(Number(x.id))){ x._held=true; ch=true; } }); return ch; };
+  if(_data.some(x=>!x.approved)){
+    const hd=await Promise.race([hp, new Promise(r=>setTimeout(()=>r(undefined),2500))]);
+    if(hd===undefined) hp.then(h=>{ if(_data===mine && applyHeld(h)){ updateStats(); renderList(); buildCal(); } });
+    else applyHeld(hd);
+  }
   updateStats();
   renderList();
   buildCal();
@@ -1466,8 +1476,8 @@ function updateStats(){
   const today=new Date().toISOString().slice(0,10);
   document.getElementById('stAll').textContent=_data.length;
   document.getElementById('stAct').textContent=_data.filter(x=>x.approved&&(!x.end_date||x.end_date>=today)).length;
-  document.getElementById('stPen').textContent=_data.filter(x=>!x.approved).length;
-  document.getElementById('stDone').textContent=_data.filter(x=>x.end_date&&x.end_date<today).length;
+  document.getElementById('stPen').textContent=_data.filter(x=>!x.approved&&!x._held).length;
+  document.getElementById('stDone').textContent=_data.filter(x=>x._held||(x.end_date&&x.end_date<today)).length;
 }
 
 // ── 뷰 전환 ──
@@ -1490,7 +1500,7 @@ function setListFilter(f,btn){
 function renderList(){
   const today=new Date().toISOString().slice(0,10);
   const el=document.getElementById('gList');
-  const isDone=g=> !!(g.end_date && g.end_date<today);
+  const isDone=g=> !!(g._held || (g.end_date && g.end_date<today));   // 내린 공구는 「마감」 쪽에
   const rows=_data.filter(g=> _listFilter==='done' ? isDone(g) : !isDone(g));
   if(!rows.length){
     el.innerHTML=_listFilter==='done'
@@ -1504,9 +1514,10 @@ function renderList(){
     : ((a.open_date||'').localeCompare(b.open_date||'')||a.id-b.id));
   el.innerHTML=sorted.map(g=>{
     const exp=g.end_date&&g.end_date<today;
-    const pen=!g.approved;
-    const label=pen?'승인대기':exp?'마감':'진행중';
-    const cls=pen?'tag-pen':exp?'tag-exp':'tag-app';
+    const held=!!g._held;
+    const pen=!g.approved&&!held;
+    const label=held?'내림':pen?'승인대기':exp?'마감':'진행중';
+    const cls=held?'tag-exp':pen?'tag-pen':exp?'tag-exp':'tag-app';
     return `<div class="gc">
       <div class="tags">
         <span class="tag ${cls}">${label}</span>
@@ -1627,7 +1638,7 @@ function buildCal(){
     // 2) 이 주에 걸치는 공구를 레인(겹침 방지)에 배치
     const segs=[]; // {start:0~6, end:0~6, g}
     _data.forEach(g=>{
-      if(!g.open_date) return;
+      if(!g.open_date||g._held) return;   // 내린 공구는 달력에 안 그린다
       const o=g.open_date, e=effEnd(g);
       if(e<weekStart || o>weekEnd) return; // 이 주와 안 겹침
       // 주 내 시작/끝 칸 인덱스
