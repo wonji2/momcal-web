@@ -13974,6 +13974,8 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 .hdc-stat.av{background:#F2F4F6!important;border-color:#E5E8EB!important}
 .hdc-stat.av .l{color:#4E5968!important}
 .hdc-stat.av .v{color:#191F28!important}
+.hd5-v60{display:flex!important;align-items:center!important;gap:6px!important;margin:10px 0 0!important;padding:8px 12px!important;border-radius:10px!important;background:#FFF1F1!important;color:#E5303A!important;font-size:12.5px!important;font-weight:700!important;line-height:1.4!important;letter-spacing:-0.02em!important}
+.hd5-v60 em{font-style:normal!important;flex:none!important;padding:2px 7px!important;border-radius:100px!important;background:#E5303A!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
 .hdc-stat.lo{background:#FFF0EE!important;border-color:#FFD3CE!important}
 .hdc-stat.lo .l{color:#FF4742!important}
 .hdc-stat.lo .v{color:#FF4742!important}
@@ -14077,8 +14079,13 @@ function hdChartBox(h,pts,period){
     +'<div class="hd5-ch"><b>가격 이력</b><div class="hd5-segs">'+seg+'</div></div>'
     +'<div class="hdc-touch" id="hdcTouch" onpointerdown="hdcMove(event)" onpointermove="hdcMove(event)" onpointerup="hdcReset()" onpointercancel="hdcReset()" onpointerleave="hdcReset()">'+svg+'</div>'
     +'<div class="hd5-ax">'+ax.map(function(s){ return '<span>'+s+'</span>'; }).join('')+'</div>'
+    +hdV60(h)
     +'<div class="hd5-sum"><div class="lo"><span>최저('+period+'개월)</span><b>'+wonFmt(lo)+'</b></div><div><span>평소평균</span><b>'+(avg?wonFmt(avg):'-')+'</b></div><div><span>최고</span><b>'+wonFmt(hi)+'</b></div></div>'
     +'</div>';
+}
+function hdV60(h){
+  if(!h || !h.stats60_ok || !(+h.drop60_pct>0) || !(+h.avg60_price>0)) return '';
+  return '<div class="hd5-v60">'+(h.low60?'<em>60일 최저가</em>':'')+'<span>60일 평균 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
 }
 function hdPeriod(p){ var box=document.getElementById('hdChartBox'); if(!box||!__hd.h||!hdPerOk(__hd.pts,p)) return; box.innerHTML=hdChartBox(__hd.h,__hd.pts,p); try{ trackEvent('hd_chart_period',String(p)); }catch(_){} }
 function hdcMove(e){
