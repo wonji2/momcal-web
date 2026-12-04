@@ -1473,10 +1473,10 @@ async function loadData(){
 }
 
 function updateStats(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   document.getElementById('stAll').textContent=_data.length;
   document.getElementById('stAct').textContent=_data.filter(x=>x.approved&&(!x.end_date||x.end_date>=today)).length;
-  document.getElementById('stPen').textContent=_data.filter(x=>!x.approved&&!x._held).length;
+  document.getElementById('stPen').textContent=_data.filter(x=>!x.approved&&!x._held&&!(x.end_date&&x.end_date<today)).length;   // 내린 것·이미 끝난 것은 승인대기가 아니다
   document.getElementById('stDone').textContent=_data.filter(x=>x._held||(x.end_date&&x.end_date<today)).length;
 }
 
@@ -1498,7 +1498,7 @@ function setListFilter(f,btn){
   renderList();
 }
 function renderList(){
-  const today=new Date().toISOString().slice(0,10);
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   const el=document.getElementById('gList');
   const isDone=g=> !!(g._held || (g.end_date && g.end_date<today));   // 내린 공구는 「마감」 쪽에
   const rows=_data.filter(g=> _listFilter==='done' ? isDone(g) : !isDone(g));
@@ -1515,7 +1515,7 @@ function renderList(){
   el.innerHTML=sorted.map(g=>{
     const exp=g.end_date&&g.end_date<today;
     const held=!!g._held;
-    const pen=!g.approved&&!held;
+    const pen=!g.approved&&!held&&!exp;   // 이미 끝난 일정은 승인대기가 아니라 마감
     const label=held?'내림':pen?'승인대기':exp?'마감':'진행중';
     const cls=held?'tag-exp':pen?'tag-pen':exp?'tag-exp':'tag-app';
     return `<div class="gc">
@@ -1597,7 +1597,7 @@ function buildCal(){
   document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
   const grid=document.getElementById('calGrid');
   const days=['일','월','화','수','목','금','토'];
-  const today=new Date().toISOString().slice(0,10);
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 
   const first=new Date(y,m,1).getDay();
   const last=new Date(y,m+1,0).getDate();
@@ -1841,7 +1841,7 @@ async function parseText(){
 let _rowSeq=0;
 function addRow(preset={}){
   const id='row_'+(++_rowSeq);
-  const today=new Date().toISOString().slice(0,10);
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   const defMaj=Object.keys(CATS)[0];
   // 색 미지정 시 추가 순서대로 hue가 떨어진 색을 기본 배정 (여러 줄이 다 같은 색 되는 문제 방지)
   const idx=document.querySelectorAll('#regRows .rrow').length;
