@@ -5792,7 +5792,7 @@ function renderHotdeals(){
 }
 function _hdTopHtml(top10List, kind){
   var _tv=(kind==='view');   // 7판: 'view' = 많이 본 TOP 10
-  var _zk=({goldbox:['🚀 쿠팡 골드박스','오늘 하루 쿠팡 특가예요 · 쿠팡 파트너스 활동으로 수수료를 받을 수 있어요'],travel:['✈️ 여행 특가존','여행·레저 특가예요'],cheap:['💸 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
+  var _zk=({goldbox:['🚀 쿠팡 골드박스','쿠팡 파트너스 활동으로 수수료를 받을 수 있어요'],travel:['✈️ 여행 특가존','여행·레저 특가예요'],cheap:['💸 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
   var top10Html = '';
   if (top10List && top10List.length) {
     top10Html = '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
