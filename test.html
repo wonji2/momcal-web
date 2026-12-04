@@ -5544,7 +5544,7 @@ function _hdTabLoad(first){
     if(first) T.top=(j && Array.isArray(j.top)) ? j.top.filter(_hdShowable) : null;
     if(first){ T.vtop=(j && Array.isArray(j.top_view)) ? j.top_view.filter(_hdShowable) : null; if(T.vtop) _hdReg(T.vtop); }   // 7판: 많이 본 TOP 10(최근 7일 본 사람 수)
     if(first) _hdCatCounts(j && j.majors, j && j.all_n);
-    if(first){ T.zgb=(j && Array.isArray(j.zone_goldbox)) ? j.zone_goldbox.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://link.coupang.com/')===0; }) : null; T.ztrv=(j && Array.isArray(j.zone_travel)) ? _hdReg(j.zone_travel.filter(_hdShowable)) : null; T.zchp=(j && Array.isArray(j.zone_cheap)) ? _hdReg(j.zone_cheap.filter(_hdShowable)) : null; if(j && j.mall_n) window._hdMallN=j.mall_n; }   // 11판: 여행·가장 낮은 가격 존 · 몰 칩 건수
+    if(first){ T.zgb=(j && Array.isArray(j.zone_goldbox)) ? j.zone_goldbox.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://link.coupang.com/')===0; }) : null; T.ztrv=(j && Array.isArray(j.zone_travel)) ? _hdReg(j.zone_travel.filter(_hdShowable)) : null; T.zchp=(j && Array.isArray(j.zone_cheap)) ? _hdReg(j.zone_cheap.filter(_hdShowable)) : null; T.zku=(j && Array.isArray(j.zone_kurly)) ? j.zone_kurly.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://lounge.kurly.com/link/')===0; }) : null; if(j && j.mall_n) window._hdMallN=j.mall_n; }   // 11판: 여행·가장 낮은 가격 존 · 몰 칩 건수
     T.done=(key==='guest') || !got.length || T.off>=T.total;
     _hdReg(add); if(first && T.top) _hdReg(T.top);
     var start=T.rows.length; T.rows=T.rows.concat(add); T.busy=false; T.loaded=true;
@@ -5559,6 +5559,7 @@ function _hdCardsHtml(rows, start){
     if(idx===8 && T.topHtml) cards.push(T.topHtml);
     if(idx===16 && T.gbHtml) cards.push(T.gbHtml);   // 12판: 쿠팡 골드박스 가로 존 1개
     if(idx===24 && T.vtopHtml) cards.push(T.vtopHtml);
+    if(idx===28 && T.kuHtml) cards.push(T.kuHtml);   // 15판: 컬리 특가 가로 존
     if(idx===32 && T.trvHtml) cards.push(T.trvHtml);   // 11판: 폴센트처럼 내려도 존이 이어진다
     if(idx===40 && T.chpHtml) cards.push(T.chpHtml);
     var _ih=_infeedCfg().hEvery, _h0=_ih-1;
@@ -5582,7 +5583,7 @@ function _hdTabPaint(start){
   var el=document.getElementById('hotdealList'), T=_hdTab; if(!el) return;
   if(!T.rows.length){ el.innerHTML=emptyBox('hotdeal'); return; }
   var grid=el.querySelector('.hotdeal-grid'), tail=el.querySelector('#hdTail');
-  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); T.vtopHtml=(T.vtop && T.vtop.length>=5) ? _hdTopHtml(T.vtop,'view') : ''; T.gbHtml=(T.zgb && T.zgb.length>=5) ? _hdTopHtml(T.zgb,'goldbox') : ''; T.trvHtml=(T.ztrv && T.ztrv.length>=5) ? _hdTopHtml(T.ztrv,'travel') : ''; T.chpHtml=(T.zchp && T.zchp.length>=6) ? _hdTopHtml(T.zchp,'cheap') : ''; el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml()+'<div class="hd-aff hd3-aff">일부 링크는 제휴 활동으로 일정액의 수수료를 받습니다</div>'; }
+  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); T.vtopHtml=(T.vtop && T.vtop.length>=5) ? _hdTopHtml(T.vtop,'view') : ''; T.gbHtml=(T.zgb && T.zgb.length>=5) ? _hdTopHtml(T.zgb,'goldbox') : ''; T.kuHtml=(T.zku && T.zku.length>=5) ? _hdTopHtml(T.zku,'kurly') : ''; T.trvHtml=(T.ztrv && T.ztrv.length>=5) ? _hdTopHtml(T.ztrv,'travel') : ''; T.chpHtml=(T.zchp && T.zchp.length>=6) ? _hdTopHtml(T.zchp,'cheap') : ''; el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml()+'<div class="hd-aff hd3-aff">일부 링크는 제휴 활동으로 일정액의 수수료를 받습니다</div>'; }
   else { grid.insertAdjacentHTML('beforeend', _hdCardsHtml(T.rows.slice(start), start)); tail.outerHTML=_hdTailHtml(); }
   _hdTailWatch();
 }
@@ -5792,7 +5793,7 @@ function renderHotdeals(){
 }
 function _hdTopHtml(top10List, kind){
   var _tv=(kind==='view');   // 7판: 'view' = 많이 본 TOP 10
-  var _zk=({goldbox:['🚀 쿠팡 골드박스','쿠팡 파트너스 활동으로 수수료를 받을 수 있어요'],travel:['✈️ 여행 특가존','여행·레저 특가예요'],cheap:['💸 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
+  var _zk=({goldbox:['🚀 쿠팡 골드박스','쿠팡 파트너스 활동으로 수수료를 받을 수 있어요'],kurly:['🥬 컬리 특가',''],travel:['✈️ 여행 특가존','여행·레저 특가예요'],cheap:['💸 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
   var top10Html = '';
   if (top10List && top10List.length) {
     var _zt = _zk ? _zk[0] : _tv ? '👀 회원님들이 많이 본 핫딜' : '🏆 지금 할인율 TOP ' + top10List.length;   /* 13판: 제목만(설명 한 줄 뺌) */
@@ -5953,8 +5954,9 @@ function hdCardHtml(h,opt){
 window._hdBadImg = window._hdBadImg || {};
 function mcGbGo(el){   // 12판 골드박스: 우리 쿠팡 파트너스 주소만 연다
   var u=String((el && el.getAttribute('data-u'))||'');
-  if(u.indexOf('https://link.coupang.com/')!==0) return;
-  try{ trackEvent('gb_open', u.slice(0,120)); }catch(_){}
+  var ku=u.indexOf('https://lounge.kurly.com/link/')===0;   // 15판: 컬리 큐레이터 링크도
+  if(u.indexOf('https://link.coupang.com/')!==0 && !ku) return;
+  try{ trackEvent(ku?'ku_open':'gb_open', u.slice(0,120)); }catch(_){}
   if(typeof openLink==='function') openLink(u); else location.href=u;
 }
 function _hdShowable(h){ return !!h && /^https?:\/\//i.test(String(h.img_url||'')) && !window._hdBadImg[h.id]; }
@@ -14371,7 +14373,7 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 // 핫딜 탭 전용 2열 카드 — 통합검색 결과는 옛 hdCardHtml 그대로 쓴다(그쪽은 한 줄짜리 목록이라 2열 틀이 없다)
 // 값은 모두 옛 카드와 같은 근거: 개당가=hcUnitPrice(우리가 계산), 할인율은 개당가가 없고 ≤65% 일 때만(정가는 부풀려진 경우가 많다 — 사장님 2026-08-06),
 // 역대최저=is_lowest, 눌렀을 때 동작=시트(이력 있는 것) 또는 링크 직행 — 옛 카드와 같다
-var HD_MALL_COLOR=[[/쿠팡/,'#346AFF'],[/지마켓|G마켓|gmarket|옥션/i,'#8B95A1'],[/11번가/,'#FF0038'],[/네이버/,'#03C75A'],[/오늘의집/,'#35C5F0'],[/토스/,'#3182F6'],[/롯데/,'#E60012'],[/보리보리/,'#FF6F91']];
+var HD_MALL_COLOR=[[/쿠팡/,'#346AFF'],[/컬리/,'#5F0080'],[/지마켓|G마켓|gmarket|옥션/i,'#8B95A1'],[/11번가/,'#FF0038'],[/네이버/,'#03C75A'],[/오늘의집/,'#35C5F0'],[/토스/,'#3182F6'],[/롯데/,'#E60012'],[/보리보리/,'#FF6F91']];
 function hd4Mall(h){   // 몰 이름·색 — 쿠팡 와우(골드박스)는 서버 몰 칸 판정(coupang_wow)과 같은 조건
   var mall=String(h.mall||''), col='#4E5968';
   HD_MALL_COLOR.some(function(x){ if(x[0].test(mall)){ col=x[1]; return true; } return false; });
