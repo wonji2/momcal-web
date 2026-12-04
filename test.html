@@ -8498,8 +8498,10 @@ function sheetShownToday(){ try{ return localStorage.getItem('mc_sheet_day')===_
 function markSheetShown(){ try{ localStorage.setItem('mc_sheet_day', _dstr()); }catch(_){} }
 
 
+var _attPopLoginRet=/[?&](code|error)=/.test(location.search);
 function maybeAskAttendPop(){
   try{
+    if(_attPopLoginRet || window.__kkoAutoRet || /[?&](code|error)=/.test(location.search)) return false;
     var d=new Date(); if(d.getDate()>10) return false;
     var ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'), key='mc_att_pop_'+ym, skey='att_pop_'+ym;
     var toServer=function(){ try{ if(isLoggedIn() && !localStorage.getItem(key+'_s')) memberRpc('member_popup_mark',{p_key:skey}).then(function(r){ if(r&&r.ok) try{ localStorage.setItem(key+'_s','1'); }catch(_){} }); }catch(_){} };
@@ -8508,6 +8510,7 @@ function maybeAskAttendPop(){
     if(sheetShownToday()) return false;
     if(document.querySelector('.mc-sheet.open')) return false;
     var seenHere=function(){ try{ localStorage.setItem(key,'1'); }catch(_){} };
+    if(ym==='2026-12'){ try{ if(String(localStorage.getItem('mc_sheet_day')||'').indexOf('2026-12-')===0){ seenHere(); toServer(); return false; } }catch(_){} }
     
     
     var li=(typeof isLoggedIn==='function' && isLoggedIn());
@@ -8515,10 +8518,16 @@ function maybeAskAttendPop(){
     chk.then(function(a){
       var r=a[0], att=a[1];
       if(r && r.ok && r.seen){ seenHere(); return; }
+      if(li && !(r && r.ok)) return;
       if(att && att.ok && att.today){ var td=parseInt(String(att.today).slice(8,10),10); if((att.days||[]).indexOf(td)>=0) return; }   
       if(sheetShownToday() || document.querySelector('.mc-sheet.open') || (typeof busySheet==='function' && busySheet()) || (document.getElementById('mcAlarm')||{}).className==='open') return;
-      markSheetShown();
       var done=function(){ seenHere(); toServer(); };
+      seenHere();
+      var kept=false; try{ kept=localStorage.getItem(key)==='1'; }catch(_){}
+      if(!kept) return;
+      var show=function(){
+      if(sheetShownToday() || document.querySelector('.mc-sheet.open') || (typeof busySheet==='function' && busySheet()) || (document.getElementById('mcAlarm')||{}).className==='open') return;
+      markSheetShown();
       var el=mcSheet('attPop','<button class="ap-x" type="button" aria-label="닫기">✕</button><div class="ap-img"><img src="'+ATTEND_TIERS[2].img+'" alt=""></div><b class="mc-t ap-t">출석체크하고 '+ATTEND_TIERS[2].short+' 받자</b><button class="mc-btn" type="button">출석체크 하기</button><button class="mc-btn sub" type="button">닫기</button>');
       var close=function(){ done(); el.classList.remove('open'); };
       el.querySelector('.ap-x').onclick=close;
@@ -8526,6 +8535,9 @@ function maybeAskAttendPop(){
       el.addEventListener('click',function(e){ if(e.target===el) done(); });
       el.querySelector('.mc-btn').onclick=function(){ close(); try{ trackEvent('att_pop_go',''); }catch(_){} try{ openAttendSheet(); }catch(_){} };
       try{ trackEvent('att_pop_show',''); }catch(_){}
+      };
+      if(li){ memberRpc('member_popup_mark',{p_key:skey}).then(function(m){ if(!(m&&m.ok)) return; try{ localStorage.setItem(key+'_s','1'); }catch(_){} show(); }); }
+      else show();
     });
     return true;
   }catch(_){ return false; }
