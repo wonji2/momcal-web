@@ -243,6 +243,25 @@ body.srch-suggest #searchDrop{display:block}
 .sch-banner small{display:block;font-size:11.5px;color:#7A6A8E;margin-top:1px}
 .sch-banner .cta{margin-left:auto;font-size:12px;font-weight:700;background:#fff;color:#E8336D;border-radius:999px;padding:6px 11px;flex:none;white-space:nowrap}
 .sch-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #F0ECF4;text-decoration:none;color:inherit}
+/* 2026-12-04 B2B 2단계: 스폰서 픽(목록 맨 위 고정)·검색 상단 1자리 — 이웃셀러 보라 바탕과 섞이지 않게 흰 바탕 + 회색 AD */
+.ad-b{font-size:9px;font-weight:700;color:#8B95A1;border:1px solid #D1D6DB;border-radius:3px;padding:1px 4px;line-height:1.2;background:#fff;flex-shrink:0}
+.ad-pick{margin:0 0 6px}
+.ad-pick-lbl{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#8B95A1;letter-spacing:-.02em;margin:0 2px 4px}
+.ad-pick-c{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;border:1px solid #EDE8F3;border-radius:12px;background:#fff;text-decoration:none;color:#191F28}
+.ad-pick-c img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:#F9FAFB}
+.ad-pick-c .t{flex:1;min-width:0}
+.ad-pick-c b{display:block;font-size:13.5px;font-weight:700;line-height:1.25;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-pick-c small{display:block;font-size:10.5px;color:#8B95A1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-pick-c .go{font-size:11.5px;font-weight:700;color:#7C54C4;flex:none}
+.ad-srch{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 12px;border:1px solid #EDE8F3;border-radius:12px;background:#fff;text-decoration:none;color:#191F28}
+.ad-srch img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:#F9FAFB}
+.ad-srch .t{flex:1;min-width:0}
+.ad-srch b{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;letter-spacing:-.02em;min-width:0}
+.ad-srch b span.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ad-srch small{display:block;font-size:11px;color:#8B95A1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-srch .go{font-size:12px;font-weight:700;color:#7C54C4;flex:none}
+.ad-house{display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 2px;padding:10px 2px;border:0;border-top:1px solid #F0ECF4;background:none;font-family:inherit;font-size:12px;color:#8B95A1;text-align:left;cursor:pointer}
+.ad-house b{color:#4E5968;font-weight:700}
 .sch-row:last-child{border-bottom:0}
 .sch-row .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:none;font-size:15px}
 .sch-row .nm{font-size:14.5px;font-weight:700;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3223,6 +3242,52 @@ function effPartner(item){ return isMomcal(item) || (isPartner(item) && !demoted
 // 같은 날짜 안에서 파트너 우선
 // 예정: 맘캘린더·이웃셀러를 맨 위로(그 안은 날짜순) → 그 아래 일반은 날짜순
 // 관리자 「홈 관리」에서 고정한 상위노출 순서 {공구id: 순번}. 비어 있으면 아래 정렬이 예전과 같다
+// ── B2B 2단계(2026-12-04): 스폰서 픽(type=pick)·검색 상단 1자리(type=search) — 둘 다 banners 표 한 곳, 관리자 「배너」에서 만든다 ──
+//   성과: sponsored_ad_impression/click 에 'pick_<id>:P' · 'search_<id>:S' → 서버 ad_report_rollup 이 그대로 모아 ad-report.html 성과표가 된다(새 서버 0).
+//   (설계서는 핀을 source='pin' 로 따로 두자 했지만, 지금 핀·배너 모두 banners 한 표·한 성과표라 ad_id 머리(pick_·search_·slim_)로 가른다)
+//   스폰서 픽: link = 공구 번호면 그 공구 카드 그대로(목록에 없거나 마감이면 안 띄움 · 맘캘 공구 창과 겹치면 안 띄움 0-M), 주소면 제목·설명·사진 카드.
+//   cta = 분야(육아·식품…) — 그 분야를 고른 화면에서만. 목록마다 최대 2개. AD 표시는 끄지 못한다
+var _adPick=[], _adSearch=null, _adSeen={};
+function _adWin(x){ var now=Date.now(), f=x.show_from?new Date(x.show_from).getTime():null, u=x.show_until?new Date(x.show_until).getTime():null; return (x.stage==='test') ? (u===null||u>=now) : ((f===null||f<=now)&&(u===null||u>=now)); }
+async function _adLoad(){ try{ if(typeof window._mcBanners!=='function') return; var all=await window._mcBanners(); if(!all) return;
+  _adPick=window._mcBannersOf(all,'pick').filter(_adWin).sort(function(a,b){ return (a.sort_order||0)-(b.sort_order||0) || (b.stage==='test')-(a.stage==='test'); });
+  var sr=window._mcBannersOf(all,'search').filter(_adWin); _adSearch=sr.find(function(x){ return x.stage==='test'; })||sr[0]||null;
+  if(_adPick.length){ try{ _mcReRenderSoon(); }catch(_){} } }catch(_){} }
+function _adEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _adUrl(u){ u=String(u||'').trim(); return /^https?:\/\//i.test(u)?u:''; }
+function _adClick(aid,t){ try{ if(typeof gtag==='function') gtag('event','sponsored_ad_click',{ad_id:aid, ad_type:t, placement:t==='S'?'search':'pick'}); }catch(_){} try{ trackEvent('sponsored_ad_click', aid+':'+t); }catch(_){} }
+function _adObserve(){ try{ document.querySelectorAll('[data-adseen="0"]').forEach(function(z){ z.setAttribute('data-adseen','1'); var aid=z.getAttribute('data-ad'), t=z.getAttribute('data-adt')||'P';
+    var hit=function(){ if(_adSeen[aid]) return; _adSeen[aid]=1; try{ if(typeof gtag==='function') gtag('event','sponsored_ad_impression',{ad_id:aid, ad_type:t, placement:t==='S'?'search':'pick'}); }catch(_){} try{ trackEvent('sponsored_ad_impression', aid+':'+t); }catch(_){} };
+    if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && e.intersectionRatio>=0.5){ hit(); io.disconnect(); } }); },{threshold:0.5}); io.observe(z); } else hit(); }); }catch(_){} }
+function _adPickHtml(){
+  if(!_adPick.length || fSt==='wish' || fSearch || dayFilter) return '';
+  var out=[];
+  for(var i=0;i<_adPick.length && out.length<2;i++){
+    var b=_adPick[i], cat=String(b.cta||'').trim(), body='';
+    if(cat && cat!==fMajor) continue;
+    var gid=(String(b.link||'').match(/^\s*#?(\d{1,7})\s*$/)||[])[1];
+    if(gid){ var it=DATA.find(function(x){ return String(x.id)===gid; });
+      if(!it || isExpired(it)) continue;
+      if(!isMomcal(it) && _ownItems.some(function(o){ return o!==it && _sameProduct(it.name,o.name) && _periodOverlap(it,o); })) continue;
+      body=renderCard(it);
+    }else{ var u=_adUrl(b.link); if(!u || !b.title) continue;
+      body='<a class="ad-pick-c" href="'+_adEsc(u)+'" target="_blank" rel="noopener sponsored">'+(b.img_url?'<img src="'+_adEsc(b.img_url)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')
+        +'<span class="t"><b>'+_adEsc(b.title)+'</b>'+(b.subtitle?'<small>'+_adEsc(b.subtitle)+'</small>':'')+'</span><span class="go">보기 ›</span></a>';
+    }
+    var aid='pick_'+b.id;
+    out.push('<div class="ad-pick" data-ad="'+aid+'" data-adt="P" data-adseen="0" onclick="_adClick(\''+aid+'\',\'P\')"><div class="ad-pick-lbl"><span>스폰서 픽</span><span class="ad-b" aria-label="광고">AD</span></div>'+body+'</div>');
+  }
+  if(out.length) setTimeout(_adObserve,0);
+  return out.join('');
+}
+function _adSearchHtml(){
+  var b=_adSearch; if(!b) return ''; var u=_adUrl(b.link); if(!u || !b.title) return '';
+  var aid='search_'+b.id; setTimeout(_adObserve,0);
+  return '<a class="ad-srch" href="'+_adEsc(u)+'" target="_blank" rel="noopener sponsored" data-ad="'+aid+'" data-adt="S" data-adseen="0" onclick="_adClick(\''+aid+'\',\'S\')">'
+    +(b.img_url?'<img src="'+_adEsc(b.img_url)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')
+    +'<span class="t"><b><span class="n">'+_adEsc(b.title)+'</span><span class="ad-b" aria-label="광고">AD</span></b>'+(b.subtitle?'<small>'+_adEsc(b.subtitle)+'</small>':'')+'</span><span class="go">'+_adEsc(String(b.cta||'').trim()||'보기')+' ›</span></a>';
+}
+try{ _adLoad(); }catch(_){}
 var TOP_ORDER={};
 function _topCmp(a,b){ const x=TOP_ORDER[a.id], y=TOP_ORDER[b.id]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return x-y; }
 async function loadTopOrder(){
@@ -4262,7 +4327,7 @@ function _renderListOrig(){
   if(!arr.length || arr.length<=LIST_CHUNK || !('IntersectionObserver' in window)){
     _listKey=''; _listArr=null; _listShown=0;
     el.innerHTML=_sortChipsHtml()+(arr.length
-      ?_injectInFeedGonggu(arr.map(item=>renderCard(item)), 0, arr.length)+(_ztGuestMode?_ztGateHtml('all'):'')
+      ?_adPickHtml()+_injectInFeedGonggu(arr.map(item=>renderCard(item)), 0, arr.length)+(_ztGuestMode?_ztGateHtml('all'):'')
       :(_ztGuestMode?_ztGateHtml(fMajor!=='전체'?'cat':'all'):`<div class="empty">해당하는 공구가 없어요 🙅</div>`));
     return;
   }
@@ -4271,7 +4336,7 @@ function _renderListOrig(){
   const keep=(key===_prevKey)?Math.max(LIST_CHUNK,_listShown):LIST_CHUNK;
   const n=Math.min(arr.length,keep);
   _listKey=key; _listArr=arr; _listShown=n;
-  el.innerHTML=_sortChipsHtml()+_injectInFeedGonggu(arr.slice(0,n).map(item=>renderCard(item)), 0, arr.length)+(n<arr.length?'<div id="cardMore" aria-hidden="true" style="height:1px"></div>':'');
+  el.innerHTML=_sortChipsHtml()+_adPickHtml()+_injectInFeedGonggu(arr.slice(0,n).map(item=>renderCard(item)), 0, arr.length)+(n<arr.length?'<div id="cardMore" aria-hidden="true" style="height:1px"></div>':'');
   if(n>=arr.length) return;   // 이미 다 그렸으면 감시자 없음
   const m=document.getElementById('cardMore');
   _listIO=new IntersectionObserver(function(es){ if(_gen!==_listGen) return; if(es.some(e=>e.isIntersecting)) _listMore(_gen); },{rootMargin:'2000px 0px'});
@@ -9036,8 +9101,8 @@ async function renderSearchDrop(){
         <div class="recent-chips">${rec.map((q,i)=>
           `<div class="recent-chip" onclick="pickRecentQ(${i})">${_escH(q)} <span class="x" onclick="event.stopPropagation();delRecentQ(${i})">✕</span></div>`).join('')}</div></div>`
     : ``;
-  el.innerHTML = recHtml + `<div class="sdrop-sec"><div class="sdrop-head"><h4>🔥 지금 뜨는 검색어</h4></div>
-    <div class="rank-list" id="trendList"><div class="sdrop-empty">불러오는 중...</div></div></div>` + ((_hotTags||[]).length>=3?`<div class="sdrop-sec"><div class="sdrop-head"><h4>이런 공구 찾으세요?</h4></div><div class="sdrop-tags">${_hotTags.map(m=>`<button class="sdrop-tag" data-m="${_escH(m)}" onclick="runSearch(this.dataset.m)"><b>#</b>${_escH(m)}</button>`).join('')}</div></div>`:'') + (typeof schChannelsHtml==='function'?`<div class="sdrop-sec">${schChannelsHtml()}</div>`:'');
+  el.innerHTML = _adSearchHtml() + recHtml + `<div class="sdrop-sec"><div class="sdrop-head"><h4>🔥 지금 뜨는 검색어</h4></div>
+    <div class="rank-list" id="trendList"><div class="sdrop-empty">불러오는 중...</div></div></div>` + ((_hotTags||[]).length>=3?`<div class="sdrop-sec"><div class="sdrop-head"><h4>이런 공구 찾으세요?</h4></div><div class="sdrop-tags">${_hotTags.map(m=>`<button class="sdrop-tag" data-m="${_escH(m)}" onclick="runSearch(this.dataset.m)"><b>#</b>${_escH(m)}</button>`).join('')}</div></div>`:'') + (typeof schChannelsHtml==='function'?`<div class="sdrop-sec">${schChannelsHtml()}${_adSearch?'':'<button type="button" class="ad-house" onclick="try{trackEvent(\'ad_house_click\',\'search\')}catch(_){}openPartnerModal(2)"><span class="ad-b">AD</span><span><b>이 자리 광고 문의</b> · 검색하는 손님에게 가장 먼저 보여요</span></button>'}</div>`:'');
   const list=await loadTrendingQ();
   const tl=document.getElementById('trendList'); if(!tl) return;   // 그 사이 화면이 바뀌었으면 버림
   tl.innerHTML = list.length
