@@ -10315,7 +10315,8 @@ function trackEvent(type,data=''){
 function trackHd(what,id){
   try{
     const h=_hdFind(id)||{};
-    trackEvent('hotdeal_'+what, JSON.stringify({id:id, s:h.mall||'', n:(h.title||'').slice(0,40), p:h.price||0}));
+    var _d=''; try{ _d=String(deviceId()).slice(0,40); }catch(_){}
+    trackEvent('hotdeal_'+what, JSON.stringify({id:id, s:h.mall||'', n:(h.title||'').slice(0,40), p:h.price||0, d:_d}));
   }catch(e){ try{ trackEvent('hotdeal_'+what, JSON.stringify({id:id})); }catch(_){} }
 }
 function trackCard(id){
