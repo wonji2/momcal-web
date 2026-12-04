@@ -2801,6 +2801,7 @@ window.slimAdClick=function(id){
     </div>
     <div class="hd3-bar hd5-bar" id="hdBar2">
       <button type="button" class="hd3-btn hd5-cap hd6-fbtn" id="hdFiltBtn" aria-label="필터" onclick="hdFiltSheet()"><svg class="hd6-fun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5h17l-6.6 7.6v5.6l-3.8 1.8v-7.4z"/></svg><span class="hd3-n" id="hdFiltN" hidden></span></button>
+      <button type="button" class="hd3-btn hd5-cap hd3-cp" id="hdCpBtn" onclick="hdToggleCoupang()" aria-pressed="false">🚀 쿠팡와우</button>
       <button type="button" class="hd3-btn hd5-cap hd3-low" id="hdLowBtn" onclick="hdToggleLowest()" aria-pressed="false">🔥 최저가</button>
       <button type="button" class="hd3-btn hd5-cap hd5-sort" id="hdSortBtn" onclick="hdFiltSheet()"><span id="hdSortLabel">최신순</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
@@ -5582,7 +5583,7 @@ var HD_BANDS=[['-','전체'],['0-10000','1만원 ↓'],['10000-30000','1~3만원
 var _hdFp=null, _hdFpT=0, _hdFpSeq=0;   
 function _hdSortName(k){ return HD_SORT_SHORT[k]||'최신순'; }
 function _hdSortPaint(){ var lbl=document.getElementById('hdSortLabel'); if(lbl) lbl.textContent=_hdSortName(_hdCurrentSort); }
-function _hdCpOn(S){ S=S||window._selectedMalls; return !!S && S.size===2 && S.has('coupang_wow') && S.has('coupang'); }   
+function _hdCpOn(S){ S=S||window._selectedMalls; return !!S && S.size===1 && S.has('coupang_wow'); }   
 function _hdFiltN(){ var n=0; if(window._selectedMalls && !_selectedMalls.has('all') && !_hdCpOn()) n+=_selectedMalls.size; if((_hdBand||'-')!=='-' || _hdMin || _hdMax) n++; return n; }
 function _hdFiltPaint(){
   var n=_hdFiltN(), b=document.getElementById('hdFiltN'), btn=document.getElementById('hdFiltBtn');
@@ -5593,7 +5594,7 @@ function _hdFiltPaint(){
 }
 window.hdToggleCoupang = function(){
   if(_hdGuest()){ hdLockSheet(); return; }
-  window._selectedMalls = _hdCpOn() ? new Set(['all']) : new Set(['coupang_wow','coupang']);
+  window._selectedMalls = _hdCpOn() ? new Set(['all']) : new Set(['coupang_wow']);
   try{ trackEvent('hd_coupang', _hdCpOn()?'on':'off'); }catch(_){}
   renderHotdeals();
 };
@@ -12722,12 +12723,11 @@ window.mcbSend=async function(){
 function hdDemandMore(){ var b=document.getElementById('hdLowBtn'); if(b && b.getAttribute('aria-pressed')!=='true' && typeof hdToggleLowest==='function') hdToggleLowest(); var t=document.querySelector('.hd3-bar'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
 async function paintDemand(){
   var box=$('hdDemand'); if(!box) return;
-  if(!BOT_ON || _hdGuest()){ box.innerHTML=''; return; }
+  if(!BOT_ON){ box.innerHTML=''; return; }
   var terms=[]; try{ terms=(await loadTrendingQ()).map(norm).filter(function(t){ return t.length>=2; }); }catch(_){}
   var url='hotdeal-demand?p_terms='+encodeURIComponent(terms.join(','))+'&p_ess='+encodeURIComponent(ESS.join(','));
   var pick=[];
   try{ if(paintDemand._u===url && paintDemand._p) pick=paintDemand._p; else { pick=await _hdGet(url); paintDemand._u=url; paintDemand._p=pick; } }catch(_){ pick=[]; }
-  if(_hdGuest()){ box.innerHTML=''; return; }
   pick=_hdReg((Array.isArray(pick)?pick:[]).filter(function(h){ return _hdShowable(h); }));
   if(pick.length<2){ box.innerHTML=''; return; }
   function hddBadge(h){    
@@ -14305,8 +14305,8 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 .hd5-sum span{display:block;font-size:11.5px;color:#6B7280;white-space:nowrap}
 .hd5-sum b{display:block;font-size:15px;font-weight:800;color:#111827;margin-top:2px}
 .hd5-sum .lo span,.hd5-sum .lo b{color:#10B981}
-#hdCategoryChips .c-chip{border:0!important;background:transparent!important;color:#6B7280!important;font-weight:600!important;height:32px!important;padding:0 12px!important}
-#hdCategoryChips .c-chip.on{background:#111827!important;color:#fff!important;border-radius:100px!important}
+#hdCategoryChips .c-chip{border:1px solid #E5E8EB!important;background:#fff!important;color:#4E5968!important;font-weight:600!important;height:32px!important;padding:0 12px!important;border-radius:100px!important}
+#hdCategoryChips .c-chip.on{background:#111827!important;color:#fff!important;border-color:#111827!important;border-radius:100px!important}
 #hdCategoryChips .c-chip .cc-n{opacity:.75;color:inherit}
 .hd5-bar{gap:6px;margin:4px 0 12px}
 .hd5-cap{height:33px;padding:0 12px;border:1px solid #E5E7EB;background:#fff;color:#374151;font-size:12.5px}
