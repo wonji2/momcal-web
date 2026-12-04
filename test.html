@@ -5795,11 +5795,12 @@ function _hdTopHtml(top10List, kind){
   var _zk=({goldbox:['🚀 쿠팡 골드박스','쿠팡 파트너스 활동으로 수수료를 받을 수 있어요'],travel:['✈️ 여행 특가존','여행·레저 특가예요'],cheap:['💸 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
   var top10Html = '';
   if (top10List && top10List.length) {
-    top10Html = '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
-      + '<div style="margin-bottom: 10px; padding: 0 2px;">'
-        + '<div style="font-size: 15px; font-weight: 800; color: #191F28; letter-spacing: -0.3px;">' + (_zk ? _zk[0] : _tv ? '👀 회원님들이 많이 본 핫딜' : '🏆 지금 할인율 TOP ' + top10List.length) + '</div>'
-        + '<div style="font-size: 11.5px; color: #7858A6; margin-top: 2px;">' + (_zk ? _zk[1] : _tv ? '최근 7일 많이 열어 본 순서예요' : '지금 할인 폭이 가장 큰 특가예요') + '</div>'
-      + '</div>'
+    var _zt = _zk ? _zk[0] : _tv ? '👀 회원님들이 많이 본 핫딜' : '🏆 지금 할인율 TOP ' + top10List.length;   /* 13판: 제목만(설명 한 줄 뺌) */
+    top10Html = (kind === 'demand'
+        ? '<div class="hd-top10-container hd-zone-white" style="margin: 0 0 6px; background: #fff; padding: 0 0 4px; box-sizing: border-box;">'   /* 13판: 맨 위 존은 라이브처럼 흰 바탕 */
+          + '<div class="sec-header"><div class="sec-title-wrap"><h2 class="sec-title">' + _zt + '</h2></div></div>'
+        : '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
+          + '<div style="margin-bottom: 10px; padding: 0 2px;"><div style="font-size: 15px; font-weight: 800; color: #191F28; letter-spacing: -0.3px;">' + _zt + '</div></div>')
       + '<div class="hd-top-carousel" style="padding-bottom: 4px;">'
       + top10List.map(function(h, idx){
           var mall = (h.mall||'');
