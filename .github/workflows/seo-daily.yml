@@ -168,6 +168,7 @@ jobs:
           git config user.name  "momcal-bot"
           git config user.email "noreply@momcalendar.com"
           git add g p s m d c gg sitemap.xml sitemap-main.xml sitemap-brand.xml sitemap-product.xml sitemap-seller.xml sitemap-gonggu.xml robots.txt
+          git add -A -- sitemap-drain.xml 2>/dev/null || true   # 2026-12-04: 임시 사이트맵(DrainUntil 까지만 있고 그 뒤 빌드가 지운다 — 지운 것도 올린다)
           if [ -f rss.xml ]; then git add rss.xml; fi
           grep -v '^tools/' tools/seo/generated.txt > "$RUNNER_TEMP/gen_pub.txt" || true
           git add --pathspec-from-file="$RUNNER_TEMP/gen_pub.txt"
