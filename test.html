@@ -5791,7 +5791,7 @@ function renderHotdeals(){
 }
 function _hdTopHtml(top10List, kind){
   var _tv=(kind==='view');   // 7판: 'view' = 많이 본 TOP 10
-  var _zk=({travel:['✈️ 여행 특가존','놀이공원·리조트·입장권 특가예요'],cheap:['🪙 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
+  var _zk=({travel:['✈️ 여행 특가존','여행·레저 특가예요'],cheap:['💸 가장 낮은 가격','지금 핫딜 중 가장 싼 순서예요'],demand:['🛒 회원님들이 찾는 특가','검색이 많은 품목·생필품 특가예요']})[kind]||null, _rk=!_zk;   /* 11판: 존 제목 · 순위 배지는 TOP·많이 본 만 */
   var top10Html = '';
   if (top10List && top10List.length) {
     top10Html = '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
@@ -14359,7 +14359,7 @@ function hd4Mall(h){   // 몰 이름·색 — 쿠팡 와우(골드박스)는 서
   if(/쿠팡/.test(mall) && /와우/.test(h.title||'')) return {txt:'🚀 쿠팡(와우)', col:'#00A650'};
   return {txt:mall, col:col};
 }
-function hd4Rate(h){ var pb=+h.price_before||0, av=+h.avg90_price||0, r=0; if(+h.discount_rate>0) r=Math.round(+h.discount_rate); else if(pb>+h.price && +h.price>0) r=Math.round((pb-h.price)/pb*100); else if(av>+h.price && +h.price>0) r=Math.round((av-h.price)/av*100); return (r>0 && r<=90)?r:0; }   /* 11판: 정가가 없으면 6개월 평균가(실측) 대비 */
+function hd4Rate(h){ var pb=+h.price_before||0, av=+h.avg90_price||0, r=0; if(+h.discount_rate>0) r=Math.round(+h.discount_rate); else if(pb>+h.price && +h.price>0) r=Math.round((pb-h.price)/pb*100); else if(av>+h.price && +h.price>0 && !h.pending_reason && h.badge_kind) r=Math.round((av-h.price)/av*100); return (r>0 && r<=90)?r:0; }   /* 11판: 정가가 없으면 6개월 평균가(실측) 대비 — 판정기가 판단을 낸 행(보류 사유 없음)만 */
 function hd4Sub(h){ var pb=+h.price_before||0, u=hd2Unit(h), a=[]; if(pb>+h.price) a.push('<s>'+wonFmt(pb)+'</s>'); if(u) a.push('<span>'+u+'</span>'); return a.join('<i class="hd4-dot">·</i>'); }
 function hd3Badge(h){   // 배지 1개 · 판정기(badge_kind)·근거 칸이 있을 때만 — 판정은 6개월(180일) 기준(2026-12-04)
   var note=h.tag||h.note, p=0;
