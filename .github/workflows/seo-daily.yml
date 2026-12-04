@@ -81,9 +81,6 @@ jobs:
         with:
           path: |
             tools/seo/gg_window.txt
-            tools/seo/gg_keep_index.txt
-            tools/seo/p_keep_index.txt
-            tools/seo/g_keep_index.txt
             tools/seo/g_noindex.txt
           key: seo-state-${{ github.run_id }}
           restore-keys: |
@@ -97,29 +94,8 @@ jobs:
           restore-keys: |
             seo-cap-
 
-      - name: gg 색인 지킴 명단
-        continue-on-error: true
-        run: node tools/seo/gg_keep_index.mjs
-        env:
-          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
-          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
-          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
-
-      - name: p 색인 지킴 명단
-        continue-on-error: true
-        run: node tools/seo/p_keep_index.mjs
-        env:
-          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
-          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
-          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
-
-      - name: g 색인 지킴 명단
-        continue-on-error: true
-        run: node tools/seo/g_keep_index.mjs
-        env:
-          GSC_CLIENT_ID: ${{ secrets.GSC_CLIENT_ID }}
-          GSC_CLIENT_SECRET: ${{ secrets.GSC_CLIENT_SECRET }}
-          GSC_REFRESH_TOKEN: ${{ secrets.GSC_REFRESH_TOKEN }}
+      # 지킴 명단(g·p·s·gg)과 노출 순위표는 비공개 momcal-code 의 seo-keep.yml(04:40 KST)이 서치콘솔로 만들어 site-ci 에 커밋한다.
+      # 서치콘솔 열쇠는 공개 저장소에 두지 않는다(사장님 2026-12-04). 여기선 위 「비공개 코드 펼치기」로 받은 명단을 그대로 쓴다.
 
       - name: 페이지 생성
         shell: pwsh
