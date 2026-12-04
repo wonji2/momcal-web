@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       code_ref:
-        description: '비공개 코드(site-ci) 브랜치 — 비우면 main. main 이 아니면 연습 실행만 된다(커밋·상태 캐시 저장 안 함)'
+        description: '비공개 코드(비공개 코드) 브랜치 — 비우면 main. main 이 아니면 연습 실행만 된다(커밋·상태 캐시 저장 안 함)'
         type: string
         default: ''
       once:
@@ -37,19 +37,34 @@ jobs:
         with:
           fetch-depth: 120
           sparse-checkout: tools/seo
-      - name: 비공개 코드 받기 (site-ci)
+      - name: 비공개 코드 받기 (momcal-code 루트)
         uses: actions/checkout@v4
         continue-on-error: true
         with:
           repository: wonji2/momcal-code
           token: ${{ secrets.MOMCAL_CODE_TOKEN }}
           path: _code
-          sparse-checkout: site-ci
+          sparse-checkout: |   # 옛 비공개 코드 사본이 가졌던 범위 그대로(루트의 CLAUDE.md·scratchpad·orders·supabase 나머지는 안 받는다)
+            /tools/
+            /scripts/
+            /ios-app/
+            /android-app/
+            /.maestro/
+            /daily/cardnews/queue.json
+            /data/offline_sales_aff.json
+            /supabase/functions/sale-collect/
+            /supabase/sql/admin_search_terms_226.sql
+            /supabase/sql/admin_seo_rank_229.sql
+            /supabase/sql/naver_login_watch_228.sql
+            /supabase/sql/seo_steps_227.sql
+            !*.bak
+            !**/.env*
+          sparse-checkout-cone-mode: false
       - name: 비공개 코드 펼치기 (없는 파일만)
         run: |
-          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          if [ -f _code/tools/hooks/pre-commit ]; then CODE_SHA=$(git -C _code rev-parse --short HEAD); for x in CLAUDE.md STATUS.md PLAYBOOK.md scratchpad orders docs; do if [ -e "_code/$x" ]; then echo "::error::비공개 루트 파일($x)이 받아졌다 — 공개 작업 폴더에 섞이지 않게 멈춘다"; exit 1; fi; done; rm -rf _code/.git; cp -a -n _code/. . 2>/dev/null || true; echo "비공개 코드 펼침 $CODE_SHA"; HBK='${{ secrets.SUPABASE_SERVICE_KEY }}'; curl -s -m 10 -X POST "https://hycaqsqeogjtbscmzrtm.supabase.co/rest/v1/ops_status" -H "apikey: $HBK" -H "Authorization: Bearer $HBK" -H "Content-Type: application/json" -H "Prefer: resolution=merge-duplicates,return=minimal" -d "{\"id\":\"ci-checkout:${GITHUB_REPOSITORY#*/}/$(basename "${GITHUB_WORKFLOW_REF%@*}" .yml)/${GITHUB_JOB}\",\"payload\":{\"code\":\"$CODE_SHA\",\"run\":\"$GITHUB_RUN_ID\"},\"updated_at\":\"$(date -u +%FT%TZ)\"}" >/dev/null || true; else echo "::error::비공개 코드를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
           rm -rf _code
-          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ /daily/_alert.txt /daily/alert.json /daily/search_terms.json /data/offline_sales_aff.json /daily/cardnews/queue.json >> .git/info/exclude
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ /supabase/ /CLAUDE.md /STATUS.md /PLAYBOOK.md /scratchpad/ /orders/ /docs/ /daily/_alert.txt /daily/alert.json /daily/search_terms.json /data/offline_sales_aff.json /daily/cardnews/queue.json >> .git/info/exclude
           mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
       - id: c
         run: |
@@ -65,20 +80,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 비공개 코드 받기 (site-ci)
+      - name: 비공개 코드 받기 (momcal-code 루트)
         uses: actions/checkout@v4
         continue-on-error: true
         with:
           repository: wonji2/momcal-code
           token: ${{ secrets.MOMCAL_CODE_TOKEN }}
           path: _code
-          sparse-checkout: site-ci
+          sparse-checkout: |   # 옛 비공개 코드 사본이 가졌던 범위 그대로(루트의 CLAUDE.md·scratchpad·orders·supabase 나머지는 안 받는다)
+            /tools/
+            /scripts/
+            /ios-app/
+            /android-app/
+            /.maestro/
+            /daily/cardnews/queue.json
+            /data/offline_sales_aff.json
+            /supabase/functions/sale-collect/
+            /supabase/sql/admin_search_terms_226.sql
+            /supabase/sql/admin_seo_rank_229.sql
+            /supabase/sql/naver_login_watch_228.sql
+            /supabase/sql/seo_steps_227.sql
+            !*.bak
+            !**/.env*
+          sparse-checkout-cone-mode: false
           ref: ${{ github.event.inputs.code_ref || 'main' }}
       - name: 비공개 코드 펼치기 (없는 파일만)
         run: |
-          if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
+          if [ -f _code/tools/hooks/pre-commit ]; then CODE_SHA=$(git -C _code rev-parse --short HEAD); for x in CLAUDE.md STATUS.md PLAYBOOK.md scratchpad orders docs; do if [ -e "_code/$x" ]; then echo "::error::비공개 루트 파일($x)이 받아졌다 — 공개 작업 폴더에 섞이지 않게 멈춘다"; exit 1; fi; done; rm -rf _code/.git; cp -a -n _code/. . 2>/dev/null || true; echo "비공개 코드 펼침 $CODE_SHA"; HBK='${{ secrets.SUPABASE_SERVICE_KEY }}'; curl -s -m 10 -X POST "https://hycaqsqeogjtbscmzrtm.supabase.co/rest/v1/ops_status" -H "apikey: $HBK" -H "Authorization: Bearer $HBK" -H "Content-Type: application/json" -H "Prefer: resolution=merge-duplicates,return=minimal" -d "{\"id\":\"ci-checkout:${GITHUB_REPOSITORY#*/}/$(basename "${GITHUB_WORKFLOW_REF%@*}" .yml)/${GITHUB_JOB}\",\"payload\":{\"code\":\"$CODE_SHA\",\"run\":\"$GITHUB_RUN_ID\"},\"updated_at\":\"$(date -u +%FT%TZ)\"}" >/dev/null || true; else echo "::error::비공개 코드를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
           rm -rf _code
-          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ /daily/_alert.txt /daily/alert.json /daily/search_terms.json /data/offline_sales_aff.json /daily/cardnews/queue.json >> .git/info/exclude
+          printf '%s\n' /tools/ /scripts/ /ios-app/ /android-app/ /.maestro/ /_code/ /supabase/ /CLAUDE.md /STATUS.md /PLAYBOOK.md /scratchpad/ /orders/ /docs/ /daily/_alert.txt /daily/alert.json /daily/search_terms.json /data/offline_sales_aff.json /daily/cardnews/queue.json >> .git/info/exclude
           mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
 
       - name: 생성 상태 파일 받기
@@ -111,7 +141,7 @@ jobs:
           restore-keys: |
             seo-cap-
 
-      # 지킴 명단(g·p·s·gg)과 노출 순위표는 비공개 momcal-code 의 seo-keep.yml(04:40 KST)이 서치콘솔로 만들어 site-ci 에 커밋한다.
+      # 지킴 명단(g·p·s·gg)과 노출 순위표는 비공개 momcal-code 의 seo-keep.yml(04:40 KST)이 서치콘솔로 만들어 비공개 코드 에 커밋한다.
       # 서치콘솔 열쇠는 공개 저장소에 두지 않는다(사장님 2026-12-04). 여기선 위 「비공개 코드 펼치기」로 받은 명단을 그대로 쓴다.
 
       - name: 페이지 생성
@@ -139,7 +169,7 @@ jobs:
 
       - name: 들어오는 링크 실측 (막지 않음)
         continue-on-error: true
-        run: if [ -f tools/seo/inbound_check.mjs ]; then node tools/seo/inbound_check.mjs; else echo '실측 도구 없음(이 판 site-ci)'; fi
+        run: if [ -f tools/seo/inbound_check.mjs ]; then node tools/seo/inbound_check.mjs; else echo '실측 도구 없음(이 판 비공개 코드)'; fi
 
       - name: 브랜치 연습 견본 (루트 페이지 몇 장)
         if: ${{ github.event.inputs.code_ref != '' && github.event.inputs.code_ref != 'main' && github.event.inputs.code_ref != null }}
