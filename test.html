@@ -5540,7 +5540,7 @@ function _hdTabLoad(first){
     var add=got.filter(function(h){ if(!_hdShowable(h) || T.seen[h.id]) return false; T.seen[h.id]=1; return true; });   // 쪽 경계에서 겹친 행은 id 로 한 번 더 거른다
     T.off=off+got.length; T.total=+(j && j.total)||0;
     if(first) T.top=(j && Array.isArray(j.top)) ? j.top.filter(_hdShowable) : null;
-    if(first) _hdCatCounts(j && j.majors);
+    if(first) _hdCatCounts(j && j.majors, j && j.all_n);
     T.done=(key==='guest') || !got.length || T.off>=T.total;
     _hdReg(add); if(first && T.top) _hdReg(T.top);
     var start=T.rows.length; T.rows=T.rows.concat(add); T.busy=false; T.loaded=true;
@@ -5727,8 +5727,9 @@ window.setHdCategory = function(cat){
   document.querySelectorAll('#hdCategoryChips .c-chip').forEach(function(btn){ btn.classList.toggle('on', btn.dataset.cat===_hdCurrentCat); });
   renderHotdeals();
 };
-function _hdCatCounts(list){
+function _hdCatCounts(list, alln){
   var m={}, tot=0; (Array.isArray(list)?list:[]).forEach(function(x){ if(x&&x.major){ m[x.major]=+x.n||0; tot+=+x.n||0; } });
+  if(alln!=null && +alln>=tot) tot=+alln;   // 서버가 준 전체 건수(분류 없는 딜 포함)
   document.querySelectorAll('#hdCategoryChips .c-chip').forEach(function(b){
     var c=b.dataset.cat, n=c==='all'?tot:(m[c]||0), sp=b.querySelector('.cc-n');
     if(!list){ if(sp) sp.remove(); return; }
@@ -6136,7 +6137,7 @@ async function openHdSheet(id){
     </div>
     ${_rs?`<div class="hd4-note">${+_rs.day.slice(5,7)}/${+_rs.day.slice(8,10)} 기록 가격은 <b>${wonFmt(_rs.price)}</b>이에요</div>`:''}
     ${(pts && pts.length) ? `<div id="hdChartBox">${hdChartBox(h,pts,0)}</div>`
-      : (h.has_key||h.has_chart) ? `<div class="hd4-wait"><div><b>📈 가격 기록 쌓는 중...</b><span>조금만 기다리면 최저가를 알려드려요</span></div><i>이력없음</i></div>` : ''}`;
+      : (h.has_key||h.has_chart||/^(롯데온|지마켓|옥션|오늘의집|11번가|쿠팡|토스쇼핑|SSG)$/.test(h.mall||"")) ? `<div class="hd4-wait"><div><b>📈 가격 기록 쌓는 중...</b><span>조금만 기다리면 최저가를 알려드려요</span></div><i>이력없음</i></div>` : ''}`;
   const _foot=document.getElementById('hdSheetFoot');
   if(_foot) _foot.innerHTML=`<a class="hd5-buy" href="${escHtml(window._mcHop(_httpOnly(_safe)||'#'))}" target="_blank" rel="noopener noreferrer" onclick="trackHd(&quot;go&quot;,${+h.id||0});closeHdSheet()">${_mallName?escHtml(_mallName)+'에서 '+_lowBuy+'사기':(_lowBuy?'최저가로 사기':'구매하러 가기')} →</a><div class="hd5-aff">${_aff}</div>`;
 }
