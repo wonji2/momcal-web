@@ -5468,7 +5468,7 @@ const HD_LIST_URL='hotdeal-list';
 window._hdById=window._hdById||{};
 let _hdTab={key:null,rows:[],seen:{},total:0,top:null,off:0,done:false,busy:false,loaded:false,promo:0,topHtml:''};
 let _hdAllP=null;
-function _hdReg(rows){ (rows||[]).forEach(function(h){ if(h&&h.id!=null) window._hdById[h.id]=h; }); return rows||[]; }
+function _hdReg(rows){ (rows||[]).forEach(function(h){ if(h&&h.id!=null){ var o=window._hdById[h.id]; window._hdById[h.id]=(o&&o!==h)?Object.assign({},o,h):h; } }); return rows||[]; }
 function _hdFind(id){ return window._hdById[id] || (_hotdealData||[]).find(function(x){ return x.id===id; }) || null; }
 function _hdGuest(){ try{ return !isLoggedIn() || _ztHdPrev; }catch(_){ return false; } }   
 function _hdGet(path){ return _ztFetch(MC_PUB+'/'+path).then(function(r){ if(_ztTok() && r.headers.get('x-momcal-tier')==='preview' && !_ztHdPrev){ _ztHdPrev=true; setTimeout(function(){ _ztHdPrev=false; }, 60000); }   
