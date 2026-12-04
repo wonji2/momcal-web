@@ -11,6 +11,10 @@ on:
         description: '커밋하지 않고 생성·검증만 한다'
         type: boolean
         default: false
+      code_ref:
+        description: '비공개 코드(site-ci) 브랜치 — 비우면 main. main 이 아니면 연습 실행만 된다(커밋·상태 캐시 저장 안 함)'
+        type: string
+        default: ''
       once:
         description: '오늘 자동 갱신 커밋이 이미 있으면 건너뛴다(서버 pg_cron seo-daily-kick 이 이렇게 부른다)'
         type: boolean
@@ -69,6 +73,7 @@ jobs:
           token: ${{ secrets.MOMCAL_CODE_TOKEN }}
           path: _code
           sparse-checkout: site-ci
+          ref: ${{ github.event.inputs.code_ref || 'main' }}
       - name: 비공개 코드 펼치기 (없는 파일만)
         run: |
           if [ -d _code/site-ci ]; then cp -a -n _code/site-ci/. . 2>/dev/null || true; echo "site-ci 펼침"; else echo "::error::site-ci 를 못 받았다(MOMCAL_CODE_TOKEN 확인). 공개 저장소에는 도구가 없어 여기서 멈춘다"; exit 1; fi
@@ -77,7 +82,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mchooks" && cp tools/hooks/pre-commit tools/hooks/allow.regex "$RUNNER_TEMP/mchooks/" && chmod +x "$RUNNER_TEMP/mchooks/pre-commit" && git config core.hooksPath "$RUNNER_TEMP/mchooks"
 
       - name: 생성 상태 파일 받기
+        if: ${{ github.event.inputs.code_ref == '' || github.event.inputs.code_ref == 'main' || github.event.inputs.code_ref == null }}
         uses: actions/cache@v4
+        with:
+          path: |
+            tools/seo/gg_window.txt
+            tools/seo/g_noindex.txt
+          key: seo-state-${{ github.run_id }}
+          restore-keys: |
+            seo-state-
+
+      - name: 생성 상태 파일 받기 (브랜치 연습 — 받기만, 저장 안 함)
+        if: ${{ github.event.inputs.code_ref != '' && github.event.inputs.code_ref != 'main' && github.event.inputs.code_ref != null }}
+        uses: actions/cache/restore@v4
         with:
           path: |
             tools/seo/gg_window.txt
@@ -120,8 +137,29 @@ jobs:
             exit 1
           }
 
+      - name: 들어오는 링크 실측 (막지 않음)
+        continue-on-error: true
+        run: if [ -f tools/seo/inbound_check.mjs ]; then node tools/seo/inbound_check.mjs; else echo '실측 도구 없음(이 판 site-ci)'; fi
+
+      - name: 브랜치 연습 견본 (루트 페이지 몇 장)
+        if: ${{ github.event.inputs.code_ref != '' && github.event.inputs.code_ref != 'main' && github.event.inputs.code_ref != null }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-sample
+          retention-days: 3
+          path: |
+            index.html
+            공구일정달력.html
+            공구일정.html
+            지금공구.html
+            인스타공구사이트.html
+            공구브랜드*.html
+            공구셀러.html
+            sitemap*.xml
+            tools/seo/sm_capped.txt
+
       - name: 변경 사항 커밋
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ github.event.inputs.dry_run != 'true' && (github.event.inputs.code_ref == '' || github.event.inputs.code_ref == 'main' || github.event.inputs.code_ref == null) }}
         run: |
           git config user.name  "momcal-bot"
           git config user.email "noreply@momcalendar.com"
@@ -154,6 +192,6 @@ jobs:
           fi
 
       - name: 빙·네이버에 색인 요청 (IndexNow)
-        if: ${{ github.event.inputs.dry_run != 'true' && env.changed == '1' }}
+        if: ${{ github.event.inputs.dry_run != 'true' && env.changed == '1' && (github.event.inputs.code_ref == '' || github.event.inputs.code_ref == 'main' || github.event.inputs.code_ref == null) }}
         shell: pwsh
         run: ./tools/seo/indexnow.ps1
