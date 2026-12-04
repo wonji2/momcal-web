@@ -14084,7 +14084,7 @@ function hdChartBox(h,pts,period){
     +'</div>';
 }
 function hdV60(h){
-  if(!h || !h.stats60_ok || !(+h.drop60_pct>0) || !(+h.avg60_price>0)) return '';
+  if(!h || !h.stats60_ok || !(+h.drop60_pct>=5) || !(+h.avg60_price>0)) return '';
   return '<div class="hd5-v60">'+(h.low60?'<em>60일 최저가</em>':'')+'<span>60일 평균 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
 }
 function hdPeriod(p){ var box=document.getElementById('hdChartBox'); if(!box||!__hd.h||!hdPerOk(__hd.pts,p)) return; box.innerHTML=hdChartBox(__hd.h,__hd.pts,p); try{ trackEvent('hd_chart_period',String(p)); }catch(_){} }
