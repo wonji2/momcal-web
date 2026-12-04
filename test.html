@@ -12720,7 +12720,7 @@ window.mcbSend=async function(){
 };
 
 
-function hdDemandMore(){ var b=document.getElementById('hdLowBtn'); if(b && b.getAttribute('aria-pressed')!=='true' && typeof hdToggleLowest==='function') hdToggleLowest(); var t=document.querySelector('.hd3-bar'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
+window.hdDemandMore=function(){ var b=document.getElementById('hdLowBtn'); if(b && b.getAttribute('aria-pressed')!=='true' && typeof hdToggleLowest==='function') hdToggleLowest(); var t=document.querySelector('.hd3-bar'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); };
 async function paintDemand(){
   var box=$('hdDemand'); if(!box) return;
   if(!BOT_ON){ box.innerHTML=''; return; }
