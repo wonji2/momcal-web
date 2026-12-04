@@ -5479,7 +5479,7 @@ function _hdKey(){
   return [_hdCurrentSort||'new', _hdCurrentCat||'all', m, _hdOnlyLowest?'true':'false', _hdBand||'-', _hdMin||'', _hdMax||''].join('|');
 }
 function _hdPageUrl(key, off){
-  if(key==='guest') return 'hotdeals2?p_offset=0';   
+  if(key==='guest') return 'hotdeals2?p_offset=0&p_limit=50';   
   var k=key.split('|');
   return 'hotdeals2?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+HD_PAGE+'&p_offset='+off+'&p_top=true'
     +(k[4]&&k[4]!=='-'?'&band='+encodeURIComponent(k[4]):'')+(k[5]?'&minPrice='+encodeURIComponent(k[5]):'')+(k[6]?'&maxPrice='+encodeURIComponent(k[6]):'');
