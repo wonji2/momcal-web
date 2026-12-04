@@ -5510,7 +5510,7 @@ function _hdReg(rows){ (rows||[]).forEach(function(h){ if(h&&h.id!=null) window.
 function _hdFind(id){ return window._hdById[id] || (_hotdealData||[]).find(function(x){ return x.id===id; }) || null; }
 function _hdGuest(){ try{ return !isLoggedIn() || _ztHdPrev; }catch(_){ return false; } }   // 앱도 로그인 안 했으면 같은 맛보기
 function _hdGet(path){ return _ztFetch(MC_PUB+'/'+path).then(function(r){ if(_ztTok() && r.headers.get('x-momcal-tier')==='preview' && !_ztHdPrev){ _ztHdPrev=true; setTimeout(function(){ _ztHdPrev=false; }, 60000); }   // 토큰이 있는데 맛보기가 왔다(확인 지연) → 1분 뒤 다시
-  if(!r.ok){ if(r.status!==400 && /^hotdeals2\?/.test(path)) return _hdGet(path.replace(/^hotdeals2\?/,'hotdeals?').replace(/&(band|minPrice|maxPrice)=[^&]*/g,'').replace(/p_sort=(unit|low)/,'p_sort=new')); throw 0; }   // 2판 경로가 아직 없으면(worker 반영 전) 옛 경로로
+  if(!r.ok){ if(r.status!==400 && r.status!==401 && /^hotdeals2\?/.test(path)) return _hdGet(path.replace(/^hotdeals2\?/,'hotdeals?').replace(/&(band|minPrice|maxPrice)=[^&]*/g,'').replace(/p_sort=(unit|low)/,'p_sort=new')); throw 0; }   // 2판 경로가 아직 없으면(worker 반영 전) 옛 경로로
   return r.json(); }); }
 function _hdKey(){
   if(_hdGuest()) return 'guest';
