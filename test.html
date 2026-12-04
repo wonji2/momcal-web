@@ -8126,7 +8126,10 @@ function _kkoRestartOnce(why){
     if(kst.indexOf('a.')===0 && !_kkoNative() && (code || p.get('error'))){ _appBounce(); return; }
     if(kst.indexOf('t.')===0 && !_kkoNative() && (code || p.get('error'))){ _talkBack(); return; }   // 앱 카톡 로그인이 앱 밖에서 끝난 것 — code 는 넘기지 않고 앱만 부른다(앱 화면이 code 를 기다려 받는다)
     if(!code){ if(p.get('error')){ try{ trackEvent('kakao_login_cancel', String(p.get('error')).slice(0,30) + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); }catch(_){} }   // 2026-12-04: 카카오 화면에서 손님이 취소·거절한 것 — 「못 들어온 손님」(고장)과 가르려고 남긴다
-      if(p.get('error') && (kst.indexOf('w.')===0 || kst.indexOf('t.')===0)){ try{ localStorage.removeItem('mc_kko_state'); }catch(_){} } return; }
+      if(p.get('error') && (kst.indexOf('w.')===0 || kst.indexOf('t.')===0)){ try{ localStorage.removeItem('mc_kko_state'); }catch(_){} }
+      // 2026-12-04: 손님이 직접 닫은 것(access_denied)이 아니면(timeout 등 — 카카오 화면을 오래 두면 옴) 아무것도 안 보여 주고 끝내지 않는다 → 「로그인을 마치지 못했어요 · 다시 로그인」 띠
+      if(p.get('error') && p.get('error')!=='access_denied' && !_kkoNative()){ try{ kkoLoginFailed('kko_' + String(p.get('error')).replace(/[^a-z_]/gi,'').slice(0,20)); }catch(_){} }
+      return; }
     var kkoVerifier=null;
     if(kst.indexOf('a.')===0){
       // 앱: 자기가 만든 state 일 때만 — 남이 만든 주소면 버린다
@@ -8221,6 +8224,7 @@ function _kkoAutoGo(b){
 setTimeout(function(){ try{ var a=JSON.parse(localStorage.getItem('mc_kko_auto')||'null'); if(a && a.log){ var l=String(a.log); delete a.log; localStorage.setItem('mc_kko_auto', JSON.stringify(a)); trackEvent('kakao_auto_'+l.split('|')[0], l.split('|').slice(1).join('|')); } }catch(_){} }, 1500);
 // 로그인 마무리에 실패했을 때 — 조용히 넘기지 않는다. 알리고, 남기고, 다시 할 길을 준다.
 function kkoLoginFailed(why){
+  window.__kkoFailBand = 1;   // 2026-12-04: 아래 실패 띠를 띄우는 중 — 위쪽 다시 로그인 띠(showReloginStrip)는 같은 안내라 겹쳐 띄우지 않는다
   try{ trackEvent('kakao_login_fail', (location.pathname||'/')+'|'+(_isInApp()?'inapp':'web')+'|'+why + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); }catch(_){}
   try{ localStorage.setItem('mc_login_fail', JSON.stringify({t:Date.now(), why:why})); }catch(_){}
   // 실패가 확정됐으니 '안내 봤음' 표시를 푼다 — 안 풀면 로그아웃 이력·재시도 실패자가 영영 안내를 못 받는다
@@ -8397,6 +8401,7 @@ function checkLoginFail(){
 function showReloginStrip(){
   try{
     if(!reloginStripTarget()) return false;
+    if(window.__kkoFailBand) return false;   // 아래 「로그인을 마치지 못했어요」 띠가 이미 떠 있음(같은 안내 두 번 금지)
     var el=document.getElementById('reloginStrip');
     if(!el) return false;                                             // 옛 캐시 HTML엔 없음 → 조용히 통과
     el.style.display='flex';
