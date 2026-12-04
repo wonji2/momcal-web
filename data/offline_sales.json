@@ -1,22 +1,6 @@
 {
- "updatedAt": "2026-12-03T21:01:20Z",
+ "updatedAt": "2026-12-04T21:01:08Z",
  "items": [
-  {
-   "id": "68658386f80f",
-   "title": "보령 하이베이비키즈페어",
-   "category": "베이비페어",
-   "startDate": "2026-11-26",
-   "endDate": "2026-11-29",
-   "location": "보령 머드테마파크 컨벤션관",
-   "brand": "하이엑스",
-   "benefits": "",
-   "link": "https://www.hifair.co.kr/page/br_main",
-   "newsUrl": "https://www.hifair.co.kr/",
-   "preRegister": true,
-   "source": "org",
-   "src": "hifair",
-   "updatedAt": "2026-11-12T05:33:58Z"
-  },
   {
    "id": "31f15be5c309",
    "title": "코베 베이비페어",
@@ -47,7 +31,7 @@
    "preRegister": true,
    "source": "hall",
    "src": "exco",
-   "updatedAt": "2026-12-03T21:01:20Z"
+   "updatedAt": "2026-12-04T21:01:08Z"
   },
   {
    "id": "dc02bbd5a9d5",
