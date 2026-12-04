@@ -10014,12 +10014,33 @@ async function recordVisit(){
 recordVisit();
 
 // ── 행동 이벤트 추적 (events 테이블, fire-and-forget) ──
+// 🔐 2026-12-04 사장님 「안드 아이폰 구분하고 왜 못 들어왔는지도 기록하고 일반적인 메가앱처럼 운영하라고」:
+//   로그인 기록(카카오·네이버·애플 전부)에 꼬리표를 붙인다 — d=기기번호 · o=ios|android|pc · w=app|kakao|insta|threads|naver|inpock|fb|wv|pwa|web(어느 길) · a=시도번호(누를 때마다 새로, 45분 유지).
+//   서버 login_attempt_scan(SQL 295)이 시도번호·기기번호로 단계를 이어 「누가·어느 기기·어느 길에서·어디서 끊겼나」를 한 줄씩 남긴다(인증 퍼널: 시도 ID + 마지막 단계 사유).
+function _loginTag(type,data){
+  var ua=navigator.userAgent||'';
+  if(!/(^|\|)d=[0-9a-f]{8}/.test(data)){ try{ data+='|d='+String(deviceId()).slice(0,8); }catch(_){} }
+  var nat=false; try{ nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()); }catch(_){}
+  var o=(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'ios':(/Android/i.test(ua)?'android':'pc');
+  var w=nat?'app':/KAKAOTALK/i.test(ua)?'kakao':/Barcelona|Threads/i.test(ua)?'threads':/Instagram/i.test(ua)?'insta':/NAVER/i.test(ua)?'naver':/inpock/i.test(ua)?'inpock':/FBAN|FBAV|FB_IAB/.test(ua)?'fb':/; wv\)/.test(ua)?'wv':((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)?'pwa':'web';
+  var a='';
+  try{
+    var s=JSON.parse(localStorage.getItem('mc_login_att')||'null');
+    if(/_login_start$/.test(type)||/_login_to_chrome$/.test(type)||!s||Date.now()-s.t>45*60e3){
+      if(/_login_start$/.test(type)||/_login_to_chrome$/.test(type)){ s={id:Math.random().toString(36).slice(2,8),t:Date.now()}; localStorage.setItem('mc_login_att',JSON.stringify(s)); } else s=null;
+    }
+    if(s) a=s.id;
+  }catch(_){}
+  return data+'|o='+o+'|w='+w+(a?'|a='+a:'');
+}
 function trackEvent(type,data=''){
+  data=String(data);
+  try{ if(/^(kakao|naver|apple)_(login|talk|auto|app_bounce|state)|^app_onb_(login|browse)$/.test(type)) data=_loginTag(type,data); }catch(_){}
   fetch('https://api.momcalendar.com/api/v1/public/track',{
     method:'POST',
     keepalive:true,
     headers:{'Content-Type':'text/plain'},
-    body:JSON.stringify({event_type:type,event_data:String(data)})
+    body:JSON.stringify({event_type:type,event_data:data})
   }).catch(()=>{});
 }
 // 카드 클릭: 삭제 후에도 통계가 남도록 상품명·인스타·인플루언서를 함께 저장
