@@ -5,6 +5,7 @@
 <script>
 // 🤖 2026-12-04 사장님 「애초에 로봇 통계는 당연히 빼라고」: 자동 브라우저(navigator.webdriver — Playwright·Puppeteer·Selenium 이 켠다, 손님 폰·앱 웹뷰는 꺼져 있다)는
 //   방문·행동·로그인 기록을 처음부터 보내지 않는다. 점검 로봇이 손님 통계에 섞여 로그인 고장 크기를 잘못 본 사고(12-03 03시~12-04 04:51)의 뿌리 막기
+try{ window.__mcQ0=location.search; }catch(_){}   // 처음 불러온 주소(로그인에서 ?code·?error 들고 돌아왔는지 — 처리 코드가 주소를 지운 뒤에도 _loginBackCheck 가 안다, 2026-12-04)
 (function(){ try{ if(!navigator.webdriver || !window.fetch) return; window.__mcRobot=1; var f=window.fetch.bind(window);
   var RE=/\/api\/v1\/public\/(?:track|visit|banner-view)(?:\?|$)|\/rest\/v1\/(?:events|visits|visitors)(?:\?|$)/;
   window.fetch=function(u,o){ try{ var s=typeof u==='string'?u:(u&&u.url)||''; if(RE.test(s) && String((o&&o.method)||(u&&u.method)||'GET').toUpperCase()==='POST') return Promise.resolve(new Response('',{status:201})); }catch(_){} return f(u,o); };
@@ -8158,6 +8159,7 @@ function _appTalkLogin(){
     var m=/^https:\/\/talk-apps\.kakao\.com\/scheme\/([^&]+)/.exec(String(u||'')), talk='';
     try{ talk=m ? decodeURIComponent(m[1]) : ''; }catch(_){ talk=''; }
     if(talk.indexOf('kakaotalk://')!==0){ document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); web('ios_url'); return {closed:true, close:function(){}}; }
+    try{ trackEvent('kakao_talk_launch', 'ios'); }catch(_){}   // 2026-12-04 카톡을 부른 순간 — 이게 있고 돌아온 기록이 없으면 「카톡으로 간 뒤 앱으로 안 돌아옴」, 없으면 SDK 가 카톡을 안 부른 것
     location.href=talk;   // 앱 밖 스킴 → 카톡 실행. 이 화면은 그대로 남아 code 를 기다린다
     var t0=Date.now();
     setTimeout(function(){ var late=Date.now()-t0; if(late>4500){ hid=true; if(!sig) sig='late'; }   // 타이머가 늦게 돌았다 = 앱이 잠시 멈췄다(카톡으로 넘어감)
@@ -8166,7 +8168,7 @@ function _appTalkLogin(){
       web('ios'); }, 3500);
     return {closed:false, close:function(){}};
   };
-  setTimeout(function(){ if(window.open!==orig) window.open=orig; }, 5000);
+  setTimeout(function(){ if(window.open!==orig){ window.open=orig; try{ trackEvent('kakao_talk_noopen', 'ios'); }catch(_){} if(document.visibilityState==='visible') kkoLoginFailed('ios_noopen'); } }, 5000);   // SDK 가 5초 안에 카톡을 안 불렀다(카톡으로 넘어간 적 없음) — 조용히 두지 않고 「다시 로그인」 띠
   opt.isPopup=true;
   try{ Kakao.Auth.authorize(opt); }catch(e){ window.open=orig; web('ios_err'); }
 }
@@ -8528,6 +8530,48 @@ function checkLoginFail(){
       trackEvent('kakao_login_fail', (t.p||'/')+'|'+(_isInApp()?'inapp':'web')+'|추정' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })() + '|t=' + new Date(t.t + 32400000).toISOString().slice(0,10));   // 원래 시도한 날짜 — 안 남기면 며칠 전 시도가 오늘 칸에 쌓인다
   }catch(_){ try{ localStorage.removeItem('mc_login_try'); }catch(__){} }
 }
+// 2026-12-04 규칙 0-LOGIN 4: 카카오·네이버 화면에서 로그인 없이 우리 화면으로 돌아온 손님(뒤로가기·화면 되살림·다시 열기)을 조용히 두지 않는다
+//   — 기록(<제공자>_login_back|load·bf|s=초) + 「로그인을 마치지 못했어요 · 다시 로그인」 띠. 12-04 안드 손님 3명이 기록 없이 사라져 사유가 「돌아오지 않음」뿐이었다.
+//   앱(카톡 앱 전환 길)·돌아와 마무리 중·?code/?error/?state 화면은 건드리지 않는다(돌아오는 신호로 진행 중인 로그인을 판단하지 않는다 — 규칙 0-LOGIN 2)
+function _loginBackCheck(src){
+  try{
+    var nat=(typeof _kkoNative==='function' && _kkoNative());
+    if(nat && src!=='load') return;   // 앱은 새로 불러온 화면(앱을 다시 엶)만 — 되살린 화면은 카톡 기다림이 살아 있을 수 있다
+    if(!nat && src==='load'){ var nt=''; try{ nt=(performance.getEntriesByType('navigation')[0]||{}).type||''; }catch(_){}
+      if(nt!=='back_forward') return; }   // 웹: 뒤로가기로 돌아온 화면만 — 다른 탭에서 로그인 중인데 새 탭을 연 손님에게 띠를 띄우지 않는다(검증자 지적). 그 밖은 checkLoginFail(1분 뒤 추정 기록)
+    if(window.__kkoReturning || window.__mcLoginXchg==='wait') return;
+    if(/[?&](code|error|state)=/.test(location.search + ' ' + (src==='load' ? (window.__mcQ0||'') : ''))) return;   // 되살린 화면(bf)은 지금 주소만 본다
+    var raw=localStorage.getItem('mc_login_try'); if(!raw) return;
+    if(typeof isLoggedIn==='function' && isLoggedIn()){ localStorage.removeItem('mc_login_try'); return; }
+    var t=JSON.parse(raw); if(!t || !t.t) return;
+    var age=Date.now()-t.t;
+    if(age<2000 || age>30*60e3) return;   // 30분 넘은 흔적은 checkLoginFail 이 옛 방식(추정)으로 센다
+    localStorage.removeItem('mc_login_try');
+    var prov=(t.v==='naver')?'naver':'kakao';
+    try{ trackEvent(prov+'_login_back', src+'|s='+Math.round(age/1000)); }catch(_){}
+    _loginBackBand(prov);
+  }catch(_){}
+}
+function _loginBackBand(prov){
+  try{
+    if(window.__kkoFailBand || document.getElementById('mcLoginBack')) return;
+    window.__kkoFailBand=1;
+    var w=document.createElement('div'); w.id='mcLoginBack';
+    w.style.cssText='position:fixed;left:12px;right:12px;bottom:86px;background:#fff;border:1px solid #E7DCF5;border-radius:14px;padding:14px 15px;z-index:99999;box-shadow:0 8px 26px rgba(0,0,0,.18);font-size:13px;color:#3A3345;line-height:1.6';
+    var nv=(prov==='naver');
+    w.innerHTML='<b style="color:#7C54C4">로그인을 마치지 못했어요</b>'+
+      '<div style="display:flex;gap:7px;margin-top:11px">'+
+      '<button type="button" data-r style="flex:1;background:'+(nv?'#03C75A;color:#fff':'#FEE500;color:#191919')+';border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">다시 로그인</button>'+
+      '<button type="button" data-x style="background:#F3F0F7;color:#8A8194;border:none;border-radius:10px;padding:10px 13px;font-size:13px;font-family:inherit;cursor:pointer">닫기</button></div>';
+    document.body.appendChild(w);
+    w.querySelector('[data-r]').onclick=function(){ w.remove(); window.__kkoFailBand=0;
+      try{ trackEvent(prov+'_login_back_retry',''); }catch(_){}
+      if(nv && typeof window.startNaverLogin==='function') window.startNaverLogin();
+      else { window.__kkoSkipGuide=true; startKakaoLogin(); } };   // 안드 인앱이면 크롬으로 넘기는 길 그대로(「그냥 여기서」 30일 기억을 만들지 않는다)
+    w.querySelector('[data-x]').onclick=function(){ w.remove(); window.__kkoFailBand=0; };
+  }catch(_){}
+}
+window.addEventListener('pageshow', function(e){ try{ if(e && e.persisted) _loginBackCheck('bf'); }catch(_){} });
 function showReloginStrip(){
   try{
     if(!reloginStripTarget()) return false;
@@ -8553,7 +8597,7 @@ function reloginStripGo(){
     startKakaoLogin();
   }
 }
-document.addEventListener('DOMContentLoaded', function(){ kkoInit(); paintMemberUI(); try{ _appOAuthBoot(); }catch(_){} checkLoginFail(); showReloginStrip(); });
+document.addEventListener('DOMContentLoaded', function(){ kkoInit(); paintMemberUI(); try{ _appOAuthBoot(); }catch(_){} _loginBackCheck('load'); checkLoginFail(); showReloginStrip(); });
 
 // ── 바텀시트를 아래로 끌어서 닫기 ──────────────────────
 // 손잡이(회색 바)를 내리면 닫히는 게 자연스러운데 지금은 '닫기' 버튼밖에 없어서 추가.
@@ -9372,7 +9416,7 @@ function _autoLoginFromChrome(){
     // 카톡에서 넘어오며 저장해 둔 "하려던 일" 을 되살린다 (없으면 빈값)
     var _it = ""; try{ _it = localStorage.getItem("mc_login_intent") || ""; }catch(_){}
     if(!_it){ var _m=location.search.match(/[?&]li=([a-z]{1,12})(?:&|$)/); if(_m) _it=_m[1]; }   // 2026-12-04: 인앱 저장소는 크롬에서 못 읽는다 → 주소로 받은 것
-    try{ var _f=location.search.match(/[?&]lf=([0-9a-f]{8})(?:&|$)/); if(_f) window.__kkoFrom=_f[1]; }catch(_){}
+    try{ var _f=location.search.match(/[?&]lf=([0-9a-f]{8})(?:&|$)/); if(_f){ window.__kkoFrom=_f[1]; try{ trackEvent('kakao_login_chrome_arrive', 'f='+_f[1]); }catch(_){} } }catch(_){}   // 2026-12-04 크롬에 도착했는지 — 없으면 「크롬이 안 열림」과 「열렸는데 안 누름」을 못 가른다
     if(typeof isLoggedIn==="function" && isLoggedIn()) return;
     try{ history.replaceState({},"", location.pathname); }catch(_){}
     var open = function(){ if(typeof openLoginSheet==="function")
