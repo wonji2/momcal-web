@@ -5758,7 +5758,7 @@ function _hdTopHtml(top10List, kind){
           + '<div class="sec-header"><div class="sec-title-wrap"><h2 class="sec-title">' + hcEsc(_th.title) + '</h2></div></div>' + (_th.sub ? '<div class="hdz-sub">' + hcEsc(_th.sub) + '</div>' : '')
         : (kind === 'demand'
         ? '<div class="hd-top10-container hd-zone-white" style="margin: 0 0 6px; background: #fff; padding: 0 0 4px; box-sizing: border-box;">'    
-          + '<div class="sec-header"><div class="sec-title-wrap"><h2 class="sec-title">' + _zt + '</h2></div></div>'
+          + '<div class="sec-header"><div class="sec-title-wrap"><h2 class="sec-title">🔥 가격 뚝! 쟁여둘 핫딜</h2><span class="sec-desc">평소보다 훅 내려갔을 때 쟁여두세요</span></div><a href="#" class="sec-more" onclick="hdDemandMore();return false;">더보기 ›</a></div>'
         : '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
           + '<div style="margin-bottom: 10px; padding: 0 2px;"><div style="font-size: 15px; font-weight: 800; color: #191F28; letter-spacing: -0.3px;">' + _zt + '</div></div>'))
       + '<div class="hd-top-carousel" style="padding-bottom: 4px;">'
@@ -12719,6 +12719,7 @@ window.mcbSend=async function(){
 };
 
 
+function hdDemandMore(){ var b=document.getElementById('hdLowBtn'); if(b && b.getAttribute('aria-pressed')!=='true' && typeof hdToggleLowest==='function') hdToggleLowest(); var t=document.querySelector('.hd3-bar'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }
 async function paintDemand(){
   var box=$('hdDemand'); if(!box) return;
   if(!BOT_ON || _hdGuest()){ box.innerHTML=''; return; }
