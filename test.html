@@ -5805,10 +5805,10 @@ function _hdTopHtml(top10List, kind){
       + top10List.map(function(h, idx){
           var mall = (h.mall||'');
           var uInfo = (typeof hcUnitInfo === 'function') ? hcUnitInfo(h) : {price:0, unit:'개'};
-          var unitTxt = '&nbsp;';
+          var unitTxt = '';   /* 14판: 없으면 줄을 안 그림 */
           if(uInfo && uInfo.price) unitTxt = '(1' + uInfo.unit + '당 ' + wonFmt(uInfo.price) + ')';
           else if(h.change && String(h.change).indexOf('▼') !== -1) unitTxt = '(' + hcEsc(h.change) + ')';
-          var v2t = ('tone' in h); if (v2t) unitTxt = hd2Unit(h) || '&nbsp;';
+          var v2t = ('tone' in h); if (v2t) unitTxt = hd2Unit(h) || '';
 
           var img = h.img_url ? hcEsc(mcApiSrc(h.img_url)) : '';
           var thumb = img
@@ -5821,17 +5821,17 @@ function _hdTopHtml(top10List, kind){
 
           var rate = hd4Rate(h);   /* 11판: 15% 미만·배지 있음도 ▼ (근거: 몰 정가 → 6개월 평균가) */
 
-          return '<div class="hdg-card" ' + (h.gb_url ? 'data-u="' + hcEsc(h.gb_url) + '" onclick="mcGbGo(this)"' : 'onclick="handleHdCardClick(' + (+h.id||0) + ', event)"') + ' style="position:relative; flex:0 0 148px; min-width:148px; background:#fff; padding:8px 8px 10px; border-radius:12px; box-sizing:border-box; border:1px solid #ECE7F5; cursor:pointer;">'
-            + '<div class="hd-thumb-wrap" style="position:relative; width:100%; aspect-ratio:1/1; border-radius:8px; overflow:hidden;">'
+          return '<div ' + (h.gb_url ? 'data-u="' + hcEsc(h.gb_url) + '" onclick="mcGbGo(this)"' : 'onclick="handleHdCardClick(' + (+h.id||0) + ', event)"') + ' class="hdg-card hdz-card">'
+            + '<div class="hd-thumb-wrap hdz-th">'
               + rankBadge
               + thumb
               + (v2t ? hd3Badge(h) : (h.is_lowest ? '<span class="c-micro-badge badge-red" style="z-index:2;">역대최저</span>' : ((h.badge === 'reported'||h.rep===1) ? '<span class="c-micro-badge" style="z-index:2;background:#F2F4F6;color:#4E5968">제보가 최저</span>' : '')))
             + '</div>'
-            + '<div class="hd-info" style="padding:6px 2px 2px;">'
-              + '<div class="hd-meta" style="font-size:10.5px; color:#8B95A1;">' + (mall ? '<span class="hd-mall-tag">' + hcEsc(mall) + '</span> ' : '') + '<span>' + hcEsc(h.major || '') + '</span></div>'
-              + '<div class="hd-title-txt" style="font-size:12px; font-weight:600; line-height:1.35; min-height:33px; max-height:33px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-all; margin-top:3px;">' + hcEsc(h.title) + '</div>'
-              + '<div class="hd-price-row" style="margin-top:3px; min-height:20px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; min-width:0;"><span class="hd-price-val" style="font-size:14px; font-weight:800; color:#191F28;">' + wonFmt(h.price) + '</span>' + (rate ? '<span class="hd3-pill">▼ ' + rate + '%</span>' : '') + '</div>'
-              + '<div class="hd-unit-line" style="font-size:11px; color:#8B95A1; font-weight:500; margin-top:2px; height:15px; line-height:15px; overflow:hidden;">' + unitTxt + '</div>'
+            + '<div class="hd-info hdz-info">'
+              + '<div class="hdz-mall" style="color:' + hd4Mall(h).col + '">' + hcEsc(hd4Mall(h).txt) + '</div>'
+              + '<div class="hdz-name">' + hcEsc(h.title) + '</div>'
+              + '<div class="hdz-pr"><b>' + wonFmt(h.price) + '</b>' + (rate ? '<span class="hd3-pill">▼ ' + rate + '%</span>' : '') + '</div>'
+              + (unitTxt ? '<div class="hdz-unit">' + unitTxt + '</div>' : '')
             + '</div>'
           + '</div>';
         }).join('')
@@ -14236,7 +14236,7 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 .hd3-bdg.dn{background:#FF8A00;color:#fff}
 .hd3-bdg.tm{background:#3182F6;color:#fff}
 .hd3-bdg.sp{background:#F04452;color:#fff}
-.hd3-name{min-height:36px}
+.hd3-name{min-height:0}
 .hd3-pr{gap:6px;margin-top:6px}
 .hd3-pill{background:#FFEEEE;color:#FF4742;border-radius:6px;padding:1px 5px;font-size:11px}
 .hd3-sub{gap:0}
@@ -14305,6 +14305,17 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 #hdDemand .c-meta .msp{margin-left:0!important}
 #hdDemand .c-meta .msp::before{content:"·";margin:0 3px;color:#B0B8C1}
 #hdDemand .c-unit-txt{display:none!important}
+/* 14판(2026-12-04): 가로존 카드 = 폴센트 치수(375 환산) */
+.hd-top-carousel{gap:10px!important}
+.hdz-card{position:relative;flex:0 0 133px;width:133px;min-width:133px;background:#fff;padding:0;border:0;border-radius:0;box-sizing:border-box;cursor:pointer}
+.hdz-th{position:relative;width:133px;height:133px;aspect-ratio:1/1;border-radius:8px;overflow:hidden}
+.hdz-info{padding:8px 0 0}
+.hdz-mall{font-size:12px;font-weight:700;line-height:16px;height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.hdz-name{font-size:13px;font-weight:500;color:#191F28;line-height:17px;max-height:34px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;letter-spacing:-.02em}
+.hdz-pr{display:flex;align-items:center;gap:5px;margin-top:4px;min-width:0}
+.hdz-pr b{font-size:14.5px;font-weight:800;color:#191F28;letter-spacing:-.02em}
+.hd-top-carousel .hdz-pr .hd3-pill{font-size:11px!important}
+.hdz-unit{font-size:11px;color:#8B95A1;line-height:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style id="mc-hd5">
 /* 5판(2026-12-04 사장님 디자인 추가오더 · 17385a14 기준) — 글자 크기는 모두 클래스로(인라인 금지) · 공용 .chip/.cchip/.gs-chip 안 건드림 */
