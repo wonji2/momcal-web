@@ -5515,11 +5515,12 @@ function _hdCardsHtml(rows, start){
   var T=_hdTab, cards=[];
   rows.forEach(function(h, i){
     var idx=start+i;
-    var _zk=idx<4?-1:(idx<=16?(idx%4===0?idx/4-1:-1):((idx-16)%8===0?3+(idx-16)/8:-1)); if(_zk>=0 && T.zlist && T.zlist[_zk]) cards.push(T.zlist[_zk]);   
+    var _zk=(idx>=4 && idx%4===0) ? idx/4-1 : -1; if(_zk>=0 && T.zlist && T.zlist[_zk]) cards.push(T.zlist[_zk]);   
     var _ih=_infeedCfg().hEvery, _h0=_ih-1;
     if(_ih>0 && (idx===_h0 || (idx>_h0 && (idx-_h0)%_ih===0))) cards.push(renderInFeedPromoCard(getInFeedPromo(T.promo++), 'hotdeal'));
     cards.push(hdGridCardHtml(h));
   });
+  if(T.key==='guest' && T.zlist && rows.length && start+rows.length===T.rows.length){ for(var _k=Math.floor((T.rows.length-1)/4); _k<=T.zlast; _k++) if(T.zlist[_k]) cards.push(T.zlist[_k]); }
   return cards.join('');
 }
 function _hdLockHtml(){
@@ -5537,7 +5538,7 @@ function _hdTabPaint(start){
   var el=document.getElementById('hotdealList'), T=_hdTab; if(!el) return;
   if(!T.rows.length){ el.innerHTML=emptyBox('hotdeal'); return; }
   var grid=el.querySelector('.hotdeal-grid'), tail=el.querySelector('#hdTail');
-  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); T.vtopHtml=(T.vtop && T.vtop.length>=5) ? _hdTopHtml(T.vtop,'view') : ''; T.gbHtml=(T.zgb && T.zgb.length>=5) ? _hdTopHtml(T.zgb,'goldbox') : ''; T.kuHtml=(T.zku && T.zku.length>=5) ? _hdTopHtml(T.zku,'kurly') : ''; T.trvHtml=(T.ztrv && T.ztrv.length>=5) ? _hdTopHtml(T.ztrv,'travel') : ''; T.chpHtml=(T.zchp && T.zchp.length>=6) ? _hdTopHtml(T.zchp,'cheap') : ''; T.zlist=(T.zth&&T.zth.length) ? T.zth.map(function(z){ return _hdTopHtml(z.items,{theme:1,title:z.title,sub:z.sub}); }).concat([T.gbHtml,T.topHtml,T.vtopHtml,T.trvHtml]) : [T.topHtml,T.gbHtml,T.vtopHtml,T.kuHtml,T.trvHtml,T.chpHtml]; T.zlist=T.zlist.filter(Boolean);     el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml()+'<div class="hd-aff hd3-aff">일부 링크는 제휴 활동으로 일정액의 수수료를 받습니다</div>'; }
+  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); T.vtopHtml=(T.vtop && T.vtop.length>=5) ? _hdTopHtml(T.vtop,'view') : ''; T.gbHtml=(T.zgb && T.zgb.length>=5) ? _hdTopHtml(T.zgb,'goldbox') : ''; T.kuHtml=(T.zku && T.zku.length>=5) ? _hdTopHtml(T.zku,'kurly') : ''; T.trvHtml=(T.ztrv && T.ztrv.length>=5) ? _hdTopHtml(T.ztrv,'travel') : ''; T.chpHtml=(T.zchp && T.zchp.length>=6) ? _hdTopHtml(T.zchp,'cheap') : ''; var _th=(T.zth||[]).map(function(z){ return {h:_hdTopHtml(z.items,{theme:1,title:z.title,sub:z.sub}),t:1}; }), _og=[T.topHtml,T.gbHtml,T.vtopHtml,(_th.length?'':T.kuHtml),T.trvHtml,T.chpHtml].filter(Boolean).map(function(h){ return {h:h,t:0}; }), _zl=[]; while(_th.length||_og.length){ if(_th.length) _zl.push(_th.shift()); if(_og.length) _zl.push(_og.shift()); } T.zlast=-1; _zl.forEach(function(z,k){ if(z.t) T.zlast=k; }); T.zlist=_zl.map(function(z){ return z.h; });     el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml()+'<div class="hd-aff hd3-aff">일부 링크는 제휴 활동으로 일정액의 수수료를 받습니다</div>'; }
   else { grid.insertAdjacentHTML('beforeend', _hdCardsHtml(T.rows.slice(start), start)); tail.outerHTML=_hdTailHtml(); }
   _hdTailWatch();
 }
