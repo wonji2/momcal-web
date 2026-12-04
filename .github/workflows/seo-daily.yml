@@ -154,7 +154,11 @@ jobs:
             지금공구.html
             인스타공구사이트.html
             공구브랜드*.html
-            공구셀러.html
+            공구셀러*.html
+            공구제품*.html
+            공구상세목록*.html
+            공구모음사이트.html
+            공구일정사이트.html
             sitemap*.xml
             tools/seo/sm_capped.txt
 
