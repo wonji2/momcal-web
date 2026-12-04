@@ -2821,7 +2821,7 @@ window.slimAdClick=function(id){
 <!-- ===== 핫딜 영역 ===== -->
 <div id="hotdealView" style="display:none;padding:12px;min-height:100vh">
 
-  <!-- 1섹션: 🛒 맘들이 많이 찾는 특가 (검색 수요 → 생필품 순, 6판) -->
+  <!-- 1섹션: 🛒 회원님들이 찾는 특가 (검색 수요 → 생필품 순, 7판) -->
   <div id="hdDemand"></div>
 
   <!-- 상단 2줄(2026-12-04 개편 · 4판 시안): 1줄 대분류 칩 · 2줄 ⚙️ 필터 · 🔥 최저가 · 정렬 ▾(5판) -->
@@ -5540,6 +5540,7 @@ function _hdTabLoad(first){
     var add=got.filter(function(h){ if(!_hdShowable(h) || T.seen[h.id]) return false; T.seen[h.id]=1; return true; });   // 쪽 경계에서 겹친 행은 id 로 한 번 더 거른다
     T.off=off+got.length; T.total=+(j && j.total)||0;
     if(first) T.top=(j && Array.isArray(j.top)) ? j.top.filter(_hdShowable) : null;
+    if(first){ T.vtop=(j && Array.isArray(j.top_view)) ? j.top_view.filter(_hdShowable) : null; if(T.vtop) _hdReg(T.vtop); }   // 7판: 많이 본 TOP 10(최근 7일 본 사람 수)
     if(first) _hdCatCounts(j && j.majors, j && j.all_n);
     T.done=(key==='guest') || !got.length || T.off>=T.total;
     _hdReg(add); if(first && T.top) _hdReg(T.top);
@@ -5552,6 +5553,7 @@ function _hdCardsHtml(rows, start){
   rows.forEach(function(h, i){
     var idx=start+i;
     if(idx===8 && T.topHtml) cards.push(T.topHtml);
+    if(idx===16 && T.vtopHtml) cards.push(T.vtopHtml);
     var _ih=_infeedCfg().hEvery, _h0=_ih-1;
     if(_ih>0 && (idx===_h0 || (idx>_h0 && (idx-_h0)%_ih===0))) cards.push(renderInFeedPromoCard(getInFeedPromo(T.promo++), 'hotdeal'));
     cards.push(hdGridCardHtml(h));
@@ -5573,7 +5575,7 @@ function _hdTabPaint(start){
   var el=document.getElementById('hotdealList'), T=_hdTab; if(!el) return;
   if(!T.rows.length){ el.innerHTML=emptyBox('hotdeal'); return; }
   var grid=el.querySelector('.hotdeal-grid'), tail=el.querySelector('#hdTail');
-  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml()+'<div class="hd-aff hd3-aff">일부 링크는 제휴 활동으로 일정액의 수수료를 받습니다</div>'; }
+  if(!start || !grid || !tail){ _hdIdx=0; T.promo=0; T.topHtml=_hdTopHtml(T.top); T.vtopHtml=(T.vtop && T.vtop.length>=5) ? _hdTopHtml(T.vtop,'view') : ''; el.innerHTML='<div class="hotdeal-grid">'+_hdCardsHtml(T.rows, 0)+'</div>'+_hdTailHtml()+'<div class="hd-aff hd3-aff">일부 링크는 제휴 활동으로 일정액의 수수료를 받습니다</div>'; }
   else { grid.insertAdjacentHTML('beforeend', _hdCardsHtml(T.rows.slice(start), start)); tail.outerHTML=_hdTailHtml(); }
   _hdTailWatch();
 }
@@ -5781,13 +5783,14 @@ function renderHotdeals(){
   if(!_hdTab.loaded) return;   // 받는 중
   _hdTabPaint(0);
 }
-function _hdTopHtml(top10List){
+function _hdTopHtml(top10List, kind){
+  var _tv=(kind==='view');   // 7판: 'view' = 많이 본 TOP 10
   var top10Html = '';
   if (top10List && top10List.length) {
     top10Html = '<div class="hd-top10-container" style="grid-column: 1 / -1; margin: 12px 0 10px; background: #F8F4FD; border-radius: 16px; padding: 14px 12px 14px; box-sizing: border-box;">'
       + '<div style="margin-bottom: 10px; padding: 0 2px;">'
-        + '<div style="font-size: 15px; font-weight: 800; color: #191F28; letter-spacing: -0.3px;">🏆 지금 할인율 TOP 10</div>'
-        + '<div style="font-size: 11.5px; color: #7858A6; margin-top: 2px;">지금 할인 폭이 가장 큰 특가예요</div>'
+        + '<div style="font-size: 15px; font-weight: 800; color: #191F28; letter-spacing: -0.3px;">' + (_tv ? '👀 많이 본 TOP ' + top10List.length : '🏆 지금 할인율 TOP 10') + '</div>'
+        + '<div style="font-size: 11.5px; color: #7858A6; margin-top: 2px;">' + (_tv ? '최근 7일 회원님들이 많이 열어 본 특가예요' : '지금 할인 폭이 가장 큰 특가예요') + '</div>'
       + '</div>'
       + '<div class="hd-top-carousel" style="padding-bottom: 4px;">'
       + top10List.map(function(h, idx){
@@ -10049,7 +10052,8 @@ function trackEvent(type,data=''){
 function trackHd(what,id){
   try{
     const h=_hdFind(id)||{};
-    trackEvent('hotdeal_'+what, JSON.stringify({id:id, s:h.mall||'', n:(h.title||'').slice(0,40), p:h.price||0}));
+    var _d=''; try{ _d=String(deviceId()).slice(0,40); }catch(_){}
+    trackEvent('hotdeal_'+what, JSON.stringify({id:id, s:h.mall||'', n:(h.title||'').slice(0,40), p:h.price||0, d:_d}));
   }catch(e){ try{ trackEvent('hotdeal_'+what, JSON.stringify({id:id})); }catch(_){} }
 }
 function trackCard(id){
@@ -12711,7 +12715,7 @@ async function paintDemand(){
   }
   box.innerHTML = '<div class="sec-header">' +
     '<div class="sec-title-wrap">' +
-      '<h2 class="sec-title">🛒 맘들이 많이 찾는 특가</h2>' +
+      '<h2 class="sec-title">🛒 회원님들이 찾는 특가</h2>' +
       '<span class="sec-desc">검색이 많은 품목·생필품 특가</span>' +
     '</div>' +
       '</div>' +
@@ -14321,7 +14325,7 @@ function hd3Badge(h){   // 배지 1개 · 판정기(badge_kind)·근거 칸이 �
 }
 function hd3Ago(h){
   var t=Date.parse(h.created_at||''); if(!t) return ''; var m=Math.max(0, Math.round((Date.now()-t)/6e4));
-  return m<60 ? (Math.max(1,m)+'분 전 등록') : m<1440 ? (Math.round(m/60)+'시간 전 등록') : (Math.round(m/1440)+'일 전 등록');
+  return m<1440 ? (Math.max(1,Math.floor(m/60))+'시간 전 등록') : (Math.floor(m/1440)+'일 전 등록');   // 7판: 분은 안 보인다(사장님 2026-12-04)
 }
 function hd4Sig(h){   // 신호 줄: 최근 7일 최저가(low7, 실측 기록 3일↑ 최저보다 더 쌀 때) → 등록 시각 · 클릭 수는 자동 클릭이 섞여 뺐다(검증 2026-12-04)
   if(h.low7===true) return '<div class="hd3-sig">최근 7일 최저가</div>';
