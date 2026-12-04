@@ -5510,7 +5510,7 @@ function _hdReg(rows){ (rows||[]).forEach(function(h){ if(h&&h.id!=null) window.
 function _hdFind(id){ return window._hdById[id] || (_hotdealData||[]).find(function(x){ return x.id===id; }) || null; }
 function _hdGuest(){ try{ return !isLoggedIn() || _ztHdPrev; }catch(_){ return false; } }   // 앱도 로그인 안 했으면 같은 맛보기
 function _hdGet(path){ return _ztFetch(MC_PUB+'/'+path).then(function(r){ if(_ztTok() && r.headers.get('x-momcal-tier')==='preview' && !_ztHdPrev){ _ztHdPrev=true; setTimeout(function(){ _ztHdPrev=false; }, 60000); }   // 토큰이 있는데 맛보기가 왔다(확인 지연) → 1분 뒤 다시
-  if(!r.ok){ if(r.status!==400 && r.status!==401 && /^hotdeals2\?/.test(path)) return _hdGet(path.replace(/^hotdeals2\?/,'hotdeals?').replace(/&(band|minPrice|maxPrice)=[^&]*/g,'').replace(/p_sort=(unit|low)/,'p_sort=new')); throw 0; }   // 2판 경로가 아직 없으면(worker 반영 전) 옛 경로로
+  if(!r.ok){ if(r.status!==400 && r.status!==401 && /^hotdeals2\?/.test(path)) return _hdGet(path.replace(/^hotdeals2\?/,'hotdeals?').replace(/&(band|minPrice|maxPrice)=[^&]*/g,'').replace(/p_sort=(unit|low)/,'p_sort=new')); throw r.status; }   // 2판 경로가 아직 없으면(worker 반영 전) 옛 경로로
   return r.json(); }); }
 function _hdKey(){
   if(_hdGuest()) return 'guest';
@@ -5546,7 +5546,8 @@ function _hdTabLoad(first){
     _hdReg(add); if(first && T.top) _hdReg(T.top);
     var start=T.rows.length; T.rows=T.rows.concat(add); T.busy=false; T.loaded=true;
     _hdTabPaint(first?0:start);
-  }).catch(function(){ if(_hdTab!==T) return; T.busy=false; T.loaded=true; if(!T.rows.length){ T.done=true; var el=document.getElementById('hotdealList'); if(el) el.innerHTML=emptyBox('hotdeal'); } });
+  }).catch(function(e){ if(_hdTab!==T) return; T.busy=false; T.loaded=true; if(!T.rows.length){ T.done=true; var el=document.getElementById('hotdealList'); if(el) el.innerHTML=emptyBox('hotdeal'); return; }
+    if(e===401){ T.done=true; var tl=document.getElementById('hdTail'); if(tl) tl.outerHTML='<div id="hdTail"><div class="hd-lock" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'+_hdLockHtml()+'</div></div>'; try{ trackEvent('hd_page_401',''); }catch(_){} } });   // 10판: 다음 쪽 401 → 뼈대 대신 로그인 상자
 }
 function _hdCardsHtml(rows, start){
   var T=_hdTab, cards=[];
