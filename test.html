@@ -5505,7 +5505,7 @@ function _hdTabLoad(first){
     if(first) T.top=(j && Array.isArray(j.top)) ? j.top.filter(_hdShowable) : null;
     if(first){ T.vtop=(j && Array.isArray(j.top_view)) ? j.top_view.filter(_hdShowable) : null; if(T.vtop) _hdReg(T.vtop); }   
     if(first) _hdCatCounts(j && j.majors, j && j.all_n);
-    if(first){ T.zgb=(j && Array.isArray(j.zone_goldbox)) ? j.zone_goldbox.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://link.coupang.com/')===0; }) : null; T.ztrv=(j && Array.isArray(j.zone_travel)) ? _hdReg(j.zone_travel.filter(_hdShowable)) : null; T.zchp=(j && Array.isArray(j.zone_cheap)) ? _hdReg(j.zone_cheap.filter(_hdShowable)) : null; T.zth=(j && Array.isArray(j.zone_theme)) ? j.zone_theme.map(function(z){ return {title:String(z.title||''), sub:String(z.sub||''), items:_hdReg((Array.isArray(z.items)?z.items:[]).filter(function(h){ return _hdShowable(h) && (h.gb_url ? _mcZoneUrlOk(h.gb_url) : +h.id>0); }))}    ; }).filter(function(z){ return z.title && z.items.length>=5; }) : [];     T.zku=(j && Array.isArray(j.zone_kurly)) ? j.zone_kurly.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://lounge.kurly.com/link/')===0; }) : null; if(j && j.mall_n) window._hdMallN=j.mall_n; }   
+    if(first){ T.zgb=(j && Array.isArray(j.zone_goldbox)) ? j.zone_goldbox.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://link.coupang.com/')===0; }) : null; T.ztrv=(j && Array.isArray(j.zone_travel)) ? _hdReg(j.zone_travel.filter(_hdShowable)) : null; T.zchp=(j && Array.isArray(j.zone_cheap)) ? _hdReg(j.zone_cheap.filter(_hdShowable)) : null; T.zth=(j && Array.isArray(j.zone_theme)) ? j.zone_theme.map(function(z){ return {title:String(z.title||''), sub:String(z.sub||''), items:_hdReg((Array.isArray(z.items)?z.items:[]).filter(function(h){ return _hdShowable(h) && (h.gb_url ? _mcZoneUrlOk(h.gb_url) : +h.id>0); }))}    ; }).filter(function(z){ return z.title && z.items.length>=5; }) : [];     T.zku=(j && Array.isArray(j.zone_kurly)) ? j.zone_kurly.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://lounge.kurly.com/link/')===0; }) : null; if(j && j.mall_n){ window._hdMallN=j.mall_n; try{ _hdFiltPaint(); }catch(_){} } }   
     T.done=_hdGK(key) || !got.length || T.off>=T.total;
     _hdReg(add); if(first && T.top) _hdReg(T.top);
     var start=T.rows.length; T.rows=T.rows.concat(add); T.busy=false; T.loaded=true;
@@ -5590,7 +5590,7 @@ function _hdFiltPaint(){
   var n=_hdFiltN(), b=document.getElementById('hdFiltN'), btn=document.getElementById('hdFiltBtn');
   if(b){ b.hidden=!n; b.textContent=n; } if(btn) btn.classList.toggle('on', !!n);
   var lo=document.getElementById('hdLowBtn'); if(lo){ lo.classList.toggle('on', !!_hdOnlyLowest); lo.setAttribute('aria-pressed', _hdOnlyLowest?'true':'false'); }
-  var cp=document.getElementById('hdCpBtn'), on=_hdCpOn(); if(cp){ cp.classList.toggle('on', on); cp.setAttribute('aria-pressed', on?'true':'false'); }
+  var cp=document.getElementById('hdCpBtn'), on=_hdCpOn(); if(cp){ cp.classList.toggle('on', on); cp.setAttribute('aria-pressed', on?'true':'false'); var mn=window._hdMallN; cp.hidden=!on && !!(mn && ('coupang_wow' in mn) && !(+mn.coupang_wow>0)); }
   _hdSortPaint();
 }
 window.hdToggleCoupang = function(){
@@ -5783,7 +5783,7 @@ function _hdTopHtml(top10List, kind){
               + (v2t ? hd3Badge(h) : (h.is_lowest ? '<span class="c-micro-badge badge-red" style="z-index:2;">역대최저</span>' : ((h.badge === 'reported'||h.rep===1) ? '<span class="c-micro-badge" style="z-index:2;background:#F2F4F6;color:#4E5968">제보가 최저</span>' : '')))
             + '</div>'
             + '<div class="hd-info hdz-info">'
-              + '<div class="hdz-mall" style="color:' + hd4Mall(h).col + '">' + hcEsc(hd4Mall(h).txt) + (h.ship_label ? '<span class="hdz-ship">' + hcEsc(h.ship_label) + '</span>' : (h.rocket ? '<span class="hdz-ship">로켓배송</span>' : '')) + '</div>'
+              + '<div class="hdz-mall" style="color:' + hd4Mall(h).col + '">' + hcEsc(hd4Mall(h).txt) + (hd4Ship(h) ? '<span class="hdz-ship">' + hcEsc(hd4Ship(h)) + '</span>' : '') + '</div>'
               + '<div class="hdz-name">' + hcEsc(h.title) + '</div>'
               + '<div class="hdz-pr"><b>' + wonFmt(h.price) + '</b>' + (rate ? '<span class="hd3-pill">▼ ' + rate + '%</span>' : '') + '</div>'
               + (unitTxt ? '<div class="hdz-unit">' + unitTxt + '</div>' : '')
@@ -13885,7 +13885,8 @@ function hdChartBox(h,pts,period){
   var real=win.filter(function(p){ return !p.carry; }); if(!real.length) real=win;
   var ps=real.map(function(p){ return p.price; });
   var lo=Math.min.apply(null,ps), hi=Math.max.apply(null,ps);
-  var avg=hdV60ok(h) ? +h.avg60_price : (real.length>=7 ? hdMed(ps) : 0);   
+  var a60=(period===2 && hdV60ok(h)), avg=a60 ? +h.avg60_price : (real.length>=7 ? hdMed(ps) : 0);
+  var avgLab=a60 ? '평소가('+hdSpanTxt(hdSpanIn(good,60)||60,60)+')' : '평소가('+period+'개월)';   
   var W=320,H=124,PT=24,PB=12,PL=10,PR=14;
   var aps=win.map(function(p){ return p.price; }), slo=Math.min.apply(null,aps), shi=Math.max.apply(null,aps);
   var t0=hdDays(win[0].day), t1=hdDays(win[win.length-1].day), dt=(t1-t0)||0, rng=(shi-slo)||0;
@@ -13903,7 +13904,7 @@ function hdChartBox(h,pts,period){
     var S=[]; win.forEach(function(p,i){ if(i){ var a=win[i-1]; if(hdDays(p.day)-hdDays(a.day)>1 && p.price!==a.price) S.push([X({day:new Date((hdDays(p.day)-1)*864e5).toISOString().slice(0,10)}), Y(a.price)]); } S.push([X(p), Y(p.price)]); });
     var line=hdSmooth(S), area=line+' L'+S[S.length-1][0].toFixed(1)+','+(H-PB)+' L'+S[0][0].toFixed(1)+','+(H-PB)+' Z';
     body='<path d="'+area+'" fill="url(#hdsArea)"/>'
-      + (avg?'<line x1="'+PL+'" y1="'+Y(avg).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+Y(avg).toFixed(1)+'" stroke="#C7D2FE" stroke-width="1.2" stroke-dasharray="4 4"/>':'')
+      + (avg && avg>=slo && avg<=shi?'<line x1="'+PL+'" y1="'+Y(avg).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+Y(avg).toFixed(1)+'" stroke="#C7D2FE" stroke-width="1.2" stroke-dasharray="4 4"/>':'')
       + '<path d="'+line+'" fill="none" stroke="url(#hdsLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
   }
   var svg='<svg id="hdcSvg" viewBox="0 0 '+W+' '+H+'" aria-label="가격 이력 그래프">'
@@ -13925,7 +13926,7 @@ function hdChartBox(h,pts,period){
     +'<div class="hdc-touch" id="hdcTouch" onpointerdown="hdcMove(event)" onpointermove="hdcMove(event)" onpointerup="hdcReset()" onpointercancel="hdcReset()" onpointerleave="hdcReset()">'+svg+'</div>'
     +'<div class="hd5-ax">'+ax.map(function(s){ return '<span>'+s+'</span>'; }).join('')+'</div>'
     +hdV60(h,good)
-    +'<div class="hd5-sum"><div class="lo"><span>최저('+period+'개월)</span><b>'+wonFmt(lo)+'</b></div><div><span>평소가</span><b>'+(avg?wonFmt(avg):'-')+'</b></div><div><span>최고</span><b>'+wonFmt(hi)+'</b></div></div>'
+    +'<div class="hd5-sum"><div class="lo"><span>최저('+period+'개월)</span><b>'+wonFmt(lo)+'</b></div><div><span>'+avgLab+'</span><b>'+(avg?wonFmt(avg):'-')+'</b></div><div><span>최고</span><b>'+wonFmt(hi)+'</b></div></div>'
     +'</div>';
 }
 function hdV60ok(h){ return !!(h && h.stats60_ok && +h.drop60_pct>=5 && +h.avg60_price>0); }
@@ -14224,7 +14225,7 @@ function hd4Sig(h){
   if(h.low7===true) return '<div class="hd3-sig">최근 7일 최저가</div>';
   var a=hd3Ago(h); return a?'<div class="hd3-sig ago">'+a+'</div>':'';
 }
-function hd4Ship(h){ return h&&h.ship_label?String(h.ship_label):''; }
+function hd4Ship(h){ if(!h) return ''; if(h.ship_label) return String(h.ship_label); if(h.is_rocket===true||h.rocket===true) return '로켓배송'; if(h.free_ship===true) return '무료배송'; return ''; }
 function hdGridCardHtml(h){
   var M=hd4Mall(h), rate=hd4Rate(h);
   var eager=(_hdIdx++<8), img=h.img_url?hcEsc(mcApiSrc(h.img_url)):'';
