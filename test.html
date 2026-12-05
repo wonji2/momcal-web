@@ -13871,7 +13871,7 @@ function hdChartBox(h,pts,period){
   var real=win.filter(function(p){ return !p.carry; }); if(!real.length) real=win;
   var ps=real.map(function(p){ return p.price; });
   var lo=Math.min.apply(null,ps), hi=Math.max.apply(null,ps);
-  var avg=(period===2 && hdV60ok(h)) ? +h.avg60_price : (real.length>=7 ? hdMed(ps) : 0);   
+  var avg=hdV60ok(h) ? +h.avg60_price : (real.length>=7 ? hdMed(ps) : 0);   
   var W=320,H=124,PT=24,PB=12,PL=10,PR=14;
   var aps=win.map(function(p){ return p.price; }), slo=Math.min.apply(null,aps), shi=Math.max.apply(null,aps);
   var t0=hdDays(win[0].day), t1=hdDays(win[win.length-1].day), dt=(t1-t0)||0, rng=(shi-slo)||0;
@@ -13915,11 +13915,11 @@ function hdChartBox(h,pts,period){
     +'</div>';
 }
 function hdV60ok(h){ return !!(h && h.stats60_ok && +h.drop60_pct>=5 && +h.avg60_price>0); }
-function hdSpan(pts, lim){ var t=hdDays(hdTodayKST()), f=null; (pts||[]).forEach(function(p){ var d=hdDays(String(p&&p.day||'').slice(0,10)); if(d<t && d>=t-lim && (f===null||d<f)) f=d; }); return f===null?0:Math.round(t-f); }
+function hdSpanIn(pts, lim){ var t=hdDays(hdTodayKST()), f=null; (pts||[]).forEach(function(p){ var d=hdDays(String(p&&p.day||'').slice(0,10)); if(d<t && d>=t-lim && (f===null||d<f)) f=d; }); return f===null?0:Math.round(t-f); }
 function hdSpanTxt(n, full){ return n>=full-5 ? (full>=180?'6개월':full+'일') : n+'일'; }
 function hdV60(h, pts){
   if(!hdV60ok(h)) return '';
-  var s60=hdSpan(pts,60), lab=s60?hdSpanTxt(s60,60):'최근', s180=hdSpan(pts,180);
+  var s60=hdSpanIn(pts,60), lab=s60?hdSpanTxt(s60,60):'최근', s180=hdSpanIn(pts,180);
   var em=h.badge_kind==='lowest'?(s180?hdSpanTxt(s180,180)+' 최저가':'최저가'):(h.low60?lab+' 최저가':'');
   return '<div class="hd5-v60">'+(em?'<em>'+em+'</em>':'')+'<span>'+lab+' 평소가 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
 }
