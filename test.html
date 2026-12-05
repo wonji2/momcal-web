@@ -14208,7 +14208,7 @@ function hd4Sig(h){
   if(h.low7===true) return '<div class="hd3-sig">최근 7일 최저가</div>';
   var a=hd3Ago(h); return a?'<div class="hd3-sig ago">'+a+'</div>':'';
 }
-function hd4Ship(h){ if(h.ship_label) return String(h.ship_label); if(h.ship_fee===0||h.ship_fee==='0') return '무료배송'; if(+h.ship_fee>0) return '배송비 '+wonFmt(+h.ship_fee); return ''; }
+function hd4Ship(h){ return h&&h.ship_label?String(h.ship_label):''; }
 function hdGridCardHtml(h){
   var M=hd4Mall(h), rate=hd4Rate(h);
   var eager=(_hdIdx++<8), img=h.img_url?hcEsc(mcApiSrc(h.img_url)):'';
