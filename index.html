@@ -13690,7 +13690,7 @@ function hdGridCardHtml(h){
   }
 
   var mallLabel = mall;
-  if (mall === '쿠팡') mallLabel = '🚀 로켓배송';
+  if (mall === '쿠팡' && h.is_rocket === true) mallLabel = '🚀 로켓배송';
 
   return open
     + '<div class="hd-thumb-wrap" style="border:none!important;border-radius:12px!important;overflow:hidden!important;position:relative!important;aspect-ratio:1/1!important;background:#F8F9FA!important">'
