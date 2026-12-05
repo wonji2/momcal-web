@@ -5475,14 +5475,15 @@ function _hdGet(path){ return _ztFetch(MC_PUB+'/'+path).then(function(r){ if(_zt
   if(!r.ok){ if(r.status!==400 && r.status!==401 && /^hotdeals2\?/.test(path)) return _hdGet(path.replace(/^hotdeals2\?/,'hotdeals?').replace(/&(band|minPrice|maxPrice)=[^&]*/g,'').replace(/p_sort=(unit|low)/,'p_sort=new')); throw r.status; }   
   return r.json(); }); }
 function _hdKey(){
-  if(_hdGuest()) return 'guest';
   var m=(window._selectedMalls && !_selectedMalls.has('all') && _selectedMalls.size) ? Array.from(_selectedMalls).sort().join(',') : 'all';
-  return [_hdCurrentSort||'new', _hdCurrentCat||'all', m, _hdOnlyLowest?'true':'false', _hdBand||'-', _hdMin||'', _hdMax||''].join('|');
+  return (_hdGuest()?'g|':'')+[_hdCurrentSort||'new', _hdCurrentCat||'all', m, _hdOnlyLowest?'true':'false', _hdBand||'-', _hdMin||'', _hdMax||''].join('|');
 }
+function _hdGK(k){ return k==='guest' || String(k||'').indexOf('g|')===0; }
 function _hdPageUrl(key, off){
   if(key==='guest') return 'hotdeals2?p_offset=0&p_limit=50';   
+  var gk=_hdGK(key); if(gk){ key=key.slice(2); off=0; }
   var k=key.split('|');
-  return 'hotdeals2?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+HD_PAGE+'&p_offset='+off+'&p_top=true'
+  return 'hotdeals2?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+(gk?50:HD_PAGE)+'&p_offset='+off+'&p_top=true'
     +(k[4]&&k[4]!=='-'?'&band='+encodeURIComponent(k[4]):'')+(k[5]?'&minPrice='+encodeURIComponent(k[5]):'')+(k[6]?'&maxPrice='+encodeURIComponent(k[6]):'');
 }
 function _hdLoadAll(){
@@ -5505,7 +5506,7 @@ function _hdTabLoad(first){
     if(first){ T.vtop=(j && Array.isArray(j.top_view)) ? j.top_view.filter(_hdShowable) : null; if(T.vtop) _hdReg(T.vtop); }   
     if(first) _hdCatCounts(j && j.majors, j && j.all_n);
     if(first){ T.zgb=(j && Array.isArray(j.zone_goldbox)) ? j.zone_goldbox.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://link.coupang.com/')===0; }) : null; T.ztrv=(j && Array.isArray(j.zone_travel)) ? _hdReg(j.zone_travel.filter(_hdShowable)) : null; T.zchp=(j && Array.isArray(j.zone_cheap)) ? _hdReg(j.zone_cheap.filter(_hdShowable)) : null; T.zth=(j && Array.isArray(j.zone_theme)) ? j.zone_theme.map(function(z){ return {title:String(z.title||''), sub:String(z.sub||''), items:_hdReg((Array.isArray(z.items)?z.items:[]).filter(function(h){ return _hdShowable(h) && (h.gb_url ? _mcZoneUrlOk(h.gb_url) : +h.id>0); }))}    ; }).filter(function(z){ return z.title && z.items.length>=5; }) : [];     T.zku=(j && Array.isArray(j.zone_kurly)) ? j.zone_kurly.filter(function(h){ return _hdShowable(h) && String(h.gb_url||'').indexOf('https://lounge.kurly.com/link/')===0; }) : null; if(j && j.mall_n) window._hdMallN=j.mall_n; }   
-    T.done=(key==='guest') || !got.length || T.off>=T.total;
+    T.done=_hdGK(key) || !got.length || T.off>=T.total;
     _hdReg(add); if(first && T.top) _hdReg(T.top);
     var start=T.rows.length; T.rows=T.rows.concat(add); T.busy=false; T.loaded=true;
     _hdTabPaint(first?0:start);
@@ -5521,7 +5522,7 @@ function _hdCardsHtml(rows, start){
     if(_ih>0 && (idx===_h0 || (idx>_h0 && (idx-_h0)%_ih===0))) cards.push(renderInFeedPromoCard(getInFeedPromo(T.promo++), 'hotdeal'));
     cards.push(hdGridCardHtml(h));
   });
-  if(T.key==='guest' && T.zlist && rows.length && start+rows.length===T.rows.length){ for(var _k=Math.floor((T.rows.length-1)/4); _k<=T.zlast; _k++) if(T.zlist[_k]) cards.push(T.zlist[_k]); }
+  if(_hdGK(T.key) && T.zlist && rows.length && start+rows.length===T.rows.length){ for(var _k=Math.floor((T.rows.length-1)/4); _k<=T.zlast; _k++) if(T.zlist[_k]) cards.push(T.zlist[_k]); }
   return cards.join('');
 }
 function _hdLockHtml(){
@@ -5532,7 +5533,7 @@ function _hdLockHtml(){
 }
 function _hdTailHtml(){
   var T=_hdTab;
-  if(T.key==='guest') return '<div id="hdTail"><div class="hd-lock" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'+_hdLockHtml()+'</div></div>';
+  if(_hdGK(T.key)) return '<div id="hdTail"><div class="hd-lock" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'+_hdLockHtml()+'</div></div>';
   return '<div id="hdTail"'+(T.done?' hidden':'')+'>'+(T.done?'':'<div id="hdMore" style="display:grid;grid-template-columns:1fr 1fr;gap:16px 8px;margin-top:16px">'+skelHtml(2, true)+'</div>')+'</div>';
 }
 function _hdTabPaint(start){
@@ -5545,7 +5546,7 @@ function _hdTabPaint(start){
 }
 function _hdTailWatch(){
   var T=_hdTab;
-  if(T.key==='guest'){   
+  if(_hdGK(T.key)){   
     if(!window.__hdGuestT) window.__hdGuestT=setInterval(function(){ try{ if(_hdGuest()) return; clearInterval(window.__hdGuestT); window.__hdGuestT=0; _hotdealData=null; var s=document.getElementById('hdLockSheet'); if(s) s.classList.remove('open'); renderHotdeals(); }catch(_){} }, 2000);
     return;
   }
@@ -5593,13 +5594,11 @@ function _hdFiltPaint(){
   _hdSortPaint();
 }
 window.hdToggleCoupang = function(){
-  if(_hdGuest()){ hdLockSheet(); return; }
   window._selectedMalls = _hdCpOn() ? new Set(['all']) : new Set(['coupang_wow']);
   try{ trackEvent('hd_coupang', _hdCpOn()?'on':'off'); }catch(_){}
   renderHotdeals();
 };
 window.toggleHdMall = function(mall){   
-  if(_hdGuest()){ hdLockSheet(); return; }
   if(!_hdFp) return;
   var S=_hdFp.malls;
   if(mall==='all'){ S.clear(); S.add('all'); }
@@ -5608,7 +5607,7 @@ window.toggleHdMall = function(mall){
 };
 window.hdSortPick = function(s){ if(!_hdFp) return; _hdFp.sort=/^(new|drop|pop|unit|low)$/.test(s)?s:'new'; _hdFpPaint(); };
 window.hdBandPick = function(b){
-  if(_hdGuest()){ hdLockSheet(); return; } if(!_hdFp) return;
+  if(!_hdFp) return;
   _hdFp.band=b; if(b!=='-'){ _hdFp.mi=''; _hdFp.ma=''; ['hdFpMi','hdFpMa'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; }); }
   _hdFpPaint();
 };
@@ -5627,7 +5626,6 @@ function _hdRange(mi, ma){
   return [a?String(a):'', b?String(b):''];
 }
 window.hdFiltSheet = function(){
-  if(_hdGuest()){ hdLockSheet(); return; }
   _hdFp={sort:_hdCurrentSort||'new', malls:new Set(Array.from(window._selectedMalls||['all'])), band:_hdBand||'-', mi:_hdMin||'', ma:_hdMax||''};
   var inp=function(id, ph, v){ return '<label class="hd4-in"><input id="'+id+'" type="text" inputmode="numeric" autocomplete="off" placeholder="'+ph+'" value="'+v+'" oninput="hdFpRange()" onblur="hdFpRound(this)"><span>원</span></label>'; };
   mcSheet('hdFiltSheetEl', '<div class="hd4-shh"><b class="hd3-st">정렬 · 필터</b><button type="button" class="hd4-x" onclick="hdFiltClose()" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
@@ -5676,7 +5674,6 @@ window.resetHdFilter = function(){
 };
 window.toggleHdSortDropdown = function(e){ if(e) e.stopPropagation(); hdFiltSheet(); };   
 window.pickHdSort = function(sort){
-  if(_hdGuest()){ hdLockSheet(); return; }
   var dd=document.getElementById('hdSortDropdown'); if(dd) dd.style.display='none';
   setHdSort(sort);
 };
@@ -5688,7 +5685,6 @@ if (!window.__hdSortClickBound) {
   });
 }
 window.setHdCategory = function(cat){
-  if(_hdGuest() && (cat||'all')!=='all'){ hdLockSheet(); return; }
   _hdCurrentCat = cat || 'all';
   document.querySelectorAll('#hdCategoryChips .c-chip').forEach(function(btn){ btn.classList.toggle('on', btn.dataset.cat===_hdCurrentCat); });
   renderHotdeals();
@@ -5724,13 +5720,11 @@ window.setHdSort = function(sort){
 };
 
 window.hdToggleLowest = function(){
-  if(_hdGuest()){ hdLockSheet(); return; }
   _hdOnlyLowest = !_hdOnlyLowest;
   try{ trackEvent('hd_lowest', _hdOnlyLowest?'on':'off'); }catch(_){}
   renderHotdeals();
 };
 window.hdFilterLowest = function(){   
-  if(_hdGuest()){ hdLockSheet(); return; }
   _hdOnlyLowest = true;
   renderHotdeals();
   var sec=document.querySelector('.hd3-top'); if(sec) sec.scrollIntoView({ behavior: 'smooth' });
@@ -13868,7 +13862,7 @@ function hdSmooth(P){
 function hdChartBox(h,pts,period){   
   var good=(pts||[]).filter(function(p){ return p && p.day && +p.price>0; });
   if(!good.length) return '';
-  if(!period){ period=1; HD_PER.forEach(function(x){ if(hdPerOk(good,x[0])) period=x[0]; }); }   
+  if(!period){ period=1; HD_PER.forEach(function(x){ if(hdPerOk(good,x[0])) period=x[0]; }); if(hdV60ok(h) && hdPerOk(good,2)) period=2; }   
   if(!hdPerOk(good,period)) period=1;
   __hd.h=h; __hd.pts=good; __hd.period=period;
   var win=hdWin(h,good,period); if(!win.length) win=hdWin(h,good,6);
@@ -13877,7 +13871,7 @@ function hdChartBox(h,pts,period){
   var real=win.filter(function(p){ return !p.carry; }); if(!real.length) real=win;
   var ps=real.map(function(p){ return p.price; });
   var lo=Math.min.apply(null,ps), hi=Math.max.apply(null,ps);
-  var avg=real.length>=7 ? Math.round(ps.reduce(function(a,b){ return a+b; },0)/ps.length) : 0;   
+  var avg=(period===2 && hdV60ok(h)) ? +h.avg60_price : (real.length>=7 ? hdMed(ps) : 0);   
   var W=320,H=124,PT=24,PB=12,PL=10,PR=14;
   var aps=win.map(function(p){ return p.price; }), slo=Math.min.apply(null,aps), shi=Math.max.apply(null,aps);
   var t0=hdDays(win[0].day), t1=hdDays(win[win.length-1].day), dt=(t1-t0)||0, rng=(shi-slo)||0;
@@ -13917,13 +13911,17 @@ function hdChartBox(h,pts,period){
     +'<div class="hdc-touch" id="hdcTouch" onpointerdown="hdcMove(event)" onpointermove="hdcMove(event)" onpointerup="hdcReset()" onpointercancel="hdcReset()" onpointerleave="hdcReset()">'+svg+'</div>'
     +'<div class="hd5-ax">'+ax.map(function(s){ return '<span>'+s+'</span>'; }).join('')+'</div>'
     +hdV60(h)
-    +'<div class="hd5-sum"><div class="lo"><span>최저('+period+'개월)</span><b>'+wonFmt(lo)+'</b></div><div><span>평소평균</span><b>'+(avg?wonFmt(avg):'-')+'</b></div><div><span>최고</span><b>'+wonFmt(hi)+'</b></div></div>'
+    +'<div class="hd5-sum"><div class="lo"><span>최저('+period+'개월)</span><b>'+wonFmt(lo)+'</b></div><div><span>평소가</span><b>'+(avg?wonFmt(avg):'-')+'</b></div><div><span>최고</span><b>'+wonFmt(hi)+'</b></div></div>'
     +'</div>';
 }
+function hdV60ok(h){ return !!(h && h.stats60_ok && +h.drop60_pct>=5 && +h.avg60_price>0); }
+function hdV60n(h){ var n=+h.stats60_points||0; return n>=55?60:n; }
 function hdV60(h){
-  if(!h || !h.stats60_ok || !(+h.drop60_pct>=5) || !(+h.avg60_price>0)) return '';
-  return '<div class="hd5-v60">'+(h.low60?'<em>60일 최저가</em>':'')+'<span>60일 평균 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
+  if(!hdV60ok(h)) return '';
+  var n=hdV60n(h), em=h.badge_kind==='lowest'?'6개월 최저가':(h.low60?n+'일 최저가':'');
+  return '<div class="hd5-v60">'+(em?'<em>'+em+'</em>':'')+'<span>'+n+'일 평소가 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
 }
+function hdMed(a){ var b=a.slice().sort(function(x,y){ return x-y; }), m=b.length>>1; return b.length?(b.length%2?b[m]:Math.round((b[m-1]+b[m])/2)):0; }
 function hdPeriod(p){ var box=document.getElementById('hdChartBox'); if(!box||!__hd.h||!hdPerOk(__hd.pts,p)) return; box.innerHTML=hdChartBox(__hd.h,__hd.pts,p); try{ trackEvent('hd_chart_period',String(p)); }catch(_){} }
 function hdcMove(e){
   var wrap=document.getElementById('hdcTouch'), M=__hd.M, win=__hd.win; if(!wrap||!M||!win.length) return;
@@ -14047,6 +14045,8 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 .hd3-sub{gap:0}
 .hd4-dot{font-style:normal;margin:0 4px;color:#B0B8C1}
 .hd3-sig.ago{color:#8B95A1;font-weight:500}
+.hd3-sig.dn{color:#E5303A;font-weight:700}
+.hd3-ship{margin-left:4px;color:#8B95A1;font-weight:500}
 .hd4-shh{display:flex;align-items:center;justify-content:space-between}
 .hd4-x{background:none;border:0;padding:4px;margin-right:-4px;color:#8B95A1;cursor:pointer;display:flex}
 .hd3-sh{font-size:12.5px;font-weight:600;color:#8B95A1;margin:16px 0 8px}
@@ -14192,7 +14192,7 @@ function hd4Sub(h){ var pb=+h.price_before||0, u=hd2Unit(h), a=[]; if(pb>+h.pric
 function hd3Badge(h){   
   var note=h.tag||h.note, p=0;
   if(h.badge_kind==='lowest') return '<span class="hd3-bdg low">🔥 6개월 최저가</span>';
-  if((h.badge_kind==='super'||h.badge_kind==='usual') && +h.tone_pct>=10) p=Math.round(+h.tone_pct); else if(+h.unit_drop_pct>=10) p=Math.round(+h.unit_drop_pct);
+  if(hdV60ok(h)) p=0; else if((h.badge_kind==='super'||h.badge_kind==='usual') && +h.tone_pct>=10) p=Math.round(+h.tone_pct); else if(+h.unit_drop_pct>=10) p=Math.round(+h.unit_drop_pct);
   if(p) return '<span class="hd3-bdg dn">📉 평소보다 '+p+'%↓</span>';
   if(+h.buy_below_price>0 && +h.price<=+h.buy_below_price) return '<span class="hd3-bdg tm">⚡ 구매타이밍</span>';
   var tossDeal=/토스/.test(h.mall||'') && h.expires_at && !/T14:59:59/.test(String(h.expires_at));   
@@ -14204,9 +14204,11 @@ function hd3Ago(h){
   return m<1440 ? (Math.max(1,Math.floor(m/60))+'시간 전 등록') : (Math.floor(m/1440)+'일 전 등록');   
 }
 function hd4Sig(h){   
+  if(hdV60ok(h)) return '<div class="hd3-sig dn">평소가보다 ▼ '+(+h.drop60_pct)+'%</div>';
   if(h.low7===true) return '<div class="hd3-sig">최근 7일 최저가</div>';
   var a=hd3Ago(h); return a?'<div class="hd3-sig ago">'+a+'</div>':'';
 }
+function hd4Ship(h){ if(h.ship_label) return String(h.ship_label); if(h.ship_fee===0||h.ship_fee==='0') return '무료배송'; if(+h.ship_fee>0) return '배송비 '+wonFmt(+h.ship_fee); return ''; }
 function hdGridCardHtml(h){
   var M=hd4Mall(h), rate=hd4Rate(h);
   var eager=(_hdIdx++<8), img=h.img_url?hcEsc(mcApiSrc(h.img_url)):'';
@@ -14215,7 +14217,7 @@ function hdGridCardHtml(h){
   return '<div class="hd-card hdg-card hd3-card" onclick="trackHd(\'open\','+(+h.id||0)+');openHdSheet('+(+h.id||0)+')">'
     + '<div class="hd-thumb-wrap hd3-th">'+thumb+hd3Badge(h)+'</div>'
     + '<div class="hd3-info">'
-      + '<div class="hd3-mall" style="color:'+M.col+'">'+hcEsc(M.txt)+'</div>'
+      + '<div class="hd3-mall" style="color:'+M.col+'">'+hcEsc(M.txt)+(hd4Ship(h)?'<span class="hd3-ship">'+hcEsc(hd4Ship(h))+'</span>':'')+'</div>'
       + '<div class="hd3-name">'+hcEsc(h.title)+'</div>'
       + '<div class="hd3-pr"><b>'+wonFmt(h.price)+'</b>'+(rate?'<span class="hd3-pill">▼ '+rate+'%</span>':'')+'</div>'
       + (sub?'<div class="hd3-sub">'+sub+'</div>':'')
