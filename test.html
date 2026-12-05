@@ -5484,7 +5484,7 @@ function _hdPageUrl(key, off){
   var gk=_hdGK(key); if(gk){ key=key.slice(2); off=0; }
   var k=key.split('|');
   return 'hotdeals2?p_sort='+encodeURIComponent(k[0])+'&p_cat='+encodeURIComponent(k[1])+'&p_malls='+encodeURIComponent(k[2])+'&p_lowest='+k[3]+'&p_limit='+(gk?50:HD_PAGE)+'&p_offset='+off+'&p_top=true'
-    +(k[4]&&k[4]!=='-'?'&band='+encodeURIComponent(k[4]):'')+(k[5]?'&minPrice='+encodeURIComponent(k[5]):'')+(k[6]?'&maxPrice='+encodeURIComponent(k[6]):'');
+    +(k[4]&&k[4]!=='-'?'&band='+encodeURIComponent(k[4]):'')+(!gk&&k[5]?'&minPrice='+encodeURIComponent(k[5]):'')+(!gk&&k[6]?'&maxPrice='+encodeURIComponent(k[6]):'');
 }
 function _hdLoadAll(){
   if(_hotdealData) return Promise.resolve(_hotdealData);
@@ -5632,7 +5632,7 @@ window.hdFiltSheet = function(){
     + '<div class="hd3-sb"><div class="hd3-sh">정렬</div><div class="hd3-chips" id="hdFpSort"></div><div class="hd4-hr"></div>'
     + '<div class="hd3-sh">쇼핑몰</div><div class="hd3-chips" id="hdFpMall"></div>'
     + '<div class="hd3-sh">가격대</div><div class="hd3-chips" id="hdFpBand"></div>'
-    + '<div class="hd4-range">'+inp('hdFpMi','최소 금액',_hdFp.mi)+'<span class="hd4-tilde">~</span>'+inp('hdFpMa','최대 금액',_hdFp.ma)+'</div></div>'
+    + (_hdGuest()?'</div>':'<div class="hd4-range">'+inp('hdFpMi','최소 금액',_hdFp.mi)+'<span class="hd4-tilde">~</span>'+inp('hdFpMa','최대 금액',_hdFp.ma)+'</div></div>')
     + '<div class="hd3-foot"><button class="mc-btn hd3-reset" type="button" onclick="hdFiltReset()">초기화</button><button class="mc-btn hd4-go" type="button" id="hdFpGo" onclick="hdFiltApply()">상품 보기</button></div>');
   _hdFpPaint();
 };
@@ -13910,16 +13910,18 @@ function hdChartBox(h,pts,period){
     +'<div class="hd5-ch"><b>가격 이력</b><div class="hd5-segs">'+seg+'</div></div>'
     +'<div class="hdc-touch" id="hdcTouch" onpointerdown="hdcMove(event)" onpointermove="hdcMove(event)" onpointerup="hdcReset()" onpointercancel="hdcReset()" onpointerleave="hdcReset()">'+svg+'</div>'
     +'<div class="hd5-ax">'+ax.map(function(s){ return '<span>'+s+'</span>'; }).join('')+'</div>'
-    +hdV60(h)
+    +hdV60(h,good)
     +'<div class="hd5-sum"><div class="lo"><span>최저('+period+'개월)</span><b>'+wonFmt(lo)+'</b></div><div><span>평소가</span><b>'+(avg?wonFmt(avg):'-')+'</b></div><div><span>최고</span><b>'+wonFmt(hi)+'</b></div></div>'
     +'</div>';
 }
 function hdV60ok(h){ return !!(h && h.stats60_ok && +h.drop60_pct>=5 && +h.avg60_price>0); }
-function hdV60n(h){ var n=+h.stats60_points||0; return n>=55?60:n; }
-function hdV60(h){
+function hdSpan(pts, lim){ var t=hdDays(hdTodayKST()), f=null; (pts||[]).forEach(function(p){ var d=hdDays(String(p&&p.day||'').slice(0,10)); if(d<t && d>=t-lim && (f===null||d<f)) f=d; }); return f===null?0:Math.round(t-f); }
+function hdSpanTxt(n, full){ return n>=full-5 ? (full>=180?'6개월':full+'일') : n+'일'; }
+function hdV60(h, pts){
   if(!hdV60ok(h)) return '';
-  var n=hdV60n(h), em=h.badge_kind==='lowest'?'6개월 최저가':(h.low60?n+'일 최저가':'');
-  return '<div class="hd5-v60">'+(em?'<em>'+em+'</em>':'')+'<span>'+n+'일 평소가 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
+  var s60=hdSpan(pts,60), lab=s60?hdSpanTxt(s60,60):'최근', s180=hdSpan(pts,180);
+  var em=h.badge_kind==='lowest'?(s180?hdSpanTxt(s180,180)+' 최저가':'최저가'):(h.low60?lab+' 최저가':'');
+  return '<div class="hd5-v60">'+(em?'<em>'+em+'</em>':'')+'<span>'+lab+' 평소가 '+wonFmt(+h.avg60_price)+'보다 '+(+h.drop60_pct)+'% 낮아요</span></div>';
 }
 function hdMed(a){ var b=a.slice().sort(function(x,y){ return x-y; }), m=b.length>>1; return b.length?(b.length%2?b[m]:Math.round((b[m-1]+b[m])/2)):0; }
 function hdPeriod(p){ var box=document.getElementById('hdChartBox'); if(!box||!__hd.h||!hdPerOk(__hd.pts,p)) return; box.innerHTML=hdChartBox(__hd.h,__hd.pts,p); try{ trackEvent('hd_chart_period',String(p)); }catch(_){} }
@@ -14191,7 +14193,7 @@ function hd4Rate(h){ var pb=+h.price_before||0, av=+h.avg90_price||0, r=0; if(+h
 function hd4Sub(h){ var pb=+h.price_before||0, u=hd2Unit(h), a=[]; if(pb>+h.price) a.push('<s>'+wonFmt(pb)+'</s>'); if(u) a.push('<span>'+u+'</span>'); return a.join('<i class="hd4-dot">·</i>'); }
 function hd3Badge(h){   
   var note=h.tag||h.note, p=0;
-  if(h.badge_kind==='lowest') return '<span class="hd3-bdg low">🔥 6개월 최저가</span>';
+  if(h.badge_kind==='lowest') return '<span class="hd3-bdg low">🔥 최저가</span>';
   if(hdV60ok(h)) p=0; else if((h.badge_kind==='super'||h.badge_kind==='usual') && +h.tone_pct>=10) p=Math.round(+h.tone_pct); else if(+h.unit_drop_pct>=10) p=Math.round(+h.unit_drop_pct);
   if(p) return '<span class="hd3-bdg dn">📉 평소보다 '+p+'%↓</span>';
   if(+h.buy_below_price>0 && +h.price<=+h.buy_below_price) return '<span class="hd3-bdg tm">⚡ 구매타이밍</span>';
