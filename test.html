@@ -3148,7 +3148,21 @@ async function _ztFetch(u){
     if(bad){ _ztDropToken(tok); r=await fetch(url); } }
   return r;
 }
-function _ztSetGuest(g){ _ztGuestMode=!!g; _ztTokAt=_ztTok();
+let _ztDays=null, _ztDaysP=null;
+function _ztDayN(ds){ return (_ztGuestMode && _ztDays) ? (_ztDays[ds]||0) : -1; }
+function _ztDaysPaint(){
+  try{ document.querySelectorAll('#weekTabs .wtab[data-ds]').forEach(function(t){ const c=t.querySelector('.wcnt'); if(c) c.textContent=(_ztDays[t.dataset.ds]||0)+'건'; }); }catch(_){}
+  try{ if(_ztGuestMode && dayFilter && !fSearch) renderList(); }catch(_){}
+}
+function _ztLoadDays(){
+  if(_ztDaysP) return _ztDaysP;
+  _ztDaysP=fetch('https://api.momcalendar.com/api/v1/public/gonggu-days').then(function(r){ return r.ok?r.json():null; }).then(function(a){
+    if(!Array.isArray(a)){ _ztDaysP=null; return; }
+    if(!a.length){ _ztDaysP=null; return; } const m={}; a.forEach(function(x){ if(x && x.d) m[x.d]=Math.max(0,Math.floor(+x.n||0)); }); _ztDays=m; if(_ztGuestMode) _ztDaysPaint();
+  }).catch(function(){ _ztDaysP=null; });
+  return _ztDaysP;
+}
+function _ztSetGuest(g){ _ztGuestMode=!!g; _ztTokAt=_ztTok(); if(g) _ztLoadDays();
   if(g && !_ztWatchT) _ztWatchT=setInterval(function(){ try{ const t=_ztTok(); if(!t || t===_ztTokAt) return; clearInterval(_ztWatchT); _ztWatchT=0; _ztReload(); }catch(_){} }, 2000);   
 }
 function _ztReload(){
@@ -3167,11 +3181,12 @@ function _ztSearch(raw){
 }
 function _ztApp(){ try{ return typeof _rkApp==='function' && _rkApp(); }catch(_){ return false; } }
 function ztGateLogin(){ try{ trackEvent('zt_gate_login',''); }catch(_){} openLoginSheet('전체 공구 보기', '', '', ''); }
-function _ztGateHtml(kind){   
+function _ztGateHtml(kind,dn,have){   
   const app=_ztApp();
+  const day=(kind==='day' && dn>0) ? '<span style="display:block;margin-bottom:8px;font-size:13px;line-height:1.45;font-weight:700;color:#7C54C4;letter-spacing:-.02em;word-break:keep-all">'+(have>0?('이 날 오픈 공구 전체 '+dn+'건 · 나머지 '+(dn-have)+'건은 로그인 후 확인'):('이 날 오픈 공구 '+dn+'건 · 로그인 후 확인'))+'</span>' : '';
   const msg = kind==='cat' ? (app?'이 카테고리 공구는 로그인하면 전체를 볼 수 있어요':'앱에서 전체보기')
                            : (app?'로그인하면 전체 공구 일정을 볼 수 있어요':'앱에서 전체보기');
-  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">'
+  return '<div class="zt-gate" style="margin:16px 0 0;padding:24px 20px;background:#F6F3FA;border-radius:12px;text-align:center">' + day
     + (app ? '<b style="display:block;font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance">'+msg+'</b><button class="mc-btn" type="button" onclick="ztGateLogin()">로그인</button>'
            : _ztEndInner('gate','ztGateLogin'))
     + '</div>';
@@ -4186,9 +4201,10 @@ function _renderListOrig(){
       return item.openDate===dayFilter; 
     }).sort(cmpDatePartner);
     const arr2=_applyListSort(arr);   
+    const _dn=(fMajor==='전체')?_ztDayN(dayFilter):-1;
     el.innerHTML=_sortChipsHtml()+(arr2.length
-      ?_appJoin(arr2.map(item=>renderCard(item,dayFilter)))
-      :(_ztGuestMode?_ztGateHtml('all'):`<div class="empty">이 날 오픈하는 공구가 없어요</div>`));
+      ?_appJoin(arr2.map(item=>renderCard(item,dayFilter)))+(_dn>arr2.length?_ztGateHtml('day',_dn,arr2.length):'')
+      :((_ztGuestMode && _dn!==0)?_ztGateHtml(_dn>0?'day':'all',_dn,0):`<div class="empty">이 날 오픈하는 공구가 없어요</div>`));
     return;
   }
 
@@ -4786,7 +4802,8 @@ function buildWeekTabs(){
     const isT=i===0,isSel=ds===selWeekDate;
     const el=document.createElement('div');
     el.className='wtab'+(isT?' tod':'')+(isSel?' on':'');
-    el.innerHTML=`<div class="wday">${DAYS[d.getDay()]}</div><div class="wnum">${d.getDate()}</div><div class="wcnt">${_ztGuestMode?"&nbsp;":cnt+"건"}</div>`;
+    el.innerHTML=`<div class="wday">${DAYS[d.getDay()]}</div><div class="wnum">${d.getDate()}</div><div class="wcnt">${_ztGuestMode?(_ztDays?(_ztDays[ds]||0)+"건":"&nbsp;"):cnt+"건"}</div>`;
+    el.dataset.ds=ds;
     el.onclick=()=>{
       document.querySelectorAll('.wtab:not(.month-sep)').forEach(t=>t.classList.remove('on'));
       
