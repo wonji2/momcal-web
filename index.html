@@ -2569,6 +2569,7 @@ window._mcCapAndroid=function(){ try{ return !!(window.Capacitor&&Capacitor.isNa
 
 window._mcCapIos=function(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios'); }catch(_){ return false; } };
 (function(){ if(!window._mcCapIos()) return; var o=window.open; window.open=function(){ var w=null; try{ w=o.apply(window, arguments); }catch(_){} return w || {closed:false, close:function(){}, focus:function(){}}; }; })();
+window._mcOut=function(h){ var P=window._mcNative&&window._mcNative(); if(!P){ try{ window.location.href=h; }catch(_){} return; } var done=false; var go=function(u){ if(done) return; done=true; P.open({url:u}).catch(function(){ try{ window.location.href=h; }catch(_){} }); }; var t=setTimeout(function(){ go(h); }, 2500); try{ fetch(h+(h.indexOf('?')<0?'?':'&')+'to=1',{credentials:'omit',cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ clearTimeout(t); var u=(j&&j.u)||''; go(/^https:\/\//.test(u)?window._mcHop(u):h); }).catch(function(){ clearTimeout(t); go(h); }); }catch(_){ clearTimeout(t); go(h); } };
 window._mcNative=function(){ try{ if(!window._mcCapAndroid()) return null; var P=Capacitor.Plugins&&Capacitor.Plugins.MomcalLink; if(!P&&Capacitor.registerPlugin) P=Capacitor.registerPlugin('MomcalLink'); return P||null; }catch(_){ return null; } };
 (function(){
   var P=window._mcNative&&window._mcNative(); if(!P) return;
@@ -2579,7 +2580,7 @@ window._mcNative=function(){ try{ if(!window._mcCapAndroid()) return null; var P
   
   document.addEventListener('click', function(e){ try{
     var a=e.target&&e.target.closest&&e.target.closest('a[href]'); if(!a) return;
-    var h=a.href||'', x=window._mcHop(h); if(/^https:\/\/r\.momcalendar\.com\/(?:g\/)?\d+$/.test(h)){ e.preventDefault(); P.open({url:h}).catch(function(){ try{ window.location.href=h; }catch(_){} }); return; }     if(x===h || x.indexOf('intent://')!==0 || x.indexOf(';package=')<0) return;
+    var h=a.href||'', x=window._mcHop(h); if(/^https:\/\/r\.momcalendar\.com\/(?!gb(?:[?#]|$))[^?#]+$/.test(h)){ e.preventDefault(); window._mcOut(h); return; }     if(x===h || x.indexOf('intent://')!==0 || x.indexOf(';package=')<0) return;
     e.preventDefault(); P.open({url:x}).catch(function(){ try{ window.location.href=h; }catch(_){} });
   }catch(_){} }, true);
   
@@ -2620,7 +2621,7 @@ window._mcNaverApp=function(url){
 };
 window.openLink=function(url){
   if(!url) return;
-  try{ var _nb=window._mcNative&&window._mcNative(); if(_nb){ try{ localStorage.setItem('mc_scroll_at', JSON.stringify({y: window.scrollY||document.documentElement.scrollTop||0, t: Date.now()})); }catch(_){} _nb.open({url:window._mcHop(new URL(url, location.href).href)}).catch(function(){ try{ window.location.href=url; }catch(__){} }); return; } }catch(_){}
+  try{ var _nb=window._mcNative&&window._mcNative(); if(_nb){ try{ localStorage.setItem('mc_scroll_at', JSON.stringify({y: window.scrollY||document.documentElement.scrollTop||0, t: Date.now()})); }catch(_){} (function(_u){ if(/^https:\/\/r\.momcalendar\.com\/(?!gb(?:[?#]|$))[^?#]+$/.test(_u)){ window._mcOut(_u); return Promise.resolve(); } return _nb.open({url:window._mcHop(_u)}); })(new URL(url, location.href).href).catch(function(){ try{ window.location.href=url; }catch(__){} }); return; } }catch(_){}
   try{
     var _n=window._mcNaverApp(url);
     if(_n && document.body){
