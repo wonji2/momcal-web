@@ -8541,7 +8541,7 @@ var _attPopLoginRet=/[?&](code|error)=/.test(location.search);
 function maybeAskAttendPop(){
   try{
     if(_attPopLoginRet || window.__kkoAutoRet || /[?&](code|error)=/.test(location.search)) return false;
-    var d=new Date(); if(d.getDate()>10) return false;
+    var d=new Date(); if(d.getDate()>5) return false;
     var ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'), key='mc_att_pop_'+ym, skey='att_pop_'+ym;
     var toServer=function(){ try{ if(isLoggedIn() && !localStorage.getItem(key+'_s')) memberRpc('member_popup_mark',{p_key:skey}).then(function(r){ if(r&&r.ok) try{ localStorage.setItem(key+'_s','1'); }catch(_){} }); }catch(_){} };
     
