@@ -1,17 +1,6 @@
 name: 클라우드플레어 운영 배포
 
 on:
-  push:
-    branches: [main]
-  workflow_run:
-    workflows:
-      - 배너 파생본 만들기
-      - 아침 인스타 카드 만들기
-      - 검색 노출 페이지 매일 갱신
-      - PC 작업 클라우드 실행
-      - 손님 제보 클라우드 처리
-      - 화면 되돌림 감시
-    types: [completed]
   workflow_dispatch:
 
 permissions:
