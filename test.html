@@ -2677,6 +2677,28 @@ document.addEventListener('visibilitychange', function(){
     })();
   }catch(_){}
 });
+(function(){
+  var base=null, hidAt=0;
+  var on=function(){ try{ if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return true; }catch(_){} try{ return !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(_){ return false; } };
+  var me=function(){ return location.pathname+location.search; };
+  var sig=function(){ return fetch(me(),{cache:'no-cache',credentials:'same-origin'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ var h=0; for(var i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))|0; } return t.length+':'+h; }); };
+  setTimeout(function(){ if(!on() || document.visibilityState!=='visible') return; sig().then(function(s){ if(!base) base=s; }).catch(function(){}); }, 15000);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='hidden'){ hidAt=Date.now(); return; }
+    var gone=hidAt ? Date.now()-hidAt : 0; hidAt=0;
+    if(!base || gone < 30*60*1000) return;
+    if(/[?&](code|state|error|login)=/.test(location.search)) return;
+    try{ var ae=document.activeElement; if(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return; }catch(_){}
+    try{ if(Date.now()-(+localStorage.getItem('mc_ver_reload')||0) < 10*60*1000) return; }catch(_){}
+    sig().then(function(s){
+      if(!s || s===base || document.visibilityState!=='visible') return;
+      try{ localStorage.setItem('mc_ver_reload', String(Date.now())); }catch(_){}
+      try{ if(typeof trackEvent==='function') trackEvent('ver_reload', ''); }catch(_){}
+      try{ if(document.body.dataset.ct==='hotdeal' && !location.hash) history.replaceState(history.state,'',me()+'#hotdeal'); }catch(_){}
+      setTimeout(function(){ location.reload(); }, 150);
+    }).catch(function(){});
+  });
+})();
 window.slimPicFit=function(im){ try{ var c=document.createElement('canvas'); c.width=c.height=16; var x=c.getContext('2d'); x.drawImage(im,0,0,16,16); var d=x.getImageData(0,0,16,16).data, a=function(px,py){ return d[(py*16+px)*4+3]; }; if(Math.min(a(0,0),a(15,0),a(0,15),a(0,8))<200){ im.style.maxHeight='100%'; im.style.height='100%'; im.style.maxWidth='44%'; im.style.borderRadius='0'; im.style.marginRight='8px'; im.style.objectPosition='right center'; } }catch(_){} }
 
 
