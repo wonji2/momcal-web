@@ -4785,7 +4785,7 @@ function buildWeekTabs(){
     const isT=i===0,isSel=ds===selWeekDate;
     const el=document.createElement('div');
     el.className='wtab'+(isT?' tod':'')+(isSel?' on':'');
-    el.innerHTML=`<div class="wday">${DAYS[d.getDay()]}</div><div class="wnum">${d.getDate()}</div><div class="wcnt">${cnt}건</div>`;
+    el.innerHTML=`<div class="wday">${DAYS[d.getDay()]}</div><div class="wnum">${d.getDate()}</div><div class="wcnt">${_ztGuestMode?"&nbsp;":cnt+"건"}</div>`;
     el.onclick=()=>{
       document.querySelectorAll('.wtab:not(.month-sep)').forEach(t=>t.classList.remove('on'));
       
