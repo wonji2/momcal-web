@@ -1,22 +1,6 @@
 {
- "updatedAt": "2026-12-05T21:01:12Z",
+ "updatedAt": "2026-12-06T21:01:20Z",
  "items": [
-  {
-   "id": "31f15be5c309",
-   "title": "코베 베이비페어",
-   "category": "베이비페어",
-   "startDate": "2026-11-26",
-   "endDate": "2026-11-29",
-   "location": "수원 수원메쎄",
-   "brand": "메쎄이상",
-   "benefits": "",
-   "link": "https://www.cobe.co.kr/__suwon.php",
-   "newsUrl": "https://www.cobe.co.kr/",
-   "preRegister": true,
-   "source": "org",
-   "src": "cobe",
-   "updatedAt": "2026-12-02T10:47:13Z"
-  },
   {
    "id": "01d5d52fe2ce",
    "title": "제50회 대구베이비&키즈페어",
@@ -31,7 +15,7 @@
    "preRegister": true,
    "source": "hall",
    "src": "exco",
-   "updatedAt": "2026-12-05T21:01:12Z"
+   "updatedAt": "2026-12-06T21:01:20Z"
   },
   {
    "id": "dc02bbd5a9d5",
