@@ -7923,12 +7923,19 @@ function _applePaint(){
 }
 async function startAppleLogin(){
   if(window.__appleBusy) return; window.__appleBusy=true;
+  try{ trackEvent('apple_login_start', 'app' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); }catch(_){}
   try{
     var raw=_kkoRand(32);
     var nh=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
     var r=null;
     try{ r=await Capacitor.Plugins.SignInWithApple.authorize({ clientId:'com.wontsbe.momcalendar', redirectURI:'https://momcalendar.com/', scopes:'name', state:_kkoRand(8), nonce:nh }); }
-    catch(e){ try{ trackEvent('apple_login_cancel', String(e&&e.message||e).slice(0,40)); }catch(_){} return; }   
+    catch(e){
+      var _em=String((e&&e.message)||e||''), _ec=String((e&&e.code)||'');
+      var _en=_ec||((/error ([0-9]+)/.exec(_em)||[])[1]||'');
+      if(_en==='1001' || /cancel|취소/i.test(_em+' '+_ec)){ try{ trackEvent('apple_login_cancel', 'cancel|'+_en+'|'+_em.slice(0,40)); }catch(_){} }
+      else _appleFail('native|'+_en+'|'+_em.slice(0,40));
+      return;
+    }   
     var a=(r&&r.response)||{};
     if(!a.identityToken){ _appleFail('no_token'); return; }
     var nm=((a.familyName||'')+(a.givenName||'')).trim();   
@@ -8302,6 +8309,7 @@ function kkoLoginFailed(why){
   
   
   var _isNet = (why==='network');
+  var _kkoAlt = _kkoNative() && /^(ios_back|ios_noopen|ios|ios_err|app_state|state_app|android_back)$/.test(String(why||''));
   w.innerHTML='<b style="color:#7C54C4">'+(_isNet?'서버에 연결되지 않았어요':'로그인을 마치지 못했어요')+'</b><br>'+
     (_isNet
       ? '<span style="font-size:12px;color:#7A7286">카카오 인증은 됐는데 연결이 잠깐 끊겼어요.<br>'+
@@ -8310,12 +8318,19 @@ function kkoLoginFailed(why){
     '<div style="display:flex;gap:7px;margin-top:11px">'+
     '<button id="kkoRetryBtn" style="flex:1;background:#FEE500;color:#191919;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">다시 로그인</button>'+
     '<button id="kkoRetryX" style="background:#F3F0F7;color:#8A8194;border:none;border-radius:10px;padding:10px 13px;font-size:13px;font-family:inherit;cursor:pointer">닫기</button>'+
-    '</div>';
+    '</div>'+
+    (_kkoAlt ? '<div style="margin-top:10px;padding:10px 12px;background:#FFF8E1;border-radius:10px;font-size:12px;color:#6B5A2E;line-height:1.5">카카오톡 인증이 안 됐다면, 아래 <b>아이디로 로그인</b>을 눌러주세요.</div>'+
+      '<button id="kkoWebBtn" style="width:100%;margin-top:7px;background:#FFF;color:#3A3345;border:1px solid #D9C9EE;border-radius:10px;padding:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">아이디로 로그인</button>' : '');
   document.body.appendChild(w);
   var b=w.querySelector('#kkoRetryBtn'), x=w.querySelector('#kkoRetryX');
   
   if(b) b.onclick=function(){ w.remove(); kkoForceLogin(); };
   if(x) x.onclick=function(){ w.remove(); };
+  var wb=w.querySelector('#kkoWebBtn');
+  if(wb) wb.onclick=function(){ w.remove();
+    try{ localStorage.setItem('mc_login_try', JSON.stringify({t:Date.now(), p:location.pathname})); }catch(_){}
+    try{ trackEvent('kakao_login_start', 'app' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); trackEvent('kakao_talk_none', 'alt_'+String(why||'').slice(0,20)); }catch(_){}
+    try{ Kakao.Auth.authorize({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false }); }catch(_){ kkoLoginFailed('alt_err'); } };
 }
 
 function paintMemberUI(){
@@ -12965,7 +12980,7 @@ function goStart(cls,label){ try{ if(GT) return false; var a=W&&W.querySelector(
 window.mcOnbBrowse=function(){ if(GT) return; window.__mcOnbBrowsed=Date.now(); try{ trackEvent('app_onb_browse',''); }catch(_){} close(true); };
 window.mcOnbKakao=function(){ if(!goStart('aob-kko','카카오로 이동 중')) return; try{ trackEvent('app_onb_login','kakao'); }catch(_){} try{ window.__loginIntent='onb'; startKakaoLogin(); }catch(_){} };
 window.mcOnbNaver=function(){ if(!goStart('aob-nv','네이버로 이동 중')) return; try{ trackEvent('app_onb_login','naver'); }catch(_){} try{ window.__loginIntent='onb'; startNaverLogin(); }catch(_){} };
-window.mcOnbApple=function(){ if(!goStart('aob-ap','Apple로 이동 중')) return; try{ trackEvent('app_onb_login','apple'); }catch(_){} try{ startAppleLogin(); }catch(_){} };
+window.mcOnbApple=function(){ if(!goStart('aob-ap','Apple로 이동 중')) return; try{ trackEvent('app_onb_login','apple'); }catch(_){} try{ Promise.resolve(startAppleLogin()).then(goEnd, goEnd); }catch(_){ goEnd(); } };
 function dots(){ var d=W&&W.querySelectorAll('.aob-dots i'); if(d) d.forEach(function(x,k){ x.classList.toggle('on',k===I); }); }
 function next(){ go(I+1); }
 function play(){
