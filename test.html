@@ -5974,6 +5974,7 @@ function mcThumb(u){
     if(h==='contents.lotteon.com' && p.indexOf('/itemimage/')===0 && !q && !/\/dims\//.test(p)) return u+'/dims/resizef/360X360';
     if(h==='product-image.kurly.com' && p.indexOf('/product/')===0 && !q) return 'https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E480/quality/85/src'+p;
     if(h==='gdimg.gmarket.co.kr') return u.replace(/\/still\/\d+$/,'/still/300');
+    if(h==='shopping.toss.im' && !q) return 'https://api.momcalendar.com/storage/v1/object/public/hd-thumb/toss'+p.replace(/\.(png|jpe?g|webp|gif)$/i,'')+'.jpg';
     if(h==='st.kakaocdn.net' && !q) return 'https://img1.kakaocdn.net/thumb/R360x360.fwebp.q80/?fname='+encodeURIComponent(u);
   }catch(_){}
   return u;
