@@ -7706,7 +7706,7 @@ function removeEndedWishes(){
 
 var KKO_JS_KEY='04a73b2b11a54e8c11be73309e1b217c';
 var KKO_FN='https://api.momcalendar.com/functions/v1/kakao-auth' + (location.pathname.slice(-10)==='/test.html' ? '-test' : '');
-function _kkoSync(){ if(location.pathname.slice(-10)!=='/test.html') return 'off'; var v='b'; try{ var q=new URLSearchParams(location.search).get('kksync'); if(q==='a'||q==='b'||q==='off') localStorage.setItem('mc_kksync', q); v=localStorage.getItem('mc_kksync')||'b'; }catch(_){} return v; }
+function _kkoSync(){ var v='b'; if(location.pathname.slice(-10)!=='/test.html') return v; try{ var q=new URLSearchParams(location.search).get('kksync'); if(q==='a'||q==='b'||q==='off') localStorage.setItem('mc_kksync', q); v=localStorage.getItem('mc_kksync')||'b'; }catch(_){} return v; }
 function _kkoAuthOpt(o){ var v=_kkoSync(); if(v==='off') return o; if(v==='a') delete o.scope; else o.scope='profile_nickname,plusfriends'; o.serviceTerms='service,Privacy'; return o; }
 
 

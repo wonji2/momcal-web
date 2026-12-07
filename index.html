@@ -7704,7 +7704,9 @@ function removeEndedWishes(){
 
 
 var KKO_JS_KEY='04a73b2b11a54e8c11be73309e1b217c';
-var KKO_FN='https://api.momcalendar.com/functions/v1/kakao-auth';
+var KKO_FN='https://api.momcalendar.com/functions/v1/kakao-auth' + (location.pathname.slice(-10)==='/test.html' ? '-test' : '');
+function _kkoSync(){ var v='b'; if(location.pathname.slice(-10)!=='/test.html') return v; try{ var q=new URLSearchParams(location.search).get('kksync'); if(q==='a'||q==='b'||q==='off') localStorage.setItem('mc_kksync', q); v=localStorage.getItem('mc_kksync')||'b'; }catch(_){} return v; }
+function _kkoAuthOpt(o){ var v=_kkoSync(); if(v==='off') return o; if(v==='a') delete o.scope; else o.scope='profile_nickname,plusfriends'; o.serviceTerms='service,Privacy'; return o; }
 
 
 
@@ -7998,14 +8000,14 @@ function startKakaoLogin(){
   
   
   
-  Kakao.Auth.authorize({
+  Kakao.Auth.authorize(_kkoAuthOpt({
     redirectUri: kkoRedirect(),
     scope: 'profile_nickname',
     state: _kkoNewState(),   
     
     
     throughTalk: !_isInApp() && !(typeof _isNativeApp==='function' && _isNativeApp())
-  });
+  }));
 }
 
 
@@ -8068,8 +8070,8 @@ function _kkoPendingOk(){
 
 function _appTalkLogin(){
   var ios=false; try{ ios=Capacitor.getPlatform()==='ios'; }catch(_){}
-  var opt={ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState('t.'), throughTalk:true };
-  var web=function(why){ try{ trackEvent('kakao_talk_none', why); }catch(_){} Kakao.Auth.authorize({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false }); };
+  var opt=_kkoAuthOpt({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState('t.'), throughTalk:true });
+  var web=function(why){ try{ trackEvent('kakao_talk_none', why); }catch(_){} Kakao.Auth.authorize(_kkoAuthOpt({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false })); };
   if(!ios){ try{ _kkoTalkBackWatch(function(){ web('android_back'); }, false); }catch(_){} Kakao.Auth.authorize(opt); return; }   
   var orig=window.open, hid=false, sig='', appL=null;
   
@@ -8113,6 +8115,7 @@ async function _appKakaoLogin(){
   var state='a.'+_kkoRand(16);
   try{ localStorage.setItem('mc_app_oauth', JSON.stringify({state:state, verifier:verifier, at:Date.now()})); }catch(_){}
   var q=new URLSearchParams({client_id:KKO_JS_KEY, redirect_uri:'https://momcalendar.com/', response_type:'code', scope:'profile_nickname', state:state, code_challenge:challenge, code_challenge_method:'S256'});
+  var _ks=_kkoAuthOpt({scope:'profile_nickname'}); if(_ks.scope) q.set('scope', _ks.scope); else q.delete('scope'); if(_ks.serviceTerms) q.set('service_terms', _ks.serviceTerms);
   
   location.assign('https://kauth.kakao.com/oauth/authorize?'+q.toString());
 }
