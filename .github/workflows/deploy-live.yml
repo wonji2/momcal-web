@@ -30,6 +30,7 @@ jobs:
       - name: 배포
         env:
           CF_TOKEN: ${{ secrets.CF_TOKEN }}
+          MC_GATE_SECRET: ${{ secrets.MC_GATE_SECRET }}
         run: |
           [ -n "$CF_TOKEN" ] || { echo "::error::CF_TOKEN 비밀값이 없다"; exit 1; }
           export ST="$RUNNER_TEMP/cf" CF="$GITHUB_WORKSPACE/_code/server/cf" CODE_DIR="$GITHUB_WORKSPACE/_code"
