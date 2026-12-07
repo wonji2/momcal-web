@@ -5558,7 +5558,7 @@ function _hdCardsHtml(rows, start){
   rows.forEach(function(h, i){
     var idx=start+i;
     var _zk=(idx>=4 && idx%4===0) ? idx/4-1 : -1; if(_zk>=0 && T.zlist && T.zlist[_zk]) cards.push(T.zlist[_zk]);   
-    var _ih=_infeedCfg().hEvery, _h0=_ih-1;
+    var _ih=_infeedCfg().hEvery; if(_ih%2) _ih++; var _h0=_ih;
     if(_ih>0 && (idx===_h0 || (idx>_h0 && (idx-_h0)%_ih===0))) cards.push(renderInFeedPromoCard(getInFeedPromo(T.promo++), 'hotdeal'));
     cards.push(hdGridCardHtml(h));
   });
