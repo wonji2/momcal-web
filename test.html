@@ -5464,7 +5464,8 @@ window.addEventListener('hashchange', _openCalHash);
 
 document.addEventListener('DOMContentLoaded', function(){
   try{
-    if(location.hash!=='#hotdeal') return;
+    var _hdq=false; try{ var _sp=new URLSearchParams(location.search); _hdq=_sp.has('hotdeal')||_sp.get('tab')==='hotdeal'; }catch(_){}
+    if(location.hash!=='#hotdeal' && !_hdq) return;
     switchContent('hotdeal');
     var seg=document.getElementById('contentSeg');
     if(seg) setTimeout(function(){ try{ seg.scrollIntoView({block:'start'}); }catch(_){} }, 400);
