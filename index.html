@@ -7531,10 +7531,13 @@ setTimeout(()=>{ if(_wishCountsReady) return; _wishCountsReady=true; _nxDrawWhen
 
 
 function deviceId(){
+  if(window.__mcDid) return window.__mcDid;
   let d=localStorage.getItem('mc_did');
+  if(d) window.__mcDid=d;
   if(!d){
     d = (crypto && crypto.randomUUID) ? crypto.randomUUID()
         : 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    window.__mcDid=d;
     localStorage.setItem('mc_did', d);
   }
   return d;
@@ -8044,9 +8047,12 @@ function hideLoginStrip(){
 
 function _kkoRand(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(b){ return b.toString(16).padStart(2,'0'); }).join(''); }
 function _kkoB64url(buf){ var s=''; new Uint8Array(buf).forEach(function(b){ s+=String.fromCharCode(b); }); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function _kkoNewState(pfx){ var s=(pfx||'w.')+_kkoRand(16); try{ localStorage.setItem('mc_kko_state', JSON.stringify({s:s, at:Date.now(), r:!!window.__kkoAuto})); }catch(_){} return s; }
+function _kkoNewState(pfx){ var s=(pfx||'w.')+_kkoRand(16); try{ localStorage.setItem('mc_kko_state', JSON.stringify({s:s, at:Date.now(), r:!!window.__kkoAuto})); }catch(_){} try{ if(_kkoNative()) window.name='mckko|'+s+'|'+Date.now()+'|'+(window.__kkoAuto?1:0); }catch(_){} return s; }
+function _kkoWinState(){ var v=null; try{ var q=String(window.name||'').split('|'); if(q.length===4 && q[0]==='mckko' && q[1] && q[1].length<=40 && isFinite(+q[2]) && +q[2]>0){ v={s:q[1], at:+q[2], r:q[3]==='1'}; window.name=''; } }catch(_){} return v; }
 function _kkoStateOk(s){   
   var v=null; try{ v=JSON.parse(localStorage.getItem('mc_kko_state')||'null'); localStorage.removeItem('mc_kko_state'); }catch(_){}
+  var wn=null; if(_kkoNative()){ var rf=''; try{ rf=document.referrer||''; }catch(_){} wn=_kkoWinState(); if(rf.indexOf(location.origin+'/')!==0) wn=null; }
+  if(wn && s && wn.s===s && !(v && v.s===s)){ v=wn; try{ trackEvent('kakao_state_winname', 'used|vis='+(function(){ try{ return String(document.visibilityState||'').slice(0,7); }catch(_){ return 'x'; } })()+'|did='+(function(){ try{ return localStorage.getItem('mc_did')?'1':'0'; }catch(_){ return 'e'; } })()); }catch(_){} }
   return !!(v && v.s && s && v.s===s && Date.now()-v.at < 20*60e3);
 }
 
@@ -8185,17 +8191,18 @@ function _kkoRestartOnce(why){
       
       if(p.get('error') && p.get('error')!=='access_denied' && !_kkoNative()){ try{ kkoLoginFailed('kko_' + String(p.get('error')).replace(/[^a-z_]/gi,'').slice(0,20)); }catch(_){} }
       return; }
-    var kkoVerifier=null;
+    var kkoVerifier=null, __kkoDiag={};
+    var _kkoDiagNow=function(){ var o={ls:'x',did:'x',wn:'x',vis:'x',ref:'x',st:'x'}; try{ o.st=localStorage.getItem('mc_kko_state')?'1':'0'; }catch(_){} try{ o.did=localStorage.getItem('mc_did')?'1':'0'; var k='mc_probe', pv=String(Date.now()); localStorage.setItem(k,pv); o.ls=(localStorage.getItem(k)===pv)?'1':'0'; localStorage.removeItem(k); }catch(_){ o.ls='e'; } try{ o.wn=(String(window.name||'').indexOf('mckko|')===0)?'1':'0'; }catch(_){} try{ o.vis=String(document.visibilityState||'').slice(0,7); }catch(_){} try{ o.ref=document.referrer?String(new URL(document.referrer).host).slice(0,24):'none'; }catch(_){} return o; };
     if(kst.indexOf('a.')===0){
       
       var ao=null; try{ ao=JSON.parse(localStorage.getItem('mc_app_oauth')||'null'); localStorage.removeItem('mc_app_oauth'); }catch(_){}
       if(!ao || ao.state!==kst || Date.now()-ao.at > 20*60e3){ try{ history.replaceState({},'', location.pathname); }catch(_){} kkoLoginFailed('state_app'); return; }
       kkoVerifier=ao.verifier;
       try{ if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Browser) Capacitor.Plugins.Browser.close(); }catch(_){}
-    } else if(!kkoAuto && !(kst ? _kkoStateOk(kst) : _kkoPendingOk())){
+    } else if(!kkoAuto && !(__kkoDiag=(_kkoNative()?_kkoDiagNow():{}), (kst ? _kkoStateOk(kst) : _kkoPendingOk()))){
       
       try{ history.replaceState({},'', location.pathname); }catch(_){}
-      if(_kkoNative()){ if(kst){ kkoLoginFailed('app_state'); return; } try{ trackEvent('kakao_login_fail', 'app_state_none'); }catch(_){} return; }   
+      if(_kkoNative()){ if(kst){ var _mLg=null; try{ _mLg=JSON.parse(localStorage.getItem('mc_member')||'null'); }catch(_){} if(_mLg && _mLg.kakao_id && _mLg.token && __kkoDiag.st==='0' && __kkoDiag.wn==='0'){ try{ trackEvent('kakao_state_foreign', 'logged_in|wn='+__kkoDiag.wn+'|ref='+__kkoDiag.ref); }catch(_){} return; } try{ trackEvent('kakao_state_diag', 'ls='+__kkoDiag.ls+'|did='+__kkoDiag.did+'|wn='+__kkoDiag.wn+'|vis='+__kkoDiag.vis+'|ref='+__kkoDiag.ref+'|st='+__kkoDiag.st); }catch(_){} kkoLoginFailed('app_state'); return; } try{ trackEvent('kakao_login_fail', 'app_state_none'); }catch(_){} return; }   
       if(_kkoRestartOnce(kst ? 'state' : 'state_none')) return;
       kkoLoginFailed(kst ? 'state' : 'state_none'); return;
     }
