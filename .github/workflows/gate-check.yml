@@ -1,0 +1,28 @@
+name: 통행증 점검
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 열어 보기
+        env:
+          MC_GATE_SECRET: ${{ secrets.MC_GATE_SECRET }}
+        run: |
+          [ -n "${MC_GATE_SECRET:-}" ] || { echo "::error::MC_GATE_SECRET 없음"; exit 1; }
+          echo "::add-mask::${MC_GATE_SECRET}"
+          UA='Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+          bad=0
+          for P in /g/AM.html /gg/%EC%8A%A4%ED%86%A0%ED%94%BC%EC%95%84-1012.html /; do
+            A=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -A "$UA" -H "x-mc-gate: ${MC_GATE_SECRET}" "https://momcalendar.com$P")
+            B=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "x-mc-gate: ${MC_GATE_SECRET}" "https://momcalendar.com$P")
+            N=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -A "$UA" "https://momcalendar.com$P")
+            echo "$P 통행증+브라우저=$A 통행증만=$B 통행증없음=$N"
+            [ "$A" = 200 ] && [ "$B" = 200 ] || bad=$((bad+1))
+          done
+          [ "$bad" = 0 ] || { echo "::error::통행증이 막혔다 ($bad)"; exit 1; }
