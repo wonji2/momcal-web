@@ -8038,10 +8038,12 @@ function _appTalkLogin(){
   var ios=false; try{ ios=Capacitor.getPlatform()==='ios'; }catch(_){}
   var opt={ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState('t.'), throughTalk:true };
   var web=function(why){ try{ trackEvent('kakao_talk_none', why); }catch(_){} Kakao.Auth.authorize({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false }); };
-  if(!ios){ Kakao.Auth.authorize(opt); return; }   
-  var orig=window.open, hid=false;
-  var onVis=function(e){ if(e.type!=='visibilitychange' || document.visibilityState==='hidden') hid=true; };
-  document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onVis); window.addEventListener('pagehide', onVis);
+  if(!ios){ try{ _kkoTalkBackWatch(function(){ web('android_back'); }, false); }catch(_){} Kakao.Auth.authorize(opt); return; }   
+  var orig=window.open, hid=false, sig='', appL=null;
+  
+  var onVis=function(e){ if(e && e.type==='visibilitychange' && document.visibilityState!=='hidden') return; hid=true; if(!sig) sig=(e&&e.type)||'x'; };
+  document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onVis); window.addEventListener('pagehide', onVis); document.addEventListener('pause', onVis);
+  try{ Capacitor.Plugins.App.addListener('appStateChange', function(st){ if(st && st.isActive===false) onVis({type:'appstate'}); }).then(function(h){ appL=h; }, function(){}); }catch(_){}
   window.open=function(u){
     window.open=orig;
     var m=/^https:\/\/talk-apps\.kakao\.com\/scheme\/([^&]+)/.exec(String(u||'')), talk='';
@@ -8049,12 +8051,27 @@ function _appTalkLogin(){
     if(talk.indexOf('kakaotalk://')!==0){ document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); web('ios_url'); return {closed:true, close:function(){}}; }
     try{ trackEvent('kakao_talk_launch', 'ios'); }catch(_){}   
     location.href=talk;   
-    setTimeout(function(){ document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); if(!hid && document.visibilityState==='visible') web('ios'); }, 3000);
+    var t0=Date.now();
+    setTimeout(function(){ var late=Date.now()-t0; if(late>4500){ hid=true; if(!sig) sig='late'; }   
+      document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); document.removeEventListener('pause', onVis); try{ appL && appL.remove && appL.remove(); }catch(_){}
+      if(hid || document.visibilityState!=='visible'){ try{ trackEvent('kakao_talk_open', 'ios|'+(sig||'hidden')+'|ms='+late); }catch(_){} _kkoTalkBackWatch(web, sig==='late'); return; }   
+      web('ios'); }, 3500);
     return {closed:false, close:function(){}};
   };
   setTimeout(function(){ if(window.open!==orig){ window.open=orig; try{ trackEvent('kakao_talk_noopen', 'ios'); }catch(_){} if(document.visibilityState==='visible') kkoLoginFailed('ios_noopen'); } }, 5000);   
   opt.isPopup=true;
   try{ Kakao.Auth.authorize(opt); }catch(e){ window.open=orig; web('ios_err'); }
+}
+
+function _kkoTalkBackWatch(web, now){
+  var done=false, act=true, appL=null, tm=null, w0=Date.now();
+  var stop=function(){ done=true; clearTimeout(tm); try{ appL && appL.remove && appL.remove(); }catch(_){} document.removeEventListener('visibilitychange', onV); document.removeEventListener('resume', arm); window.removeEventListener('focus', arm); };
+  var arm=function(){ if(done) return; clearTimeout(tm); tm=setTimeout(function(){ if(done) return; if(!act || document.visibilityState!=='visible') return; if(/[?&]code=/.test(location.search)) return stop(); if(window.__mcOnbBrowsed && window.__mcOnbBrowsed>w0) return stop(); stop(); web('ios_back'); }, 8000); };
+  var onV=function(){ if(document.visibilityState==='visible') arm(); };
+  document.addEventListener('visibilitychange', onV); document.addEventListener('resume', arm); window.addEventListener('focus', arm);
+  try{ Capacitor.Plugins.App.addListener('appStateChange', function(st){ act=!!(st && st.isActive); if(act) arm(); else clearTimeout(tm); }).then(function(h){ appL=h; if(done){ try{ h.remove(); }catch(_){} } }, function(){}); }catch(_){}
+  if(now) arm();
+  setTimeout(stop, 10*60e3);   
 }
 function _kkoNative(){ try{ return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }catch(_){ return false; } }
 function _appBrowserLogin(){ try{ return _kkoNative() && !!(Capacitor.isPluginAvailable && Capacitor.isPluginAvailable('Browser') && Capacitor.isPluginAvailable('App')); }catch(_){ return false; } }
@@ -8153,7 +8170,7 @@ function _kkoRestartOnce(why){
     } else if(!kkoAuto && !(kst ? _kkoStateOk(kst) : _kkoPendingOk())){
       
       try{ history.replaceState({},'', location.pathname); }catch(_){}
-      if(_kkoNative()){ try{ trackEvent('kakao_login_fail', 'app_'+(kst ? 'state' : 'state_none')); }catch(_){} return; }   
+      if(_kkoNative()){ if(kst){ kkoLoginFailed('app_state'); return; } try{ trackEvent('kakao_login_fail', 'app_state_none'); }catch(_){} return; }   
       if(_kkoRestartOnce(kst ? 'state' : 'state_none')) return;
       kkoLoginFailed(kst ? 'state' : 'state_none'); return;
     }
@@ -12859,6 +12876,11 @@ try{ var _o=window.renderHotdeals; if(typeof _o==='function') window.renderHotde
 .aob-kko{background:#FEE500;color:#191919}
 .aob-nv{background:#03C75A;color:#fff}
 .aob-ap{background:#000;color:#fff}
+.aob-acts.going .aob-btn,.aob-acts.going .aob-skip{pointer-events:none}
+.aob-acts.going .aob-btn:not(.go){opacity:.4}
+.aob-acts.going .aob-skip{opacity:.35}
+.aob-spin{flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:aobSpin .7s linear infinite}
+@keyframes aobSpin{to{transform:rotate(360deg)}}
 .aob-ico{font-weight:900;font-size:16px;line-height:1}
 .aob-sv{flex:none;display:block}
 .aob-skip{align-self:center;margin-top:10px;min-height:40px;padding:0 12px;border:0;background:none;color:#8B95A1;font-size:13.5px;font-weight:600;text-decoration:underline;font-family:inherit;cursor:pointer}
@@ -12897,17 +12919,20 @@ function shouldShow(){
 function nvShow(){ try{ if(!_nvOpen()) return false; if(isApp()){ var _pf=(window.Capacitor && Capacitor.getPlatform) ? Capacitor.getPlatform() : ''; return _pf==='android' || (_pf==='ios' && !!window.__mcIosNvOk); }     return forced(); }catch(_){ return false; } }
 function apShow(){ try{ return typeof _appleAvail==='function' && _appleAvail(); }catch(_){ return false; } }   
 function close(done){
-  clearTimeout(T); T=null;
+  clearTimeout(T); T=null; clearInterval(GT); GT=null; GB=null; GH='';
   try{ VS.forEach(function(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(_){} }); }catch(_){}
   if(W&&W.parentNode) W.parentNode.removeChild(W); W=null; VS=[];
   if(done){ try{ localStorage.setItem('mc_onb_done_app', new Date().toISOString().slice(0,10)); }catch(_){} }
   try{ if(typeof markSheetShown==='function') markSheetShown(); }catch(_){}
 }
 window.mcOnbClose=function(){ close(false); };
-window.mcOnbBrowse=function(){ try{ trackEvent('app_onb_browse',''); }catch(_){} close(true); };
-window.mcOnbKakao=function(){ try{ trackEvent('app_onb_login','kakao'); }catch(_){} try{ window.__loginIntent='onb'; startKakaoLogin(); }catch(_){} };
-window.mcOnbNaver=function(){ try{ trackEvent('app_onb_login','naver'); }catch(_){} try{ window.__loginIntent='onb'; startNaverLogin(); }catch(_){} };
-window.mcOnbApple=function(){ try{ trackEvent('app_onb_login','apple'); }catch(_){} try{ startAppleLogin(); }catch(_){} };
+var GT=null, G0=0, GB=null, GH='';
+function goEnd(){ clearInterval(GT); GT=null; try{ var a=W&&W.querySelector('.aob-acts'); if(a) a.classList.remove('going'); if(GB){ GB.classList.remove('go'); if(GH) GB.innerHTML=GH; } }catch(_){} GB=null; GH=''; }
+function goStart(cls,label){ try{ if(GT) return false; var a=W&&W.querySelector('.aob-acts'), b=a&&a.querySelector('.'+cls); if(!a||!b) return true; GB=b; GH=b.innerHTML; b.classList.add('go'); b.innerHTML='<span class="aob-spin"></span>'+label; a.classList.add('going'); G0=Date.now(); GT=setInterval(function(){ if(Date.now()-G0>=6000) goEnd(); },400); }catch(_){} return true; }
+window.mcOnbBrowse=function(){ if(GT) return; window.__mcOnbBrowsed=Date.now(); try{ trackEvent('app_onb_browse',''); }catch(_){} close(true); };
+window.mcOnbKakao=function(){ if(!goStart('aob-kko','카카오로 이동 중')) return; try{ trackEvent('app_onb_login','kakao'); }catch(_){} try{ window.__loginIntent='onb'; startKakaoLogin(); }catch(_){} };
+window.mcOnbNaver=function(){ if(!goStart('aob-nv','네이버로 이동 중')) return; try{ trackEvent('app_onb_login','naver'); }catch(_){} try{ window.__loginIntent='onb'; startNaverLogin(); }catch(_){} };
+window.mcOnbApple=function(){ if(!goStart('aob-ap','Apple로 이동 중')) return; try{ trackEvent('app_onb_login','apple'); }catch(_){} try{ startAppleLogin(); }catch(_){} };
 function dots(){ var d=W&&W.querySelectorAll('.aob-dots i'); if(d) d.forEach(function(x,k){ x.classList.toggle('on',k===I); }); }
 function next(){ go(I+1); }
 function play(){
