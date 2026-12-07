@@ -8098,7 +8098,7 @@ function _appTalkLogin(){
     var t0=Date.now();
     setTimeout(function(){ var late=Date.now()-t0; if(late>4500){ hid=true; if(!sig) sig='late'; }   
       document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); document.removeEventListener('pause', onVis); try{ appL && appL.remove && appL.remove(); }catch(_){}
-      if(hid || document.visibilityState!=='visible'){ try{ trackEvent('kakao_talk_open', 'ios|'+(sig||'hidden')+'|ms='+late); }catch(_){} _kkoTalkBackWatch(function(why){ _kkoBackCard(web, why); }, sig==='late'); return; }   
+      if(hid || document.visibilityState!=='visible'){ try{ trackEvent('kakao_talk_open', 'ios|'+(sig||'hidden')+'|ms='+late); }catch(_){} _kkoTalkBackWatch(function(why){ _kkoBackCard(web, why); }, sig==='late', 3500); return; }   
       web('ios'); }, 3500);
     return {closed:false, close:function(){}};
   };
@@ -8112,7 +8112,7 @@ function _kkoBackCard(web, why){
   var mark=function(p){ try{ localStorage.setItem('mc_kko_backcard', JSON.stringify({t:Date.now(), p:p})); }catch(_){} };
   var last='none'; try{ var o=JSON.parse(localStorage.getItem('mc_kko_backcard')||'null'); if(o && o.p && Date.now()-(+o.t||0) < 30*60e3) last=String(o.p); }catch(_){}
   mark(last);
-  try{ var cs=localStorage.getItem('mc_kko_state'); if(cs) localStorage.setItem('mc_kko_state_prev', cs); }catch(_){}
+  try{ var cs=localStorage.getItem('mc_kko_state'), p0=null; try{ p0=JSON.parse(localStorage.getItem('mc_kko_state_prev')||'null'); }catch(_){} if(cs && !(p0 && p0.s && Date.now()-(+p0.at||0) < 20*60e3)) localStorage.setItem('mc_kko_state_prev', cs); }catch(_){}
   try{ trackEvent('kakao_talk_back_card', String(why||'')); }catch(_){}
   var w=document.createElement('div');
   w.id='kkoBackCard';
@@ -8129,10 +8129,10 @@ function _kkoBackCard(web, why){
   w.querySelector('[data-w]').onclick=function(){ pick('web'); try{ web(why); }catch(_){ kkoLoginFailed('alt_err'); } };
   w.querySelector('[data-x]').onclick=function(){ pick('close'); };
 }
-function _kkoTalkBackWatch(web, now){
+function _kkoTalkBackWatch(web, now, ms){
   var done=false, act=true, appL=null, tm=null, w0=Date.now();
   var stop=function(){ done=true; clearTimeout(tm); try{ appL && appL.remove && appL.remove(); }catch(_){} document.removeEventListener('visibilitychange', onV); document.removeEventListener('resume', arm); window.removeEventListener('focus', arm); };
-  var arm=function(){ if(done) return; clearTimeout(tm); tm=setTimeout(function(){ if(done) return; if(!act || document.visibilityState!=='visible') return; if(/[?&]code=/.test(location.search)) return stop(); if(window.__mcOnbBrowsed && window.__mcOnbBrowsed>w0) return stop(); stop(); web('ios_back'); }, 8000); };
+  var arm=function(){ if(done) return; clearTimeout(tm); tm=setTimeout(function(){ if(done) return; if(!act || document.visibilityState!=='visible') return; if(/[?&]code=/.test(location.search)) return stop(); if(window.__mcOnbBrowsed && window.__mcOnbBrowsed>w0) return stop(); stop(); web('ios_back'); }, ms||8000); };
   var onV=function(){ if(document.visibilityState==='visible') arm(); };
   document.addEventListener('visibilitychange', onV); document.addEventListener('resume', arm); window.addEventListener('focus', arm);
   try{ Capacitor.Plugins.App.addListener('appStateChange', function(st){ act=!!(st && st.isActive); if(act) arm(); else clearTimeout(tm); }).then(function(h){ appL=h; if(done){ try{ h.remove(); }catch(_){} } }, function(){}); }catch(_){}
@@ -8359,7 +8359,7 @@ function kkoLoginFailed(why){
   if(wb) wb.onclick=function(){ w.remove();
     try{ localStorage.setItem('mc_login_try', JSON.stringify({t:Date.now(), p:location.pathname})); }catch(_){}
     try{ trackEvent('kakao_login_start', 'app' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); trackEvent('kakao_talk_none', 'alt_'+String(why||'').slice(0,20)); }catch(_){}
-    try{ Kakao.Auth.authorize({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false }); }catch(_){ kkoLoginFailed('alt_err'); } };
+    try{ Kakao.Auth.authorize(_kkoAuthOpt({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false })); }catch(_){ kkoLoginFailed('alt_err'); } };
 }
 
 function paintMemberUI(){

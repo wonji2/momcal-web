@@ -7704,8 +7704,8 @@ function removeEndedWishes(){
 
 
 var KKO_JS_KEY='04a73b2b11a54e8c11be73309e1b217c';
-var KKO_FN='https://api.momcalendar.com/functions/v1/kakao-auth' + (location.pathname.slice(-10)==='/test.html' ? '-test' : '');
-function _kkoSync(){ var v='b'; if(location.pathname.slice(-10)!=='/test.html') return v; try{ var q=new URLSearchParams(location.search).get('kksync'); if(q==='a'||q==='b'||q==='off') localStorage.setItem('mc_kksync', q); v=localStorage.getItem('mc_kksync')||'b'; }catch(_){} return v; }
+var KKO_FN='https://api.momcalendar.com/functions/v1/kakao-auth';
+function _kkoSync(){ return 'b'; }
 function _kkoAuthOpt(o){ var v=_kkoSync(); if(v==='off') return o; if(v==='a') delete o.scope; else o.scope='profile_nickname,plusfriends'; o.serviceTerms='service,Privacy'; return o; }
 
 
@@ -7925,12 +7925,19 @@ function _applePaint(){
 }
 async function startAppleLogin(){
   if(window.__appleBusy) return; window.__appleBusy=true;
+  try{ trackEvent('apple_login_start', 'app' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); }catch(_){}
   try{
     var raw=_kkoRand(32);
     var nh=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
     var r=null;
     try{ r=await Capacitor.Plugins.SignInWithApple.authorize({ clientId:'com.wontsbe.momcalendar', redirectURI:'https://momcalendar.com/', scopes:'name', state:_kkoRand(8), nonce:nh }); }
-    catch(e){ try{ trackEvent('apple_login_cancel', String(e&&e.message||e).slice(0,40)); }catch(_){} return; }   
+    catch(e){
+      var _em=String((e&&e.message)||e||''), _ec=String((e&&e.code)||'');
+      var _en=_ec||((/error ([0-9]+)/.exec(_em)||[])[1]||'');
+      if(_en==='1001' || /cancel|취소/i.test(_em+' '+_ec)){ try{ trackEvent('apple_login_cancel', 'cancel|'+_en+'|'+_em.slice(0,40)); }catch(_){} }
+      else _appleFail('native|'+_en+'|'+_em.slice(0,40));
+      return;
+    }   
     var a=(r&&r.response)||{};
     if(!a.identityToken){ _appleFail('no_token'); return; }
     var nm=((a.familyName||'')+(a.givenName||'')).trim();   
@@ -8056,6 +8063,8 @@ function _kkoStateOk(s){
   var v=null; try{ v=JSON.parse(localStorage.getItem('mc_kko_state')||'null'); localStorage.removeItem('mc_kko_state'); }catch(_){}
   var wn=null; if(_kkoNative()){ var rf=''; try{ rf=document.referrer||''; }catch(_){} wn=_kkoWinState(); if(rf.indexOf(location.origin+'/')!==0) wn=null; }
   if(wn && s && wn.s===s && !(v && v.s===s)){ v=wn; try{ trackEvent('kakao_state_winname', 'used|vis='+(function(){ try{ return String(document.visibilityState||'').slice(0,7); }catch(_){ return 'x'; } })()+'|did='+(function(){ try{ return localStorage.getItem('mc_did')?'1':'0'; }catch(_){ return 'e'; } })()); }catch(_){} }
+  var pv=null; try{ pv=JSON.parse(localStorage.getItem('mc_kko_state_prev')||'null'); localStorage.removeItem('mc_kko_state_prev'); }catch(_){}
+  if(_kkoNative() && pv && pv.s && s && pv.s===s && !(v && v.s===s)){ v=pv; try{ trackEvent('kakao_state_prev', 'used'); }catch(_){} }
   return !!(v && v.s && s && v.s===s && Date.now()-v.at < 20*60e3);
 }
 
@@ -8088,7 +8097,7 @@ function _appTalkLogin(){
     var t0=Date.now();
     setTimeout(function(){ var late=Date.now()-t0; if(late>4500){ hid=true; if(!sig) sig='late'; }   
       document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onVis); window.removeEventListener('pagehide', onVis); document.removeEventListener('pause', onVis); try{ appL && appL.remove && appL.remove(); }catch(_){}
-      if(hid || document.visibilityState!=='visible'){ try{ trackEvent('kakao_talk_open', 'ios|'+(sig||'hidden')+'|ms='+late); }catch(_){} _kkoTalkBackWatch(web, sig==='late'); return; }   
+      if(hid || document.visibilityState!=='visible'){ try{ trackEvent('kakao_talk_open', 'ios|'+(sig||'hidden')+'|ms='+late); }catch(_){} _kkoTalkBackWatch(function(why){ _kkoBackCard(web, why); }, sig==='late', 3500); return; }   
       web('ios'); }, 3500);
     return {closed:false, close:function(){}};
   };
@@ -8097,10 +8106,32 @@ function _appTalkLogin(){
   try{ Kakao.Auth.authorize(opt); }catch(e){ window.open=orig; web('ios_err'); }
 }
 
-function _kkoTalkBackWatch(web, now){
+function _kkoBackCard(web, why){
+  if(document.getElementById('kkoBackCard')) return;
+  var mark=function(p){ try{ localStorage.setItem('mc_kko_backcard', JSON.stringify({t:Date.now(), p:p})); }catch(_){} };
+  var last='none'; try{ var o=JSON.parse(localStorage.getItem('mc_kko_backcard')||'null'); if(o && o.p && Date.now()-(+o.t||0) < 30*60e3) last=String(o.p); }catch(_){}
+  mark(last);
+  try{ var cs=localStorage.getItem('mc_kko_state'), p0=null; try{ p0=JSON.parse(localStorage.getItem('mc_kko_state_prev')||'null'); }catch(_){} if(cs && !(p0 && p0.s && Date.now()-(+p0.at||0) < 20*60e3)) localStorage.setItem('mc_kko_state_prev', cs); }catch(_){}
+  try{ trackEvent('kakao_talk_back_card', String(why||'')); }catch(_){}
+  var w=document.createElement('div');
+  w.id='kkoBackCard';
+  w.style.cssText='position:fixed;left:12px;right:12px;bottom:86px;background:#fff;border:1px solid #E7DCF5;border-radius:14px;padding:14px 15px;z-index:99999;box-shadow:0 8px 26px rgba(0,0,0,.18);font-size:13px;color:#3A3345;line-height:1.6';
+  w.innerHTML='<b style="color:#7C54C4">카카오톡 로그인을 마치지 못했어요</b>'+
+    '<div style="display:flex;gap:7px;margin-top:11px">'+
+    '<button type="button" data-t style="flex:1;background:#FEE500;color:#191919;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">카카오톡으로 다시</button>'+
+    '<button type="button" data-x style="background:#F3F0F7;color:#8A8194;border:none;border-radius:10px;padding:10px 13px;font-size:13px;font-family:inherit;cursor:pointer">닫기</button>'+
+    '</div>'+
+    '<button type="button" data-w style="width:100%;margin-top:7px;background:#FFF;color:#3A3345;border:1px solid #D9C9EE;border-radius:10px;padding:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">아이디로 로그인</button>';
+  document.body.appendChild(w);
+  var pick=function(p){ mark(p); try{ trackEvent('kakao_talk_back_pick', p+'|'+String(why||'')); }catch(_){} w.remove(); };
+  w.querySelector('[data-t]').onclick=function(){ pick('talk'); try{ kkoForceLogin(); }catch(_){ kkoLoginFailed('alt_err'); } };
+  w.querySelector('[data-w]').onclick=function(){ pick('web'); try{ web(why); }catch(_){ kkoLoginFailed('alt_err'); } };
+  w.querySelector('[data-x]').onclick=function(){ pick('close'); };
+}
+function _kkoTalkBackWatch(web, now, ms){
   var done=false, act=true, appL=null, tm=null, w0=Date.now();
   var stop=function(){ done=true; clearTimeout(tm); try{ appL && appL.remove && appL.remove(); }catch(_){} document.removeEventListener('visibilitychange', onV); document.removeEventListener('resume', arm); window.removeEventListener('focus', arm); };
-  var arm=function(){ if(done) return; clearTimeout(tm); tm=setTimeout(function(){ if(done) return; if(!act || document.visibilityState!=='visible') return; if(/[?&]code=/.test(location.search)) return stop(); if(window.__mcOnbBrowsed && window.__mcOnbBrowsed>w0) return stop(); stop(); web('ios_back'); }, 8000); };
+  var arm=function(){ if(done) return; clearTimeout(tm); tm=setTimeout(function(){ if(done) return; if(!act || document.visibilityState!=='visible') return; if(/[?&]code=/.test(location.search)) return stop(); if(window.__mcOnbBrowsed && window.__mcOnbBrowsed>w0) return stop(); stop(); web('ios_back'); }, ms||8000); };
   var onV=function(){ if(document.visibilityState==='visible') arm(); };
   document.addEventListener('visibilitychange', onV); document.addEventListener('resume', arm); window.addEventListener('focus', arm);
   try{ Capacitor.Plugins.App.addListener('appStateChange', function(st){ act=!!(st && st.isActive); if(act) arm(); else clearTimeout(tm); }).then(function(h){ appL=h; if(done){ try{ h.remove(); }catch(_){} } }, function(){}); }catch(_){}
@@ -8236,6 +8267,7 @@ function _kkoRestartOnce(why){
         
         try{ localStorage.removeItem('mc_relogin_done'); localStorage.removeItem('mc_withdrawn'); }catch(_){}   
         try{ trackEvent('kakao_login_done','' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); }catch(_){}
+        try{ var _bc=JSON.parse(localStorage.getItem('mc_kko_backcard')||'null'); if(_bc){ localStorage.removeItem('mc_kko_backcard'); if(Date.now()-(+_bc.t||0) < 30*60e3) trackEvent('kakao_talk_back_done', String(_bc.p||'none')); } }catch(_){}
         if(typeof paintMemberUI==='function') paintMemberUI();
         
         try{ syncWishFromServer(); if(typeof saleWSync==='function') saleWSync(); if(typeof liveWSync==='function') liveWSync(); }catch(_){}
@@ -8305,6 +8337,7 @@ function kkoLoginFailed(why){
   
   
   var _isNet = (why==='network');
+  var _kkoAlt = _kkoNative() && /^(ios_back|ios_noopen|ios|ios_err|app_state|state_app|android_back)$/.test(String(why||''));
   w.innerHTML='<b style="color:#7C54C4">'+(_isNet?'서버에 연결되지 않았어요':'로그인을 마치지 못했어요')+'</b><br>'+
     (_isNet
       ? '<span style="font-size:12px;color:#7A7286">카카오 인증은 됐는데 연결이 잠깐 끊겼어요.<br>'+
@@ -8313,12 +8346,19 @@ function kkoLoginFailed(why){
     '<div style="display:flex;gap:7px;margin-top:11px">'+
     '<button id="kkoRetryBtn" style="flex:1;background:#FEE500;color:#191919;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">다시 로그인</button>'+
     '<button id="kkoRetryX" style="background:#F3F0F7;color:#8A8194;border:none;border-radius:10px;padding:10px 13px;font-size:13px;font-family:inherit;cursor:pointer">닫기</button>'+
-    '</div>';
+    '</div>'+
+    (_kkoAlt ? '<div style="margin-top:10px;padding:10px 12px;background:#FFF8E1;border-radius:10px;font-size:12px;color:#6B5A2E;line-height:1.5">카카오톡 인증이 안 됐다면, 아래 <b>아이디로 로그인</b>을 눌러주세요.</div>'+
+      '<button id="kkoWebBtn" style="width:100%;margin-top:7px;background:#FFF;color:#3A3345;border:1px solid #D9C9EE;border-radius:10px;padding:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">아이디로 로그인</button>' : '');
   document.body.appendChild(w);
   var b=w.querySelector('#kkoRetryBtn'), x=w.querySelector('#kkoRetryX');
   
   if(b) b.onclick=function(){ w.remove(); kkoForceLogin(); };
   if(x) x.onclick=function(){ w.remove(); };
+  var wb=w.querySelector('#kkoWebBtn');
+  if(wb) wb.onclick=function(){ w.remove();
+    try{ localStorage.setItem('mc_login_try', JSON.stringify({t:Date.now(), p:location.pathname})); }catch(_){}
+    try{ trackEvent('kakao_login_start', 'app' + (function(){ try{ return '|d=' + String(deviceId()).slice(0,8); }catch(_){ return ''; } })()); trackEvent('kakao_talk_none', 'alt_'+String(why||'').slice(0,20)); }catch(_){}
+    try{ Kakao.Auth.authorize(_kkoAuthOpt({ redirectUri:kkoRedirect(), scope:'profile_nickname', state:_kkoNewState(), throughTalk:false })); }catch(_){ kkoLoginFailed('alt_err'); } };
 }
 
 function paintMemberUI(){
@@ -13063,7 +13103,7 @@ function goStart(cls,label){ try{ if(GT) return false; var a=W&&W.querySelector(
 window.mcOnbBrowse=function(){ if(GT) return; window.__mcOnbBrowsed=Date.now(); try{ trackEvent('app_onb_browse',''); }catch(_){} close(true); };
 window.mcOnbKakao=function(){ if(!goStart('aob-kko','카카오로 이동 중')) return; try{ trackEvent('app_onb_login','kakao'); }catch(_){} try{ window.__loginIntent='onb'; startKakaoLogin(); }catch(_){} };
 window.mcOnbNaver=function(){ if(!goStart('aob-nv','네이버로 이동 중')) return; try{ trackEvent('app_onb_login','naver'); }catch(_){} try{ window.__loginIntent='onb'; startNaverLogin(); }catch(_){} };
-window.mcOnbApple=function(){ if(!goStart('aob-ap','Apple로 이동 중')) return; try{ trackEvent('app_onb_login','apple'); }catch(_){} try{ startAppleLogin(); }catch(_){} };
+window.mcOnbApple=function(){ if(!goStart('aob-ap','Apple로 이동 중')) return; try{ trackEvent('app_onb_login','apple'); }catch(_){} try{ Promise.resolve(startAppleLogin()).then(goEnd, goEnd); }catch(_){ goEnd(); } };
 function dots(){ var d=W&&W.querySelectorAll('.aob-dots i'); if(d) d.forEach(function(x,k){ x.classList.toggle('on',k===I); }); }
 function next(){ go(I+1); }
 function play(){
