@@ -25,9 +25,6 @@ jobs:
   spare:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: 비공개 코드 받기
         uses: actions/checkout@v4
@@ -58,6 +55,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ env.SITE }}
+
+  deploy:
+    needs: spare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
       - name: 예비 원본 실측 · 심박
