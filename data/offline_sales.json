@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T21:01:14Z",
+ "updatedAt": "2026-12-08T21:01:17Z",
  "items": [
   {
    "id": "01d5d52fe2ce",
@@ -15,7 +15,7 @@
    "preRegister": true,
    "source": "hall",
    "src": "exco",
-   "updatedAt": "2026-12-07T21:01:14Z"
+   "updatedAt": "2026-12-08T21:01:17Z"
   },
   {
    "id": "dc02bbd5a9d5",
@@ -143,6 +143,21 @@
    "source": "hall",
    "src": "coex",
    "updatedAt": "2026-11-20T02:10:13Z"
+  },
+  {
+   "id": "2bb11c4f66ea",
+   "title": "제42회 부산 베이비페어 &유아교육전",
+   "category": "베이비페어",
+   "startDate": "2027-01-28",
+   "endDate": "2027-01-31",
+   "location": "",
+   "brand": "",
+   "benefits": "",
+   "link": "",
+   "newsUrl": "https://www.enetnews.co.kr/news/articleView.html?idxno=57223",
+   "preRegister": false,
+   "source": "news",
+   "updatedAt": "2026-12-08T21:01:17Z"
   },
   {
    "id": "3a38f179c820",
