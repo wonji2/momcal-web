@@ -14495,7 +14495,7 @@ function hd3Badge(h){
   if(hdV60ok(h)) p=0; else if((h.badge_kind==='super'||h.badge_kind==='usual') && +h.tone_pct>=10) p=Math.round(+h.tone_pct); else if(+h.unit_drop_pct>=10) p=Math.round(+h.unit_drop_pct);
   if(p) return '<span class="hd3-bdg dn">📉 평소보다 '+p+'%↓</span>';
   if(+h.buy_below_price>0 && +h.price<=+h.buy_below_price) return '<span class="hd3-bdg tm">⚡ 구매타이밍</span>';
-  var tossDeal=/토스/.test(h.mall||'') && h.expires_at && !/T14:59:59/.test(String(h.expires_at));   
+  var tossDeal=h.td===true;   
   if(note==='pick' || tossDeal) return '<span class="hd3-bdg sp">🏷️ 오늘의 특가</span>';
   return '';
 }
