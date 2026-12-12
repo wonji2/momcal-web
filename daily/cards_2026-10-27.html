@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>맘캘린더 · 오늘 카드 뽑기</title>
+
+<script id="mc-card-auth"> 
+(function(){var B='https://api.momcalendar.com',of=window.fetch.bind(window),pend=null,warned=false,dead={};
+function exp(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(_){return 0}}
+function srcs(){var a=[];try{var s=JSON.parse(localStorage.getItem('staffSess')||'null');if(s&&(s.at||s.rt))a.push({k:'staff',at:s.at||'',rt:s.rt||''})}catch(_){}
+try{var t=localStorage.getItem('mc_admin_at')||'',r=localStorage.getItem('mc_admin_rt')||'';if(t||r)a.push({k:'admin',at:t,rt:r})}catch(_){}return a}
+function save(k,d){try{if(k==='staff')localStorage.setItem('staffSess',JSON.stringify({rt:d.refresh_token||'',at:d.access_token||''}));else{localStorage.setItem('mc_admin_at',d.access_token);if(d.refresh_token)localStorage.setItem('mc_admin_rt',d.refresh_token)}}catch(_){}}
+function refresh(s){return of(B+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})})
+.then(function(r){return r.json()}).then(function(d){if(d&&d.access_token){save(s.k,d);return d.access_token}dead[s.k+s.rt]=1;return ''}).catch(function(){dead[s.k+s.rt]=1;return ''})}
+function tok(){var a=srcs(),i;for(i=0;i<a.length;i++)if(a[i].at&&exp(a[i].at)-Date.now()>60000)return Promise.resolve(a[i].at);
+var c=a.filter(function(s){return s.rt&&!dead[s.k+s.rt]});if(!c.length)return Promise.resolve('');
+if(!pend)pend=c.reduce(function(p,s){return p.then(function(t){return t||refresh(s)})},Promise.resolve('')).finally(function(){pend=null});return pend}
+function warn(){if(warned)return;warned=true;var f=function(){var d=document.createElement('div');d.setAttribute('data-html2canvas-ignore','true');
+d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#C0392B;color:#fff;font:700 14px/1.4 sans-serif;padding:10px 14px;text-align:center';
+d.innerHTML='로그인이 없어 일부만 받았습니다. <a href="/staff.html" style="color:#fff;text-decoration:underline">스탭·관리자 로그인</a> 뒤 이 화면을 다시 열어 주세요.';document.body.appendChild(d)};
+if(document.body)f();else document.addEventListener('DOMContentLoaded',f)}
+window.fetch=function(u,o){var isReq=typeof u!=='string'&&u&&typeof u.url==='string',url=typeof u==='string'?u:isReq?u.url:String(u||'');if(url.indexOf(B+'/rest/v1/')!==0)return of(u,o);
+return tok().then(function(t){var p;if(isReq){var rq=new Request(u,o);if(t){var hh=new Headers(rq.headers);hh.set('Authorization','Bearer '+t);rq=new Request(rq,{headers:hh})}p=of(rq)}
+else{var o2=Object.assign({},o||{}),h=new Headers(o2.headers||{});if(t)h.set('Authorization','Bearer '+t);o2.headers=h;p=of(url,o2)}
+return p.then(function(r){try{if(r.headers.get('x-momcal-tier')==='preview'||r.headers.get('x-momcal-gate')==='soft')warn()}catch(_){}return r})})};})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F3FA;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:0 0 60px}
+.hd{background:#fff;border-bottom:1px solid #E9E2F2;padding:16px 20px}
+.hd h1{font-size:18px;margin:0}
+.hd .sub{font-size:12.5px;color:#8B95A1;margin-top:4px}
+.wrap{max-width:480px;margin:0 auto;padding:0 20px}
+.row{display:flex;gap:8px;align-items:center;margin-top:14px}
+input[type=date]{flex:1;height:44px;border:1px solid #E5E0EE;border-radius:12px;padding:0 12px;font-size:15px;font-family:inherit;background:#fff}
+.btn{height:52px;border:0;border-radius:14px;background:#5B2E8C;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;padding:0 18px;white-space:nowrap}
+.btn:disabled{opacity:.5}
+.btn.w{width:100%;margin-top:12px}
+.btn.gray{background:#F2F4F6;color:#4E5968}
+.st{font-size:13px;color:#6B7684;margin-top:12px;line-height:1.6}
+.card{background:#fff;border:1px solid #E9E2F2;border-radius:14px;padding:12px;margin-top:14px}
+.card .t{font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.card .t span{font-size:12px;color:#8B95A1;font-weight:500}
+.card img{width:100%;border-radius:10px;display:block;margin-top:10px;background:#F2F4F6;aspect-ratio:9/16}
+.card a.dl{display:block;text-align:center;height:48px;line-height:48px;border-radius:12px;background:#5B2E8C;color:#fff;font-weight:700;text-decoration:none;margin-top:10px;font-size:14.5px}
+.skel{height:120px;border-radius:12px;margin-top:10px;background:linear-gradient(90deg,#F2F0F6 25%,#E9E6F0 37%,#F2F0F6 63%);background-size:400% 100%;animation:sk 1.2s ease infinite}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+.warn{background:#FFF8E6;border:1px solid #F0DFA8;border-radius:12px;padding:12px 14px;font-size:13px;color:#6B5A2E;margin-top:14px;line-height:1.6}
+.warn a{color:#5B2E8C;font-weight:700}
+
+#work{position:fixed;left:-3000px;top:0;width:1200px;height:2400px;border:0;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="hd"><div class="wrap" style="padding:0"><h1>오늘 카드 뽑기</h1><div class="sub">누르는 그 시각의 공구·핫딜로 바로 만듭니다 · 1080×1920</div></div></div>
+<div class="wrap">
+  <div class="row"><input type="date" id="day"><button class="btn" id="go" onclick="run()">지금 기준으로 만들기</button></div>
+  <div class="st" id="st">준비 중…</div>
+  <button class="btn w" id="bulk" onclick="bulkSave()" style="display:none">📥 공구카드 4장 한 번에 저장</button>
+  <div id="inapp" class="warn" style="display:none">카톡·인스타 안에서는 사진 저장이 안 돼요. <a href="#" id="ext">크롬·사파리로 열기</a></div>
+  <div class="warn" style="background:#F7F2FD;border:1px solid #E0D4F5;color:#5B2E8C;font-size:13.5px">💡 <b>저장 안내:</b> 실시간 생성 카드라 <b>사진을 탭</b>하시거나 바로 밑 <b>[💾 내려받기]</b>를 누르시면 저장돼요! (<b>📤</b> 버튼으로 인스타 스토리에 바로 공유도 가능해요)</div>
+  <div id="out"></div>
+  <button class="btn w gray" id="zip" onclick="zipAll()" style="display:none">전체 ZIP 으로 내려받기</button>
+</div>
+<iframe id="work" title="카드 작업용"></iframe>
+<script>
+const MAX_PAGES=4;
+
+const IMG_PROXY='https://api.momcalendar.com/functions/v1/img-proxy';
+const todayKST=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const fmtMD=d=>{const [y,m,dd]=d.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,dd).getDay()];return `${m}/${dd}(${w})`;};
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let made=[];   // {name, blob}
+function setSt(t){ $('st').textContent=t; }
+
+
+function openFrame(url){
+  return new Promise((res,rej)=>{
+    const f=$('work'); const to=setTimeout(()=>rej(new Error('페이지 열기 시간 초과')),60000);
+    f.onload=()=>{ clearTimeout(to); res(f.contentWindow); };
+    f.src=url+(url.includes('?')?'&':'?')+'cb='+Date.now();
+  });
+}
+async function waitFor(fn,ms,label){ const t0=Date.now(); while(Date.now()-t0<ms){ try{ if(fn()) return true; }catch(_){} await sleep(300); } throw new Error((label||'준비')+' 시간 초과'); }
+
+async function waitStable(w,sel){ let prev=-1; for(let i=0;i<10;i++){ const n=w.document.querySelectorAll(sel).length; if(n>0&&n===prev) return n; prev=n; await sleep(700); } return prev; }
+
+
+const INLINE_PROPS=['display','flex-direction','flex-wrap','flex','width','height','min-height','max-height','gap','row-gap','column-gap','align-items','align-content','justify-content','padding','margin','border','border-radius','border-bottom','overflow','background','background-color','font-size','font-weight','line-height','letter-spacing','color','object-fit','-webkit-line-clamp','white-space','text-overflow','position','top','left','right','bottom','box-sizing','text-align'];
+async function snap(w,cardId,inline){
+  const d=w.document, card=d.getElementById(cardId);
+  d.body.classList.remove('mini'); d.body.classList.add('clean');
+  await d.fonts.ready; await sleep(400);
+  const onclone=inline ? (doc)=>{ const o=[card,...card.querySelectorAll('*')], c=doc.getElementById(cardId), cl=[c,...c.querySelectorAll('*')];
+      for(let i=0;i<Math.min(o.length,cl.length);i++){ const cs=w.getComputedStyle(o[i]); for(const k of INLINE_PROPS){ const v=cs.getPropertyValue(k); if(v) cl[i].style.setProperty(k,v); } }
+      w.trimToFit(doc); } : w.trimToFit;
+  const canvas=await w.html2canvas(card,{width:1080,height:1920,scale:1,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:1080,windowHeight:1920,onclone});
+  
+  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  canvas.width=0; canvas.height=0;
+  if(!blob) throw new Error('사진 만들기 실패');
+  return blob;
+}
+function addCard(title,sub,blob,name){
+  const url=URL.createObjectURL(blob);
+  const el=document.createElement('div'); el.className='card';
+  el.innerHTML=`<div class="t">${title}<span>${sub}</span></div>
+    <img alt="${title}" title="탭하면 내려받기" style="cursor:pointer">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <a class="dl" style="flex:1;margin-top:0" download="${name}">💾 내려받기</a>
+      <button class="btn-share" style="width:48px;height:48px;border-radius:12px;border:1px solid #E9E2F2;background:#fff;font-size:18px;cursor:pointer" title="인스타·카톡 바로 공유">📤</button>
+    </div>`;
+  const img=el.querySelector('img'), a=el.querySelector('a.dl'), sh=el.querySelector('.btn-share');
+  img.src=url; a.href=url;
+  img.onclick=()=>a.click();
+  if(navigator.canShare){
+    sh.onclick=async()=>{
+      try{
+        const f=new File([blob],name,{type:'image/png'});
+        if(navigator.canShare({files:[f]})) await navigator.share({files:[f],title});
+      }catch(_){}
+    };
+  } else { sh.style.display='none'; }
+  $('out').appendChild(el); made.push({name,blob});
+}
+function placeholder(title){ const el=document.createElement('div'); el.className='card'; el.id='ph'; el.innerHTML=`<div class="t">${title}<span>만드는 중…</span></div><div class="skel"></div>`; $('out').appendChild(el); }
+function rmPlaceholder(){ const p=$('ph'); if(p) p.remove(); }
+
+async function run(){
+  const day=$('day').value||todayKST(); const md=fmtMD(day), tag=day.replace(/-/g,'');
+  
+  for(const u of document.querySelectorAll('a.dl')) try{ URL.revokeObjectURL(u.href); }catch(_){}
+  $('go').disabled=true; $('zip').style.display='none'; $('bulk').style.display='none'; $('out').innerHTML=''; made=[];
+  try{
+    
+    
+    for(let p=1;p<=MAX_PAGES;p++){
+      placeholder(`${md} 공구카드 ${p}`);
+      let res=null, err=null;
+      for(let tryN=1;tryN<=2 && !res;tryN++){
+        setSt(`공구카드 ${p}/${MAX_PAGES}장 그리는 중…${tryN>1?' (다시 시도)':''} 화면을 닫지 말고 기다려 주세요`);
+        try{
+          const w=await openFrame(`/todaycard.html?d=${day}&p=${p}`);
+          await waitFor(()=>{ const t=w.document.getElementById('captxt'); return t && t.value && t.value.length>200; },90000,'공구 데이터');
+          const n=await waitStable(w,'#card .it-nm, #card .item, #card li');
+          if(!n){ res={empty:true}; break; }
+          const more=[...w.document.querySelectorAll('#card .more, #M1, #M2')].map(e=>e.textContent||'').join(' ');
+          const blob=await snap(w,'card');
+          res={n,blob,last:!/\+\s*\d+\s*건/.test(more)};
+        }catch(e){ err=e; $('work').src='about:blank'; await sleep(1500); }
+      }
+      rmPlaceholder();
+      if(!res){ $('out').insertAdjacentHTML('beforeend',`<div class="card"><div class="t">${md} 공구카드 ${p}<span>못 만듦: ${(err&&err.message)||''}</span></div></div>`); continue; }
+      if(res.empty){ if(p===1) setSt('오늘 오픈·마감 공구가 없어 공구카드를 만들지 않았어요'); break; }
+      addCard(`${md} 공구카드 ${p}`, `${res.n}건`, res.blob, `momcal_${tag}${p>1?'-p'+p:''}.png`);
+      showBulk();
+      if(res.last) break;
+    }
+    
+    try{
+    placeholder(`${md} 핫딜카드`); setSt('핫딜카드 그리는 중…');
+    const w=await openFrame(`/hotdealcard.html?d=${day}&raw=1&v=D`);
+    await waitFor(()=>w.__READY===true||w.__ERROR,60000,'핫딜 데이터');
+    if(w.__ERROR) throw new Error('핫딜 불러오기 실패: '+w.__ERROR);
+    const todayN=(w.__DATA&&w.__DATA[1]&&w.__DATA[1].length)||w.document.querySelectorAll('#L1 .th').length;
+    if(!todayN){ rmPlaceholder(); $('out').insertAdjacentHTML('beforeend','<div class="card"><div class="t">핫딜카드<span>오늘 올라온 핫딜 0건 · 만들지 않음</span></div></div>'); }
+    else{
+      
+      
+      
+      const PER=9, pages=Math.min(3,Math.max(1,Math.floor(todayN/PER)));
+      rmPlaceholder();
+      for(let p=1;p<=pages;p++){
+        placeholder(`${md} 핫딜카드${pages>1?' '+p:''}`); setSt(`핫딜카드 ${pages>1?p+'/'+pages+'장 ':''}그리는 중…`);
+        if(pages>1){
+          const all=w.__DATA[1].map(h=>({...h,isNew:true})), part=all.slice((p-1)*PER,p*PER);
+          w.document.getElementById('L1').innerHTML=w.eval('listHTML')(part);
+          const rest=all.length-p*PER;
+          w.document.getElementById('M1').textContent=rest>0?(p<pages?`+ ${rest}건 더 (다음 장)`:`+ ${rest}건 더`):'';
+          const cn=w.document.querySelector('.col-n'); if(cn) cn.textContent=`오늘 올라온 핫딜 ${all.length}건 · ${p}/${pages}`;
+        }
+        await waitFor(()=>[...w.document.querySelectorAll('#L1 img.th')].every(i=>i.complete),20000,'핫딜 사진').catch(()=>{});
+        
+        await Promise.all([...w.document.querySelectorAll('#L1 img.th')].map(i=>new Promise(res=>{ const src=i.getAttribute('src')||''; if(!/^https?:/.test(src)||src.includes('/functions/v1/img-proxy')){ res(); return; }
+          i.crossOrigin='anonymous'; i.onload=()=>res(); i.onerror=()=>res(); i.src=IMG_PROXY+'?u='+encodeURIComponent(src); setTimeout(res,15000); })));
+        await sleep(500);
+        const blob=await snap(w,'card',true); rmPlaceholder();
+        const shown=pages>1?`${(p-1)*PER+1}~${Math.min(p*PER,todayN)}번째 · 오늘 ${todayN}건`:`오늘 ${todayN}건`;
+        addCard(`${md} 핫딜카드${pages>1?' '+p:''}`, shown, blob, `hotdeal_${day}${p>1?'_'+p:''}.png`);
+      }
+    }
+    }catch(e){ rmPlaceholder(); $('out').insertAdjacentHTML('beforeend',`<div class="card"><div class="t">핫딜카드<span>못 만듦: ${e.message}</span></div></div>`); }
+    const gN=gongguCards().length;
+    setSt(`완료 · 공구카드 ${gN}장${made.length>gN?' + 핫딜카드 '+(made.length-gN)+'장':''} · ${new Date(Date.now()+9*3600e3).toISOString().slice(11,16)} 기준`);
+    showBulk();
+    if(made.length>1) $('zip').style.display='block';
+  }catch(e){ rmPlaceholder(); setSt('실패: '+e.message+' — 다시 눌러 보세요'); }
+  $('go').disabled=false; $('work').src='about:blank';
+}
+
+function gongguCards(){ return made.filter(m=>m.name.startsWith('momcal_')); }
+function showBulk(){ const n=gongguCards().length; if(!n) return; $('bulk').style.display='block'; $('bulk').textContent=`📥 공구카드 ${n}장 한 번에 저장`; }
+async function bulkSave(){
+  const list=gongguCards();
+  if(!list.length) return;
+  const files=list.map(m=>new File([m.blob],m.name,{type:'image/png'}));
+  const ua=navigator.userAgent||'';
+  const mobile=/iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1);
+  if(mobile && navigator.canShare && navigator.canShare({files})){
+    try{ await navigator.share({files}); return; }catch(e){ if(e&&e.name==='AbortError') return; }
+  }
+  if(/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(ua)){ alert('카톡·인스타 안에서는 사진 저장이 안 돼요. 위 「크롬·사파리로 열기」를 눌러 주세요.'); return; }
+  for(const m of list){
+    const a=document.createElement('a'); a.href=URL.createObjectURL(m.blob); a.download=m.name;
+    document.body.appendChild(a); a.click(); a.remove(); await sleep(700);
+  }
+}
+async function zipAll(){
+  const z=new JSZip(); made.forEach(m=>z.file(m.name,m.blob));
+  const b=await z.generateAsync({type:'blob'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=`momcal_cards_${($('day').value||todayKST()).replace(/-/g,'')}.zip`; a.click();
+  setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); }catch(_){} },15000);   
+}
+(function init(){
+  const q=new URLSearchParams(location.search); $('day').value=q.get('d')||todayKST();
+  const ua=navigator.userAgent||'';
+  if(/KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(ua)){
+    $('inapp').style.display='block';
+    $('ext').onclick=e=>{ e.preventDefault(); const u=encodeURIComponent(location.href);
+      if(/KAKAOTALK/i.test(ua)) location.href='kakaotalk://web/openExternal?url='+u;
+      else if(/Android/i.test(ua)) location.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+      else window.open(location.href,'_blank'); };
+  }
+  run();
+})();
+</script>
+</body>
+</html>
