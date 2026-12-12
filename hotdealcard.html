@@ -151,6 +151,24 @@ const KEY='';
 const H={apikey:KEY,Authorization:'Bearer '+KEY};
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const DOW=['일','월','화','수','목','금','토'];
+function mcThumb(u){
+  try{
+    if(typeof u!=='string'||u.indexOf('https://')!==0) return u;
+    var m=u.match(/^https:\/\/([^\/?#]+)(\/[^?#]*)(\?[^#]*)?$/); if(!m) return u;
+    var h=m[1], p=m[2], q=m[3]||'';
+    if(/^(?:image\d*|img\d+[a-z]?)\.coupangcdn\.com$/.test(h) && p.indexOf('/image/')===0 && !q) return 'https://thumbnail.coupangcdn.com/thumbnails/remote/360x360ex'+p;
+    if(h==='thumbnail.coupangcdn.com') return u.replace(/\/thumbnails\/remote\/\d+x\d+ex\//,'/thumbnails/remote/360x360ex/');
+    if(h==='shop-phinf.pstatic.net' && !q) return u+'?type=f300_300';
+    if(/^(?:image|prs)\.ohousecdn\.com$/.test(h)) return 'https://'+h+p+'?w=360';
+    if(h==='contents.lotteon.com' && p.indexOf('/itemimage/')===0 && !q && !/\/dims\//.test(p)) return u+'/dims/resizef/360X360';
+    if(h==='product-image.kurly.com' && p.indexOf('/product/')===0 && !q) return 'https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E480/quality/85/src'+p;
+    if(h==='gdimg.gmarket.co.kr') return u.replace(/\/still\/\d+$/,'/still/300');
+    if(h==='shopping.toss.im' && !q) return 'https://api.momcalendar.com/storage/v1/object/public/hd-thumb/toss'+p.replace(/\.(png|jpe?g|webp|gif)$/i,'')+'.jpg';
+    if(h==='st.kakaocdn.net' && !q) return 'https://img1.kakaocdn.net/thumb/R360x360.fwebp.q80/?fname='+encodeURIComponent(u);
+  }catch(_){}
+  return u;
+}
+function thErr(i){ const o=i.getAttribute('data-o'); if(o&&i.getAttribute('src')!==o&&!i.dataset.tried){ i.dataset.tried='1'; i.src=o; return; } i.outerHTML='<div class="th none">🛒</div>'; }
 const won=n=>(n==null||isNaN(n))?'':Number(n).toLocaleString('ko-KR')+'원';
 // 판매처는 짧게 — 상품명 자리를 아낀다 (토스쇼핑→토스)
 const MALL={'토스쇼핑':'토스','롯데온':'롯데온','네이버':'네이버','11번가':'11번가','지마켓':'지마켓','쿠팡':'쿠팡','옥션':'옥션','SSG':'SSG'};
@@ -218,7 +236,8 @@ async function load(){
     //   아래 10/17 규칙("오늘 등록분만")은 *무엇을 고를지 카드가 알아서 정할 때* 쓰는 것이다.
     //   ids 는 부르는 쪽이 **가격까지 확인하고 고른 딜**이라 그게 어제 등록분이어도 싣는 게 맞다.
     //   (안 그러면 오늘 등록분이 다 확인 실패인 날 카드가 0줄이 되고, 그 자리를 검증 안 된 그림이 메운다)
-    const today=(idsQ?uniq:uniq.filter(h=>kday(h)===day)).sort(byDc);
+    const idPos=idsQ?new Map(idsQ.split(',').map((x,i)=>[x.trim(),i])):null;
+    const today=idsQ?uniq.slice().sort((a,b)=>(idPos.get(String(a.id))??999)-(idPos.get(String(b.id))??999)):uniq.filter(h=>kday(h)===day).sort(byDc);
     // 🔴 2026-10-17 사장님 "오늘 등록한 핫딜만 줘 핫딜 카드엔 좀" — 10/07 의 「모자란 칸 채우기」를 끈다. 오늘 올린 것만 싣는다(칸이 남아도 그대로 둔다).
     const alive=[];
     window.__DATA=[day,today,alive];
@@ -233,7 +252,7 @@ async function load(){
 function itemHTML(h){
   const dc=h.discount_rate?`<span class="it-dc">${h.discount_rate}%↓</span>`:'';
   const was=(h.price_before&&h.price_before>h.price)?`<span class="it-was">${won(h.price_before)}</span>`:'';
-  const img=h.img_url?`<img class="th" src="${esc(h.img_url)}" alt="" onerror="this.outerHTML='<div class=\\'th none\\'>🛒</div>'">`:`<div class="th none">🛒</div>`;
+  const img=h.img_url?`<img class="th" src="${esc(mcThumb(h.img_url))}" data-o="${esc(h.img_url)}" alt="" onerror="thErr(this)">`:`<div class="th none">🛒</div>`;
   return `<div class="it">${img}<div class="it-body"><div class="it-nm">${h.isNew?'<span class="it-new">오늘</span> ':''}${esc(h.name)}${h.tag?` <span class="tag">(${esc(h.tag)})</span>`:''}</div>
     <div class="it-sub"><span class="it-mall">${esc(mallOf(h.mall))}</span><span class="it-price">${won(h.price)}</span>${was}${dc}</div></div></div>`;
 }
@@ -258,7 +277,7 @@ function render(day,today,alive){
       }</div></div>
     </div>
     <div class="cols">
-      <div class="col"><div class="col-hd"><span class="col-t">할인율 높은 순</span><span class="col-n">${idsQ?`몰에서 가격 확인한 ${today.length}건`:`오늘 올라온 핫딜 ${today.length}건${alive.length?` · 진행중 ${alive.length}건`:''}`}</span></div>
+      <div class="col"><div class="col-hd"><span class="col-n">${idsQ?`몰에서 가격 확인한 ${today.length}건`:`오늘 올라온 핫딜 ${today.length}건${alive.length?` · 진행중 ${alive.length}건`:''}`}</span></div>
         <div class="list" id="L1"></div><div class="more" id="M1"></div></div>
     </div>
     <div class="cta">

@@ -163,7 +163,9 @@ async function run(){
     
     try{
     placeholder(`${md} 핫딜카드`); setSt('핫딜카드 그리는 중…');
-    const w=await openFrame(`/hotdealcard.html?d=${day}&raw=1&v=D`);
+    let pick=[]; try{ const pr=await fetch(`https://api.momcalendar.com/rest/v1/hotdeals?select=id,card_rank&card_day=eq.${day}&card_rank=not.is.null&order=card_rank.asc&limit=27`,{cache:'no-store'}); pick=pr.ok?(await pr.json()).map(x=>x.id).filter(x=>/^\d+$/.test(String(x))):[]; }catch(_){}
+    if(!pick.length){ rmPlaceholder(); $('out').insertAdjacentHTML('beforeend','<div class="card"><div class="t">핫딜카드<span>매일 19시 검수가 끝나면 만들어져요</span></div></div>'); throw 0; }
+    const w=await openFrame(`/hotdealcard.html?d=${day}&raw=1&v=D&ids=${pick.join(',')}`);
     await waitFor(()=>w.__READY===true||w.__ERROR,60000,'핫딜 데이터');
     if(w.__ERROR) throw new Error('핫딜 불러오기 실패: '+w.__ERROR);
     const todayN=(w.__DATA&&w.__DATA[1]&&w.__DATA[1].length)||w.document.querySelectorAll('#L1 .th').length;
@@ -181,7 +183,7 @@ async function run(){
           w.document.getElementById('L1').innerHTML=w.eval('listHTML')(part);
           const rest=all.length-p*PER;
           w.document.getElementById('M1').textContent=rest>0?(p<pages?`+ ${rest}건 더 (다음 장)`:`+ ${rest}건 더`):'';
-          const cn=w.document.querySelector('.col-n'); if(cn) cn.textContent=`오늘 올라온 핫딜 ${all.length}건 · ${p}/${pages}`;
+          const cn=w.document.querySelector('.col-n'); if(cn) cn.textContent=`오늘 핫딜 ${all.length}건 · ${p}/${pages}`;
         }
         await waitFor(()=>[...w.document.querySelectorAll('#L1 img.th')].every(i=>i.complete),20000,'핫딜 사진').catch(()=>{});
         
@@ -193,7 +195,7 @@ async function run(){
         addCard(`${md} 핫딜카드${pages>1?' '+p:''}`, shown, blob, `hotdeal_${day}${p>1?'_'+p:''}.png`);
       }
     }
-    }catch(e){ rmPlaceholder(); $('out').insertAdjacentHTML('beforeend',`<div class="card"><div class="t">핫딜카드<span>못 만듦: ${e.message}</span></div></div>`); }
+    }catch(e){ if(e!==0){ rmPlaceholder(); $('out').insertAdjacentHTML('beforeend',`<div class="card"><div class="t">핫딜카드<span>못 만듦: ${e.message}</span></div></div>`); } }
     const gN=gongguCards().length;
     setSt(`완료 · 공구카드 ${gN}장${made.length>gN?' + 핫딜카드 '+(made.length-gN)+'장':''} · ${new Date(Date.now()+9*3600e3).toISOString().slice(11,16)} 기준`);
     showBulk();
