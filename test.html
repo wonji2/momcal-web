@@ -2082,7 +2082,7 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
 
 <style id="ggp1css">
 #ggDt{z-index:99994}
-.gp-line{padding-top:1px!important;padding-bottom:8px!important;margin-top:-1px;margin-bottom:-8px}
+.gp-line{padding-top:1px!important;padding-bottom:10px!important;margin-top:-1px;margin-bottom:-10px;cursor:pointer}
 .gp-sel{cursor:pointer;display:inline-block;padding:1px 8px 8px 0;margin:-1px 0 -8px}
 .gp-sel:after{content:' ›';font-weight:700}
 .gp-sel:active{opacity:.6}
@@ -4154,8 +4154,8 @@ function renderCard(item){
       <span class="cat-sub">${escHtml(item.minor)}</span>
       ${partnerChip}
     </div>
-    <div class="card-name" style="padding-right:${stPad}px">${escHtml(item.name)}</div>
-    <div class="card-sellerline${seller?' gp-line':''}" style="padding-right:${stPad}px">${GG_THUMB?_ggPriceHtml(item):''}${sellerLine}</div>
+    <div class="card-name" onclick="event.stopPropagation();${oc}" style="padding-right:${stPad}px">${escHtml(item.name)}</div>
+    <div class="card-sellerline${seller?' gp-line':''}"${seller?` onclick="event.stopPropagation();event.preventDefault();ggDetail(${+item.id||0})"`:''} style="padding-right:${stPad}px">${GG_THUMB?_ggPriceHtml(item):''}${sellerLine}</div>
     <span class="card-right">${stHtml}<span class="card-go">›</span></span>
     <button class="wbtn" data-wid="${item.id}" onclick="toggleWish(${item.id},this,event)" aria-label="찜하기">${heartSvg(isWished(item.id))}</button>
   </div>`;
