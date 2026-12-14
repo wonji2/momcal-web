@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>맘캘린더 핫딜로 이동 중…</title>
+
+<style>
+  body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       font-family:'Noto Sans KR',-apple-system,sans-serif;background:#FAF8FC;color:#3B3546;gap:14px}
+  .sp{width:34px;height:34px;border:3px solid #E5DCF0;border-top-color:#7B3FB5;border-radius:50%;
+      animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .t{font-size:14px;font-weight:700}
+  .s{font-size:12px;color:#9A93A6}
+  a{color:#7B3FB5;font-size:13px;font-weight:700;margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="sp"></div>
+  <div class="t">상품 페이지로 이동 중이에요</div>
+  <div class="s" id="msg">잠시만 기다려 주세요</div>
+  <a href="https://momcalendar.com" id="home" style="display:none">맘캘린더로 가기</a>
+<script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function(){
+  var PRIMARY='https://api.momcalendar.com', FALLBACK='https://api.momcalendar.com';
+  var KEY='mc_api_base', TTL=6*3600*1000, FIRST_TIMEOUT=15000, SECOND_TIMEOUT=15000;
+  var _fetch=window.fetch && window.fetch.bind(window);
+  if(!_fetch) return;   
+  function remembered(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o && o.base===FALLBACK && Date.now()-o.t<TTL) return FALLBACK; }catch(_){} return PRIMARY; }
+  function remember(base){ try{ if(base===FALLBACK) localStorage.setItem(KEY, JSON.stringify({base:base,t:Date.now()})); else localStorage.removeItem(KEY); }catch(_){} }
+  function isNetErr(e){ return !!e && (e.name==='TypeError' || e.name==='AbortError'); }
+  function broken(r){ return !r || r.status>=500; }   
+  var reported=false;
+  function report(via, why, path){   
+    if(reported) return; reported=true;
+    try{ if(/Claude\//.test(navigator.userAgent||'')) return; }catch(_){}
+    try{ _fetch(via+'/rest/v1/events',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json','apikey':'','Prefer':'return=minimal'},
+      body:JSON.stringify({event_type:'net_fallback',event_data:(via===FALLBACK?'to_fallback':'back_to_primary')+'|'+String(why).slice(0,30)+'|'+(navigator.userAgent||'').slice(0,110)+'|'+String(path||'').split('?')[0].slice(0,50)+'|'+(typeof location!=='undefined'?(location.pathname||''):'')})}).catch(function(){}); }catch(_){}
+  }
+  
+  window.mcApiSrc=function(u){ try{ if(typeof u==='string' && u.indexOf(PRIMARY)===0 && remembered()===FALLBACK) return FALLBACK+u.slice(PRIMARY.length); }catch(_){} return u; };
+  window.fetch=function(input, init){
+    var url=(typeof input==='string')?input:(input && typeof input.url==='string'?input.url:'');
+    var base = url.indexOf(PRIMARY)===0 ? PRIMARY : (url.indexOf(FALLBACK)===0 ? FALLBACK : null);
+    if(!base || typeof input!=='string') return _fetch(input, init);       
+    var rest=url.slice(base.length), first=remembered(), second=(first===PRIMARY)?FALLBACK:PRIMARY;
+    var oneShot = rest.indexOf('/functions/v1/kakao-auth')===0;
+    function attempt(b, ms){
+      var i=Object.assign({}, init||{}), ac=null, timer=null;
+      if(!i.signal && !oneShot && typeof AbortController!=='undefined'){ ac=new AbortController(); i.signal=ac.signal; timer=setTimeout(function(){ ac.abort(); }, ms); }
+      return _fetch(b+rest, i).then(function(r){ if(timer) clearTimeout(timer); return r; }, function(e){ if(timer) clearTimeout(timer); throw e; });
+    }
+    return attempt(first, FIRST_TIMEOUT).then(function(r){
+      if(!broken(r)) return r;                                   
+      return attempt(second, SECOND_TIMEOUT).then(function(r2){
+        if(broken(r2)) return r;                                 
+        remember(second); report(second, 'http'+r.status, rest); return r2;
+      }, function(){ return r; });
+    }, function(e){
+      if(!isNetErr(e)) throw e;
+      return attempt(second, SECOND_TIMEOUT).then(function(r2){
+        if(broken(r2)) throw e;                                  
+        remember(second); report(second, e.name, rest); return r2;
+      }, function(){ throw e; });
+    });
+  };
+})();
+</script>
+<script>
+(function(){
+  var SB='https://api.momcalendar.com';
+  var KEY='';
+  var id=(new URLSearchParams(location.search).get('id')||location.hash.replace('#','')||'').replace(/\D/g,'');
+  function fail(m){ document.querySelector('.sp').style.display='none';
+    document.querySelector('.t').textContent='상품을 찾지 못했어요';
+    document.getElementById('msg').textContent=m||'링크가 만료됐을 수 있어요';
+    document.getElementById('home').style.display='block'; }
+  if(!id) return fail('주소가 올바르지 않아요');
+  try{ fetch(SB+'/rest/v1/events',{method:'POST',keepalive:true,
+    headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body:JSON.stringify({event_type:'cafe_hotdeal_click',event_data:String(id)})}); }catch(e){}
+  setTimeout(function(){ location.replace('https://r.momcalendar.com/'+id); }, 120);
+})();
+</script>
+</body>
+</html>

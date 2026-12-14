@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>판매 페이지로 이동 중…</title>
+
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff;color:#191F28;gap:14px}
+  .sp{width:32px;height:32px;border:3px solid #EEE7F5;border-top-color:#602090;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .t{font-size:15px;font-weight:700}
+  a{color:#602090;font-size:14px;font-weight:600;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="sp" aria-hidden="true"></div>
+<div class="t">판매 페이지로 이동하고 있어요</div>
+<a id="go" href="/" hidden>안 넘어가면 여기를 눌러 주세요</a>
+<script>
+(function(){
+  var u = '';
+  try { u = new URLSearchParams(location.search).get('u') || ''; } catch (_) {}
+  var ok = false;
+  try { var x = new URL(u); ok = x.protocol === 'https:' && /(^|\.)naver\.(com|me)$/i.test(x.hostname); } catch (_) {}
+  var a = document.getElementById('go');
+  if (!ok) { a.textContent = '맘캘린더로 돌아가기'; a.href = '/'; a.hidden = false; return; }
+  a.href = u;
+  
+  setTimeout(function(){ try { location.replace(u); } catch (_) { location.href = u; } }, 350);
+  setTimeout(function(){ a.hidden = false; }, 2500);
+})();
+</script>
+</body>
+</html>

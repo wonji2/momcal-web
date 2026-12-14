@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<meta name="robots" content="noindex">
+<title>맘캘린더 셀러 마이페이지</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--p:#602090;--pd:#4A1A78;--pl:#9B6FD4;--pp:#F0E6FA;--bd:#ECECEC;--t1:#111;--t2:#444;--t3:#888;--bg:#FFFFFF;--green:#0F6E56;--red:#C62828;--amber:#F57F17}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Malgun Gothic','Noto Sans KR',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;max-width:480px;margin:0 auto}
+
+.hd{background:var(--pd);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hd-title{color:#fff;font-size:15px;font-weight:800}
+.hd-btn{background:rgba(255,255,255,.15);border:none;color:#fff;font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;cursor:pointer;font-family:inherit}
+
+#signupView,#loginView,#pendingView{padding:28px 16px}
+#myView{display:none;padding-bottom:90px}
+
+.card{background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 3px 16px rgba(96,32,144,.09);margin-bottom:12px}
+.logo-txt{font-size:22px;font-weight:800;color:var(--p);text-align:center;margin-bottom:4px}
+.logo-sub{font-size:12px;color:var(--t3);text-align:center;margin-bottom:22px}
+
+.fl{margin-bottom:11px}
+.fl label{font-size:12px;font-weight:700;color:var(--t2);display:block;margin-bottom:4px}
+.fl .pfx{position:relative}
+.fl .pfx span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:13px}
+.fl .pfx input{padding-left:24px}
+.fl input,.fl select,.fl textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;font-size:13px;font-family:inherit;outline:none;background:#fff;transition:.15s}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--p)}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.1s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--p);color:#fff}
+.btn-o{background:var(--pp);color:var(--p)}
+.btn-g{background:#F0F0F0;color:#555}
+.err{font-size:12px;color:var(--red);text-align:center;margin-top:7px;min-height:15px}
+.ok{font-size:12px;color:var(--green);text-align:center;margin-top:7px}
+.divider{display:flex;align-items:center;gap:8px;margin:14px 0;color:var(--t3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bd)}
+
+.dm-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;text-decoration:none;padding:12px;border-radius:12px;font-size:13px;font-weight:700;margin-top:10px}
+
+.pb{background:var(--pd);padding:14px 16px;color:#fff}
+.pb-name{font-size:16px;font-weight:800}
+.pb-insta{font-size:12px;opacity:.7;margin-top:2px}
+.stats{display:flex;gap:8px;margin-top:11px}
+.stat{background:rgba(255,255,255,.12);border-radius:9px;padding:7px 0;text-align:center;flex:1}
+.stat-n{font-size:18px;font-weight:800}
+.stat-l{font-size:10px;opacity:.7;margin-top:1px}
+
+.seg{display:flex;background:#EEE8F5;border-radius:10px;padding:3px;margin:12px 14px 0}
+.seg button{flex:1;padding:8px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--t3);font-family:inherit;transition:.15s}
+.seg button.on{background:var(--p);color:#fff}
+
+.sec{padding:12px 14px 0}
+.sec-title{font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.btn-add{background:var(--p);color:#fff;border:none;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+
+.gc{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 13px;margin-bottom:7px}
+.gc .tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px}
+.tag-app{background:#E1F5EE;color:var(--green)}
+.tag-pen{background:#FFF8E1;color:var(--amber)}
+.tag-exp{background:#F5F5F5;color:#999}
+.tag-cat{background:var(--pp);color:var(--p)}
+.gc .gname{font-size:14px;font-weight:700;margin-bottom:3px}
+.gc .gdate{font-size:12px;color:var(--t3)}
+.gc .acts{display:flex;gap:5px;margin-top:9px}
+.btn-ed{flex:1;padding:7px;background:var(--pp);color:var(--p);border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-dl{padding:7px 12px;background:#FEEBEE;color:var(--red);border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+
+.cal-wrap{padding:0 14px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;margin-bottom:6px}
+.cal-head span{font-size:15px;font-weight:700}
+.cal-head button{background:none;border:1px solid var(--bd);border-radius:8px;padding:4px 11px;cursor:pointer;font-size:15px}
+.cal-grid{display:flex;flex-direction:column}
+.cal-row{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-dh-row{margin-bottom:6px}
+.cal-dh{text-align:center;font-size:11px;color:#8B95A1;padding:6px 0 4px;font-weight:600}
+.cal-week{padding:4px 0 8px;min-height:74px;box-sizing:border-box}
+.cal-week-first{padding-top:5px}
+.cal-num-row{}
+.cal-cell-num{text-align:center;padding-top:2px;min-height:24px}
+.cal-cell-num .cn{font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px}
+.cal-cell-num .cn.today{background:#7C54C4;color:#fff!important;border-radius:50%;opacity:1!important}
+.cal-holi{font-size:8.5px;color:#E2718B;font-weight:500;line-height:1.15;margin-top:1px;white-space:nowrap;letter-spacing:-.2px}
+.cal-bar-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:2px;min-height:20px}
+.cal-bar-gap{}
+.cal-bar{border-radius:4px;padding:0 6px;height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:10px;font-weight:500;margin:0 1px;text-align:center;min-width:0;box-sizing:border-box}   
+.cal-bar .cb-t{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;line-height:20px;text-align:center}
+.cal-bar-start{border-radius:4px;margin-left:0}
+.cal-more-row{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-more{font-size:9px;color:var(--t3);text-align:center;font-weight:500}
+
+.empty{text-align:center;padding:36px 16px;color:var(--t3);font-size:13px}
+
+.mb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.mb.on{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding:18px 16px 40px}
+.modal-title{font-size:15px;font-weight:800;margin-bottom:15px}
+
+.parse-box{width:100%;height:110px;padding:10px;border:1.5px solid var(--bd);border-radius:10px;font-size:12px;font-family:'Noto Sans KR',sans-serif;resize:vertical;line-height:1.7;outline:none}
+.parse-box:focus{border-color:var(--p)}
+
+.rrow{background:#FAFAFA;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:7px;position:relative}
+.rrow .ri{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:12px;font-family:inherit;outline:none;margin-bottom:5px;background:#fff}
+.rrow .ri:focus{border-color:var(--p)}
+.rrow .rg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px}
+.rrow select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:12px;font-family:inherit;outline:none;background:#fff}
+.rrow select:focus{border-color:var(--p)}
+.rrow .rd{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rrow input[type=date]{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:12px;font-family:inherit;outline:none}
+.rrow input[type=date]:focus{border-color:var(--p)}
+.rrow .rdel{position:absolute;top:8px;right:8px;background:#FEEBEE;color:var(--red);border:none;border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.modal-acts{display:flex;gap:7px;margin-top:13px}
+.hint{font-size:10px;color:var(--t3);margin-top:2px}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222;color:#fff;font-size:13px;font-weight:600;padding:9px 18px;border-radius:20px;z-index:999;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.btn-ok{display:block;width:100%;height:44px;margin:10px 0 8px;border:none;border-radius:10px;background:var(--p);color:#fff;font-size:13px;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer}
+.btn-ok:disabled{opacity:.5}
+
+
+.wz-box{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 14px 0;padding:16px;border:1px solid #E4D6F3;border-radius:12px;background:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.wz-box:active{transform:scale(.98)}
+.wz-box div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.wz-box b{font-size:15px;font-weight:700;color:#191F28;letter-spacing:-.02em}
+.wz-box span{font-size:13px;color:#6B7684}
+.wz-box em{flex:none;height:36px;padding:0 16px;border-radius:100px;background:#7C54C4;color:#fff;font-size:13.5px;font-weight:700;font-style:normal;display:flex;align-items:center}
+.pn-box{margin:12px 14px 0;border:1px solid #E4D6F3;border-radius:12px;background:#fff}
+.pn-box *{white-space:nowrap}
+.pn-h{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;cursor:pointer}
+.pn-h b{font-size:14px;font-weight:800}
+.pn-h span{font-size:12px;font-weight:700;color:var(--p)}
+.pn-h span.left{color:#E8457F;font-weight:800}
+.pn-chev{display:inline-block;width:7px;height:7px;border-right:2px solid var(--p);border-bottom:2px solid var(--p);transform:rotate(-45deg);margin:0 2px 1px 6px}
+.pn-in{padding:0 16px 16px}
+
+.pn-shot{position:relative;border:1px solid #EDE8F3;border-radius:12px;background:#fff;overflow:hidden;pointer-events:none}
+.pn-shot-tag{position:absolute;top:10px;right:10px;height:20px;line-height:20px;padding:0 8px;border-radius:100px;background:#F2F4F6;color:#8B95A1;font-size:10px;font-weight:700}
+.pn-shot-t{font-size:13px;font-weight:700;padding:12px 14px 0}
+.pn-shot-r{display:flex;gap:7px;padding:10px 14px 14px;overflow:hidden}
+.pn-ring{flex:none;width:54px;height:54px;border-radius:50%;background:#E3D5F5;display:flex;align-items:center;justify-content:center;position:relative;font-size:9.5px;font-weight:800;letter-spacing:-.5px;color:var(--p)}
+.pn-ring.host{background:linear-gradient(135deg,#9B6FD4,#6B45B3);color:#fff}
+.pn-ring.host i{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-style:normal;font-size:8px;background:#2a2a2a;color:#fff;padding:2px 8px;border-radius:10px;letter-spacing:0}
+.pn-ring.me{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--p)}
+.pn-ring.etc{opacity:.5}
+.pn-shot-c{display:flex;align-items:center;gap:8px;height:48px;margin:0 14px 12px;padding:0 12px;border:1px solid #C9A8E8;border-radius:12px;background:#F0E6FA}
+.pn-shot-c b{font-size:13px;font-weight:700}
+.pn-shot-c span{flex:1;min-width:0;font-size:11px;color:var(--t3);overflow:hidden;text-overflow:ellipsis}
+.pn-shot-c em{flex:none;font-style:normal;font-size:10px;font-weight:800;color:var(--p);background:#fff;padding:3px 8px;border-radius:100px}
+.pn-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pn-tile{height:44px;line-height:44px;text-align:center;border-radius:10px;background:#F9FAFB;font-size:13px;font-weight:700}
+.pn-opt{display:flex;align-items:center;gap:12px;height:68px;padding:0 16px;border:1.5px solid var(--bd);border-radius:12px;margin-top:8px;cursor:pointer}
+.pn-tiles + .pn-opt{margin-top:16px}
+.pn-opt.on{border-color:var(--p);background:#FAF6FE}
+.pn-rd{width:20px;height:20px;border-radius:50%;border:2px solid #D1D6DB;flex:none;position:relative}
+.pn-opt.on .pn-rd{border-color:var(--p)}
+.pn-opt.on .pn-rd:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--p)}
+.pn-m{flex:1;min-width:0;font-size:14px;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.pn-m em{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#E8457F;padding:2px 7px;border-radius:100px}
+.pn-r{flex:0 1 auto;min-width:0;margin-left:auto;text-align:right} /* pn-vat-wrap */
+.pn-p{font-size:17px;font-weight:800}
+.pn-kkneed{margin:14px 2px -4px;font-size:12px;color:var(--t3);text-align:center;word-break:keep-all}
+.pn-vat{display:inline-block;margin-left:2px;font-size:11px;font-weight:600;color:var(--t3);white-space:nowrap}
+.pn-opt.on .pn-p{color:var(--p)}
+.pn-t{font-size:12px;color:var(--t3);margin-top:1px}
+.pn-cta{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:none;border-radius:100px;background:var(--p);color:#fff;font-size:15px;font-weight:700;margin-top:16px;cursor:pointer;font-family:inherit;transition:transform .1s}
+.pn-cta:active{transform:scale(.97)}
+.pn-cta:disabled{background:#D1D6DB;cursor:default}
+.pn-cta.s{background:#F6F3FA;color:var(--p);margin-top:8px}
+.pn-cta.s:disabled{background:#F2F4F6;color:#8B95A1}
+a.pn-cta{text-decoration:none;box-sizing:border-box}
+.cf-join{background:#F6F3FA;color:#6B45B3;margin-top:4px}
+.cf-lb{font-size:13px;font-weight:700;color:#4E5968;margin:18px 0 8px}
+.pn-ln .cf-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-seg{display:flex;gap:8px;margin-top:16px}
+.pn-seg button{flex:1;height:40px;border-radius:100px;border:1px solid var(--bd);background:#fff;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;font-family:inherit}
+.pn-seg button.on{border-color:var(--p);background:#FAF6FE;color:var(--p);font-weight:700}
+.pn-fine{font-size:11px;color:var(--t3);text-align:center;margin-top:8px}
+.pn-use{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
+.pn-use b{font-size:14px;font-weight:800}
+.pn-use span{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.pn-use em{font-style:normal;font-size:20px;font-weight:800;color:var(--p)}
+.pn-kp{display:flex;gap:8px;padding:12px 16px 4px}
+.pn-kp div{flex:1;display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 14px;background:#F9FAFB;border-radius:10px}
+.pn-kp span{font-size:12px;color:var(--t3)}
+.pn-kp b{font-size:15px;font-weight:800}
+.pn-ln{display:flex;align-items:center;gap:10px;height:52px;margin:0 16px;border-top:1px solid #F2F4F6}
+.pn-ln .k{width:32px;flex:none;font-size:12px;font-weight:800;color:var(--p)}
+.pn-ln .v{flex:1;min-width:0;font-size:13px;font-weight:600}
+.pn-ln .on{font-size:12px;font-weight:700;color:#0F6E56}
+.pn-pill{flex:none;height:32px;line-height:32px;padding:0 12px;border:none;border-radius:100px;background:var(--pp);color:var(--p);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none}
+.pn-pill.p{background:var(--p);color:#fff}
+.pn-pill.y{background:#FEE500;color:#191600}
+.pn-star{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:6px;border-radius:100px;background:#FFE08A;color:#5B3A00;font-size:10px;font-weight:800;vertical-align:2px}
+.pn-dim{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.pn-dim.on{display:flex}
+.pn-sheet{width:100%;max-width:480px;background:#fff;border-radius:24px 24px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.pn-sheet *{white-space:nowrap}
+.pn-grab{width:36px;height:4px;border-radius:2px;background:#E5E8EB;margin:-12px auto 16px}
+.pn-st{display:flex;justify-content:space-between;align-items:baseline}
+.pn-st b{font-size:16px;font-weight:800}
+.pn-st span{font-size:17px;font-weight:800;color:var(--p)}
+.pn-acct{display:flex;align-items:center;gap:8px;margin-top:16px;padding:0 8px 0 16px;height:56px;border-radius:12px;background:#F6F3FA}
+.pn-acct b{flex:1;font-size:16px;font-weight:800;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+.pn-cp{margin-top:16px;border-radius:12px;background:#F6F3FA;padding:0 8px 0 16px}
+.pn-cpr{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 0}
+.pn-cpr + .pn-cpr{border-top:1px solid #EAE3F2}
+.pn-cpr>span{flex:none;width:40px;font-size:13px;color:var(--t3)}
+.pn-cpv{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;-webkit-user-select:text;user-select:text}
+.pn-cpv small{font-size:12px;color:var(--t3)}
+.pn-cpv b{font-size:16px;font-weight:800;letter-spacing:0}
+.pn-cpv.sel b{-webkit-user-select:all;user-select:all;background:#E6DAF5;border-radius:4px}
+.pn-cpr .pn-pill{min-width:64px;text-align:center}
+.pn-cpr .pn-pill.ok{background:#0F6E56}
+.pn-lb3{font-size:13px;color:var(--t3);margin-top:16px}
+.pn-row{display:flex;justify-content:space-between;align-items:center;height:48px;border-bottom:1px solid #F2F4F6;font-size:13px}
+.pn-row span{color:var(--t3)}
+.pn-row b{font-weight:700}
+.pn-row.last{border-bottom:none}
+.pn-chips{display:flex;gap:6px}
+.pn-chips button{height:32px;padding:0 10px;border-radius:100px;border:1px solid var(--bd);background:#fff;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;font-family:inherit}
+.pn-chips button.on{border-color:var(--p);background:#FAF6FE;color:var(--p);font-weight:700}
+.pn-inp{width:100%;height:48px;padding:0 14px;border:1.5px solid var(--bd);border-radius:10px;font-size:14px;margin-top:8px;font-family:inherit;outline:none}
+.pn-inp:focus{border-color:var(--p)}
+.pn-err{font-size:12px;color:var(--red);text-align:center;min-height:15px;margin-top:6px}
+
+
+.bn-wrap{max-height:82vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bn-wrap *{white-space:nowrap}
+.bn-go{display:flex;gap:8px;margin-top:4px}
+.bn-go input{flex:1;min-width:0}
+.bn-go button{flex:none;height:48px;padding:0 16px;border:none;border-radius:12px;background:#F1EAFB;color:var(--p);font-size:13px;font-weight:800;font-family:inherit}
+.bn-ph{position:relative;width:200px;height:200px;margin:16px auto 0;border-radius:14px;overflow:hidden;background:#ECE8FA;touch-action:none}
+.bn-ph canvas{display:block;width:200px;height:200px}
+.bn-ph .bn-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#8B7BB8}
+.bn-tools{display:flex;align-items:center;gap:12px;margin:12px 0 4px}
+.bn-tools input[type=range]{flex:1;min-width:0;accent-color:var(--p)}
+.bn-tools label{flex:none;height:36px;padding:0 14px;border-radius:100px;background:#F2F4F6;color:#4E5968;font-size:12px;font-weight:700;display:flex;align-items:center;cursor:pointer}
+.bn-f{position:relative;margin-top:8px}
+.bn-f input{width:100%;padding-right:52px}
+.bn-f i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:#8B95A1}
+.bn-inp{display:block;width:100%;height:48px;padding:0 14px;border:1px solid #E5E8EB;border-radius:12px;font-size:14px;font-family:inherit;background:#fff;color:#191F28;box-sizing:border-box}
+
+
+
+.pn-box.pn-promo{border:none;box-shadow:0 6px 18px rgba(255,77,141,.32)}
+.pn-h.pn-big{height:72px;padding:0 18px;border-radius:12px;background:linear-gradient(120deg,#FF4D8D 0%,#FF7A45 100%)}
+.pn-h.pn-big:active{transform:scale(.97)}
+.pn-h.pn-big b{font-size:17px;font-weight:800;color:#fff}
+.pn-h.pn-big span{display:flex;align-items:center;height:34px;padding:0 6px 0 14px;border-radius:100px;background:#fff;font-size:14px;font-weight:800;color:#E8336F}
+.pn-h.pn-big .pn-chev{border-color:#E8336F}
+.pn-ex{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #EDE8F3;background:#F6F3FA;aspect-ratio:1125/1068}
+.pn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.pn-chips span{height:30px;line-height:30px;padding:0 12px;border-radius:100px;background:#F6F3FA;color:#5B2E8C;font-size:12px;font-weight:800}
+.pn-chips span.r{background:#FDEBF2;color:#D6336C}
+.lk-f{position:relative;margin-top:8px}
+.lk-f .lk-pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;color:#8B95A1;pointer-events:none}
+.lk-f input.lk-ig{padding-left:118px}
+.lk-ok{font-size:12px;font-weight:700;color:#0E9F6E;margin:6px 2px 0;min-height:16px}
+.lk-ok.w{color:#B7791F}
+
+
+.pd-ic{width:56px;height:56px;margin:8px auto 14px;border-radius:50%;background:#E8F7EF;display:flex;align-items:center;justify-content:center}
+.pd-ic i{width:22px;height:12px;border-left:3.5px solid #0E9F6E;border-bottom:3.5px solid #0E9F6E;transform:translateY(-3px) rotate(-45deg)}
+.pd-t{font-size:20px;font-weight:800;color:#191F28;text-align:center;letter-spacing:-.02em}
+.pd-s{font-size:14px;font-weight:600;color:#4E5968;text-align:center;margin-top:6px}
+.pd-box{margin-top:20px;border-radius:12px;background:#F9FAFB;padding:4px 16px}
+.pd-r{display:flex;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3;font-size:14px;line-height:1.45;color:#191F28}
+.pd-r:first-child{border-top:none}
+.pd-r .k{flex:none;width:64px;font-weight:800;color:#7C54C4;white-space:nowrap}
+.pd-r .v{flex:1;min-width:0;font-weight:600;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.pd-t,.pd-s{white-space:normal;word-break:keep-all}
+.pd-r.warn .k{color:#E8336F}
+.pd-r.warn .v b{color:#E8336F}
+.pd-btns{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+
+.bn-auto{margin-top:10px;text-align:center;font-size:13px;font-weight:700;color:#0E9F6E}
+.bn-reset{display:block;width:100%;height:44px;margin-top:6px;border:none;background:none;font-size:13px;font-weight:700;color:#8B95A1;text-decoration:underline;font-family:inherit;cursor:pointer}
+.pn-hero{padding:4px 2px 4px}
+.pn-lb{font-size:13px;font-weight:700;color:#7C54C4;letter-spacing:-.02em}
+.pn-lb2{margin:24px 2px 2px}
+.pn-tt{margin-top:6px;font-size:20px;font-weight:800;line-height:1.35;color:#191F28;letter-spacing:-.03em}
+.pn-bf{margin-top:8px;border:1px solid #EEE8F5;border-radius:16px;overflow:hidden;background:#fff}
+.pn-bf-row{display:flex;align-items:flex-start;gap:10px;width:100%;padding:16px;border:none;background:#fff;text-align:left;font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pn-bf-row:active{background:#F9FAFB}
+.pn-bf-txt{display:block;flex:1;min-width:0}
+.pn-bf-txt>span{display:flex}
+.pn-bf-txt>.pn-bf-s{display:block}
+.pn-nb{white-space:nowrap}
+.pn-bf-more{flex:none;display:inline-flex;align-items:center;height:28px;padding:0 8px 0 10px;border-radius:100px;background:#F6F3FA;color:#7C54C4;font-size:12px;font-weight:700}
+.pn-bf-more .pn-chev{width:5px;height:5px;margin:0 2px 3px 5px;border-color:#7C54C4;transform:rotate(45deg);transition:transform .2s}
+.pn-bf-row[aria-expanded="true"] .pn-bf-more .pn-chev{transform:rotate(-135deg);margin-bottom:-2px}
+.pn-bf-ex{border-top:1px solid #EEE8F5}
+.pn-bf-ex[hidden]{display:none}
+.pn-bf-ex .pn-bf-tx{padding:0 16px 16px}
+.pn-in>.pn-bf:first-child{margin-top:4px}
+.pn-bf-im+.pn-bf-im{border-top:1px solid #EEE8F5}
+.pn-bf-im{background:#F6F3FA;overflow:hidden}
+.pn-bf-im img{display:block;width:100%;height:auto}
+.pn-bf-im.cap{height:236px}
+.pn-bf-im.cap img{height:100%;object-fit:cover;object-position:top}
+.pn-bf-im.fit{padding:4px 8px;background:#fff;border-bottom:1px solid #F2F4F6}
+.pn-bf-tx{padding:14px 16px 16px}
+.pn-bf-t{display:flex;align-items:flex-start;gap:8px;font-size:16px;font-weight:700;color:#191F28;letter-spacing:-.02em;line-height:1.4;white-space:normal;word-break:keep-all;text-wrap:balance}
+.pn-bf-t i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#7C54C4;color:#fff;font-size:13px;font-weight:800;font-style:normal}
+.pn-bf-s{margin:6px 0 0 30px;font-size:13.5px;color:#6B7684;line-height:1.45;white-space:normal;word-break:keep-all;text-wrap:balance}
+.pn-bf-go{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;margin-top:14px;border:2px solid #7C54C4;border-radius:100px;color:#7C54C4;font-size:14px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.pn-bf-go:active{transform:scale(.97);background:#F6F3FA}
+.pn-go{display:flex;align-items:center;justify-content:center;gap:4px;height:40px;margin:8px 0 0;border-radius:100px;background:#F6F3FA;color:#6B45B3;font-size:13px;font-weight:700;letter-spacing:-.02em;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.pn-go:active{transform:scale(.97)}
+.pn-go.gap{margin-bottom:24px}
+.pn-go-ar{width:6px;height:6px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:2px}
+.pn-cafe{display:flex;flex-direction:column;gap:2px;margin:18px 2px 8px}
+.pn-cafe b{font-size:15px;font-weight:800;color:#191F28;letter-spacing:-.02em}
+.pn-cafe span{font-size:12px;font-weight:600;color:#8B95A1}
+.inv-wrap{padding:6px 0 0}
+.inv-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:1px solid #7C54C4;background:#fff;color:#6B45B3;border-radius:100px;font-size:14px;font-weight:700;font-family:inherit;letter-spacing:-.02em;cursor:pointer;transition:transform .1s}
+.inv-btn:active{transform:scale(.97)}
+.inv-btn svg{flex-shrink:0}
+.inv-box{margin-top:12px;padding:14px 12px;background:#F6F3FA;border-radius:12px}
+.inv-box-t{font-size:12px;font-weight:700;color:#6B45B3;margin-bottom:8px;letter-spacing:-.02em}
+.inv-url{width:100%;height:44px;padding:0 12px;border:1px solid #E4DAF3;border-radius:10px;background:#fff;font-size:13px;color:#191F28;font-family:inherit}
+.inv-sub{margin-top:8px;text-align:center;font-size:12px;color:#8B95A1;letter-spacing:-.02em;line-height:1.45;word-break:keep-all}
+.mc-ts{margin:6px 0 10px}.mc-ts:empty{margin:0}
+</style>
+<script> (function(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){var v=document.querySelector('meta[name="viewport"]');if(v&&!/viewport-fit/.test(v.content))v.content+=', viewport-fit=cover';document.documentElement.classList.add('native-app');}}catch(e){}})();</script>
+<style>html.native-app body{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}html.native-app body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#fff;z-index:2147483000;pointer-events:none}</style>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" async></script>
+<style>
+
+.kk-pop{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .18s ease}
+.kk-pop.on{opacity:1}
+.kk-card{width:100%;max-width:320px;background:#fff;border-radius:24px;padding:28px 20px 20px;text-align:center;transform:scale(.96);transition:transform .18s ease}
+.kk-pop.on .kk-card{transform:scale(1)}
+.kk-ic{width:56px;height:56px;border-radius:50%;background:#F6F3FA;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.kk-ic.bad{background:#FDECEC}
+.kk-card .pd-t{white-space:normal;word-break:keep-all}
+.kk-sub{margin-top:8px;font-size:14px;line-height:1.45;color:#4E5968;letter-spacing:-.02em;word-break:keep-all}
+.kk-card .pn-cta{margin-top:24px}
+</style>
+<style>
+/* hd-cs v1 */
+.hd-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.hd-cs{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-decoration:none;transition:transform .1s}
+.hd-cs:active{transform:scale(.94)}
+.hd-cs.kk{background:#FEE500}
+.hd-cs.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.hd-title{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="hd-title">🛍️ 맘캘린더 셀러</div>
+  <div class="hd-r">
+    <a class="hd-cs kk" href="https://pf.kakao.com/_zGfxnX/chat" target="_blank" rel="noopener" aria-label="카카오톡 채널로 문의"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.42 6.33-.19.71-.7 2.6-.8 3-.13.5.18.5.38.36.16-.1 2.5-1.7 3.52-2.39.64.09 1.3.14 1.98.14 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg></a>
+    <a class="hd-cs ig" href="https://ig.me/m/momcal_" target="_blank" rel="noopener" aria-label="인스타그램 DM으로 문의"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></a>
+    <button class="hd-btn" id="logoutBtn" style="display:none" onclick="doLogout()">로그아웃</button>
+  </div>
+</div>
+
+
+<div id="signupView" style="display:none">
+  <div class="card">
+    <div class="logo-txt">맘캘린더</div>
+    <div class="logo-sub">이웃셀러 마이페이지</div>
+    <div style="background:#F6F0FC;border-radius:10px;padding:9px 12px;font-size:11.5px;color:var(--p);font-weight:700;text-align:center;margin-bottom:14px;line-height:1.5">
+      🎁 일정 등록은 평생 무료! 이웃셀러님의 공구를 응원해요 😊
+    </div>
+    <div class="fl">
+      <label>인스타그램 아이디 *</label>
+      <div class="pfx"><span>@</span><input id="suInsta" type="text" placeholder="momcal_" autocapitalize="none"></div>
+    </div>
+    <div class="fl"><label>활동명 / 채널명</label><input id="suName" type="text" placeholder="예) 크롱맘"></div>
+    <div class="fl"><label>담당자 성함 (실명)</label><input id="suContactName" type="text" placeholder="예) 홍길동"></div>
+    <div class="fl"><label>연락처 (휴대폰) *</label><input id="suPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000"></div>
+    <div class="fl"><label>이메일 주소 *</label><input id="suEmail" type="email" placeholder="contact@example.com" autocapitalize="none"></div>
+    <div class="fl">
+      <label>비밀번호 * <span style="font-weight:400;color:var(--t3)">(6자 이상)</span></label>
+      <input id="suPw" type="password" placeholder="비밀번호를 설정해주세요">
+    </div>
+    <div class="fl"><label>비밀번호 확인 *</label><input id="suPw2" type="password" placeholder="비밀번호를 한 번 더 입력해주세요" onkeydown="if(event.key==='Enter')doSignup()"></div>
+    <div class="mc-ts" id="tsSu" data-ts="seller_signup"></div>
+    <div style="margin:4px 0 14px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <label style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;letter-spacing:-0.02em;color:var(--t1);cursor:pointer;min-height:40px"><input type="checkbox" id="suAgree" style="width:20px;height:20px;flex:none;margin:0;accent-color:var(--p)">[필수] 개인정보 수집·이용 동의</label>
+        <button type="button" onclick="var d=document.getElementById('suAgreeTx');d.hidden=!d.hidden;this.textContent=d.hidden?'보기':'접기'" style="background:none;border:0;padding:10px 4px;font-size:12px;color:var(--t3);text-decoration:underline;font-family:inherit;cursor:pointer">보기</button>
+      </div>
+      <div id="suAgreeTx" hidden style="margin:2px 0 0 28px;font-size:12px;line-height:1.55;color:var(--t2);word-break:keep-all">인스타 아이디, 휴대폰, 이메일, 비밀번호(선택: 활동명, 실명)를 셀러 계정 관리와 공구 일정 게시에 쓰고 탈퇴 시 지웁니다. 동의하지 않으면 가입할 수 없습니다. <a href="/privacy.html" target="_blank" style="color:var(--p)">처리방침</a></div>
+    </div>
+    <button class="btn btn-p" onclick="doSignup()" style="margin-top:4px">가입 신청하기</button>
+    <div class="err" id="suErr"></div>
+    <div style="background:#FFF8E1;border-radius:10px;padding:11px 13px;font-size:11px;color:#7A5C00;line-height:1.7;margin-top:10px">
+      ⚠️ <b>가입 후 반드시 인증이 필요해요!</b><br>
+      가입 신청 후, <b>본인이 운영하는 인스타그램 계정</b>으로<br>
+      맘캘린더 방장 계정(@momcal_)에 <b>DM</b>을 보내주셔야<br>
+      방장이 인증 후 승인해드려요. 승인되면 일정 등록이 가능해요.
+      <div class="pn-applogin" style="word-break:keep-all;margin-top:6px;padding-top:6px;border-top:1px dashed #EAD9A6">🔑 다음부터 로그인은 <b>맘캘린더&nbsp;앱</b> → 마이페이지 → 제휴&nbsp;·&nbsp;입점 → <b>셀러&nbsp;로그인</b>에서 바로 할 수 있어요</div>
+    </div>
+    <div style="font-size:10.5px;color:var(--t3);text-align:center;margin-top:9px;line-height:1.5">
+      연락처와 이메일은 공구 일정 승인 안내와 이웃셀러 지원 혜택 소식을 전해드리기 위해 소중히 보관돼요.
+    </div>
+    <div class="divider">이미 계정이 있으신가요?</div>
+    <button class="btn btn-o" onclick="showLogin()">로그인하기</button>
+    <a class="dm-btn" href="https://ig.me/m/momcal_" target="_blank" style="margin-top:12px">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>
+      @momcal_ 인스타로 DM 보내기
+    </a>
+  </div>
+</div>
+
+
+<div id="loginView">
+  <div class="card">
+    <div class="logo-txt">맘캘린더</div>
+    <div class="logo-sub">셀러 전용 마이페이지</div>
+    <div class="fl">
+      <label>인스타그램 아이디</label>
+      <div class="pfx"><span>@</span><input id="liInsta" type="text" placeholder="momcal_" autocapitalize="none"></div>
+    </div>
+    <div class="fl"><label>비밀번호</label><input id="liPw" type="password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="mc-ts" id="tsLi" data-ts="seller_login"></div>
+    <button class="btn btn-p" onclick="doLogin()" style="margin-top:4px">로그인</button>
+    <div class="err" id="liErr"></div>
+    <div class="divider">아직 가입을 안 하셨나요?</div>
+    <button class="btn btn-o" onclick="showSignup()">가입하기</button>
+  </div>
+  <div class="inv-wrap">
+    <button type="button" class="inv-btn" onclick="shareSellerInvite()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/></svg>공유하기</button>
+    <div class="inv-sub">아는 공구 셀러에게 이 페이지를 보내 주세요</div>
+    <div id="invBox" class="inv-box" style="display:none"><div class="inv-box-t">아래 주소를 길게 눌러 복사해 주세요</div><input id="invUrl" class="inv-url" type="text" readonly value="https://momcalendar.com/register.html" onclick="this.select()"></div>
+  </div>
+  <div style="padding:18px 16px 8px">
+    <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:10px">맘캘린더 둘러보기</div>
+    <div style="display:flex;gap:8px">
+      <a href="https://momcalendar.com" target="_blank" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:13px 6px;text-decoration:none">
+        <span style="font-size:20px">📅</span>
+        <span style="font-size:11px;font-weight:700;color:var(--p)">웹사이트</span>
+      </a>
+      <a href="https://cafe.naver.com/momcal" target="_blank" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:13px 6px;text-decoration:none">
+        <span style="font-size:20px">☕</span>
+        <span style="font-size:11px;font-weight:700;color:#03C75A">네이버카페</span>
+      </a>
+      <a href="https://www.instagram.com/momcal_official" target="_blank" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:13px 6px;text-decoration:none">
+        <span style="font-size:20px">📷</span>
+        <span style="font-size:11px;font-weight:700;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);-webkit-background-clip:text;-webkit-text-fill-color:transparent">인스타그램</span>
+      </a>
+    </div>
+  </div>
+  <div style="text-align:center;padding:8px 16px 24px">
+    <div style="font-size:13px;color:var(--t2);font-weight:600;margin-bottom:6px">일정 등록은 무료예요 😊</div>
+    <a href="https://pf.kakao.com/_zGfxnX/chat" target="_blank" rel="noopener" style="font-size:12px;color:var(--p);font-weight:700;text-decoration:none;border-bottom:1px solid var(--pl);padding-bottom:1px">카톡 채널로 셀러 문의</a><div style="margin-top:6px;font-size:11.5px;color:var(--t3,#8B95A1)">채팅방에 「셀러문의」라고 보내 주세요</div>
+  </div>
+</div>
+
+
+<div id="pendingView" style="display:none">
+  <div class="card" style="text-align:center">
+    <div style="font-size:48px;margin-bottom:12px">⏳</div>
+    <div style="font-size:17px;font-weight:800;color:var(--p);margin-bottom:10px">가입 신청 완료!</div>
+    <div style="font-size:13px;color:var(--t2);line-height:1.8">
+      마지막 단계가 남았어요!<br>
+      <b style="color:var(--p)">본인이 운영하는 인스타그램 계정</b>으로<br>
+      맘캘린더 공식 계정에 <b>DM</b>을 보내주세요.<br>
+      방장이 본인 확인 후 승인해드려요.<br>
+      <span style="font-size:12px;color:var(--t3)">승인되면 바로 로그인해서 일정을 등록할 수 있어요</span>
+    </div>
+    <a class="dm-btn" href="https://ig.me/m/momcal_" target="_blank" style="margin-top:16px">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>
+      @momcal_ 인스타로 DM 보내기
+    </a>
+    <div id="loginLinkBox" style="margin-top:18px;padding:14px 12px;background:#F6F3FA;border:1px solid #E4DAF3;border-radius:12px;text-align:left">
+      <div style="font-size:13px;font-weight:800;color:#6B45B3;margin-bottom:6px">승인 후 이 링크로 바로 로그인</div>
+      <div style="font-size:12px;color:#4E5968;word-break:break-all;margin-bottom:10px">https://momcalendar.com/register.html#login</div>
+      <div style="display:flex;gap:8px">
+        <button type="button" onclick="copyLoginLink()" style="flex:1;height:44px;border:1px solid #7C54C4;background:#fff;color:#6B45B3;border-radius:100px;font-size:13px;font-weight:700;font-family:inherit">링크 복사</button>
+        <button type="button" onclick="shareLoginLink()" style="flex:1;height:44px;border:0;background:#7C54C4;color:#fff;border-radius:100px;font-size:13px;font-weight:700;font-family:inherit;white-space:nowrap">카톡에 저장</button>
+      </div>
+    </div>
+    <div class="pn-applogin" style="word-break:keep-all;margin-top:10px;padding:12px;background:#F9FAFB;border-radius:12px;font-size:12px;color:#4E5968;line-height:1.6;text-align:left">📱 앱에서는 <b>맘캘린더&nbsp;앱</b> → 마이페이지 → 제휴&nbsp;·&nbsp;입점 → <b>셀러&nbsp;로그인</b>을 누르면 돼요. 한 번 로그인하면 다음부터 바로 셀러 페이지가 열려요.</div>
+    <button class="btn btn-o" onclick="showLogin()" style="margin-top:10px">로그인 화면으로</button>
+  </div>
+</div>
+
+
+<div id="myView">
+  <div class="pb">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div>
+        <div class="pb-name" id="pbName">-</div>
+        <div class="pb-insta" id="pbInsta"></div>
+      </div>
+      <button onclick="openPwModal()" style="background:rgba(255,255,255,.15);border:none;color:#fff;font-size:11px;font-weight:600;padding:6px 11px;border-radius:16px;cursor:pointer;font-family:inherit;flex-shrink:0">🔒 비밀번호 변경</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="stAll">0</div><div class="stat-l">전체</div></div>
+      <div class="stat"><div class="stat-n" id="stAct">0</div><div class="stat-l">진행중</div></div>
+      <div class="stat"><div class="stat-n" id="stPen">0</div><div class="stat-l">승인대기</div></div>
+      <div class="stat"><div class="stat-n" id="stDone">0</div><div class="stat-l">마감</div></div>
+    </div>
+  </div>
+
+  
+  <div class="pn-box" id="planBox" style="display:none"></div>
+  <a class="wz-box" id="wzBox" href="https://shop.srookpay.com/momcal"><div><b>공구 가능한 상품 제안서</b><span>필요한 상품 공구 요청주세요</span></div><em>보기</em></a>
+  <div class="seg" id="viewSeg">
+    <button class="on" onclick="switchView('list',this)">📋 목록</button>
+    <button onclick="switchView('cal',this)">📅 캘린더</button>
+  </div>
+  
+  <div id="listSec">
+    <div class="sec">
+      <div class="sec-title">내 공구 목록 <button class="btn-add" onclick="openAddModal()">＋ 공구 추가</button></div>
+      <div class="seg" id="listSeg" style="margin:0 0 10px">
+        <button class="on" onclick="setListFilter('active',this)">예정·진행중</button>
+        <button onclick="setListFilter('done',this)">마감</button>
+      </div>
+      <div id="gList"><div class="empty">불러오는 중...</div></div>
+    </div>
+  </div>
+  
+  <div id="calSec" style="display:none">
+    <div class="cal-wrap">
+      <div class="cal-head">
+        <button onclick="moveCal(-1)">◀</button>
+        <span id="calTitle"></span>
+        <button onclick="moveCal(1)">▶</button>
+      </div>
+      <div id="calCapture">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <button onclick="saveCalImage()" type="button" style="width:100%;margin-top:12px;height:44px;border:0;border-radius:100px;background:#F6F3FA;color:#6B45B3;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:-.02em">사진 저장</button>
+    </div>
+  </div>
+
+  
+  <div style="text-align:center;padding:24px 16px 12px;margin-top:8px">
+    <div style="font-size:13px;color:var(--t2);font-weight:600;margin-bottom:6px">일정 등록은 무료예요 😊</div>
+    <a href="https://pf.kakao.com/_zGfxnX/chat" target="_blank" rel="noopener" style="font-size:12px;color:var(--p);font-weight:700;text-decoration:none;border-bottom:1px solid var(--pl);padding-bottom:1px">카톡 채널로 셀러 문의</a><div style="margin-top:6px;font-size:11.5px;color:var(--t3,#8B95A1)">채팅방에 「셀러문의」라고 보내 주세요</div>
+  </div>
+</div>
+
+
+<div class="mb" id="addModal">
+  <div class="modal">
+    <div class="modal-title">공구 등록</div>
+    
+    <div style="background:#FFF6E5;border:1px solid #F5D9A0;border-radius:10px;padding:10px 11px;margin-bottom:12px">
+      <div style="font-size:11.5px;color:#8A5A00;line-height:1.65"><b>📌 같은 오픈일에는 최대 3건까지</b> 등록할 수 있어요.</div>
+      <div style="font-size:11.5px;color:#8A5A00;line-height:1.65;margin-top:6px"><b>✅ 별도로 연락하지 않으셔도 48시간 이내 자동 승인돼요.</b></div>
+    </div>
+    
+    <div style="background:#F0E6FA;border-radius:10px;padding:11px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:800;color:var(--pd);margin-bottom:6px">📋 텍스트로 한 번에 등록</div>
+      <div style="font-size:11px;color:var(--pd);margin-bottom:6px;line-height:1.7">날짜+상품명 형식으로 붙여넣으세요. (한 줄에 하나씩)<br>예) <b>6/5 라무르 선크림</b> · <b>6/5~6/10 선크림</b> · <b>6/5-6/10 선크림</b><br>📌 마감일을 안 적으면 <b>자동 4일간</b> · 길게 잡아도 <b>최대 7일</b>까지 등록돼요</div>
+      <textarea class="parse-box" id="parseText" placeholder="6/5 라무르 선크림 모음전&#10;6/8~6/12 허그봉봉 아기욕조&#10;6/15 에어메이드 제습기"></textarea>
+      <button class="btn btn-p" onclick="parseText()" style="margin-top:7px;padding:10px">자동 분석하기 ✨</button>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px">또는 직접 입력</div>
+    <div id="regRows"></div>
+    <button onclick="addRow()" style="width:100%;padding:9px;background:#fff;color:var(--p);border:1.5px dashed var(--pl);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:4px">＋ 줄 추가</button>
+    <div class="modal-acts">
+      <button class="btn btn-g" onclick="closeAddModal()">취소</button>
+      <button class="btn btn-p" onclick="saveAll()">전체 등록</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="mb" id="editModal">
+  <div class="modal">
+    <div class="modal-title">공구 수정</div>
+    <div class="fl"><label>제품명</label><input id="eName" type="text"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fl"><label>대분류</label><select id="eMajor" onchange="syncEM()"></select></div>
+      <div class="fl"><label>소분류</label><select id="eMinor"></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="fl"><label>오픈일</label><input id="eOpen" type="date"></div>
+      <div class="fl"><label>마감일</label><input id="eEnd" type="date"></div>
+    </div>
+    <div class="fl"><label>결제링크 (선택)</label><input id="ePay" type="url" placeholder="입력 시 카드 클릭이 인스타 대신 이 링크로 연결"></div>
+    <div class="fl">
+      <label>캘린더 색상</label>
+      <div id="eColors" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-g" onclick="closeEditModal()">취소</button>
+      <button class="btn btn-p" onclick="doEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="mb" id="pwModal">
+  <div class="modal">
+    <div class="modal-title">🔒 비밀번호 변경</div>
+    <div class="fl"><label>현재 비밀번호</label><input id="pwOld" type="password" placeholder="현재 비밀번호"></div>
+    <div class="fl"><label>새 비밀번호 (6자 이상)</label><input id="pwNew" type="password" placeholder="새 비밀번호"></div>
+    <div class="fl"><label>새 비밀번호 확인</label><input id="pwNew2" type="password" placeholder="새 비밀번호 다시 입력" onkeydown="if(event.key==='Enter')doChangePw()"></div>
+    <div class="mc-ts" id="tsPw" data-ts="seller_pw"></div>
+    <div class="err" id="pwErr"></div>
+    <div class="modal-acts">
+      <button class="btn btn-g" onclick="closePwModal()">취소</button>
+      <button class="btn btn-p" onclick="doChangePw()">변경</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+
+
+
+
+
+
+
+
+
+(function(){
+  var PRIMARY='https://api.momcalendar.com', FALLBACK=PRIMARY;
+  var KEY='mc_api_base', TTL=6*3600*1000, FIRST_TIMEOUT=15000, SECOND_TIMEOUT=15000;
+  var _fetch=window.fetch && window.fetch.bind(window);
+  if(!_fetch) return;   
+  function remembered(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o && o.base===FALLBACK && Date.now()-o.t<TTL) return FALLBACK; }catch(_){} return PRIMARY; }
+  function remember(base){ try{ if(base===FALLBACK) localStorage.setItem(KEY, JSON.stringify({base:base,t:Date.now()})); else localStorage.removeItem(KEY); }catch(_){} }
+  function isNetErr(e){ return !!e && (e.name==='TypeError' || e.name==='AbortError'); }
+  function broken(r){ return !r || r.status>=500; }   
+  var reported=false;
+  function report(via, why, path){   
+    if(reported) return; reported=true;
+    try{ if(/Claude\//.test(navigator.userAgent||'')) return; }catch(_){}
+    try{ _fetch(via+'/api/v1/public/track',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({event_type:'net_fallback',event_data:(via===FALLBACK?'to_fallback':'back_to_primary')+'|'+String(why).slice(0,30)+'|'+(navigator.userAgent||'').slice(0,110)+'|'+String(path||'').split('?')[0].slice(0,50)+'|'+(typeof location!=='undefined'?(location.pathname||''):'')})}).catch(function(){}); }catch(_){}
+  }
+  window.mcApiSrc=function(u){ try{ if(typeof u==='string' && u.indexOf(PRIMARY)===0 && remembered()===FALLBACK) return FALLBACK+u.slice(PRIMARY.length); }catch(_){} return u; };
+  window.fetch=function(input, init){
+    var url=(typeof input==='string')?input:(input && typeof input.url==='string'?input.url:'');
+    var base = url.indexOf(PRIMARY)===0 ? PRIMARY : (url.indexOf(FALLBACK)===0 ? FALLBACK : null);
+    try{ var _th=init&&init.headers; if(_th && (_th['x-turnstile-token'] || (typeof _th.get==='function' && _th.get('x-turnstile-token')))) return _fetch(input, init); }catch(_){}   
+    if(!base || typeof input!=='string') return _fetch(input, init);       
+    var rest=url.slice(base.length), first=remembered(), second=(first===PRIMARY)?FALLBACK:PRIMARY;
+    var oneShot = rest.indexOf('/functions/v1/kakao-auth')===0;
+    function attempt(b, ms){
+      var i=Object.assign({}, init||{}), ac=null, timer=null;
+      if(!i.signal && !oneShot && typeof AbortController!=='undefined'){ ac=new AbortController(); i.signal=ac.signal; timer=setTimeout(function(){ ac.abort(); }, ms); }
+      return _fetch(b+rest, i).then(function(r){ if(timer) clearTimeout(timer); return r; }, function(e){ if(timer) clearTimeout(timer); throw e; });
+    }
+    return attempt(first, FIRST_TIMEOUT).then(function(r){
+      if(!broken(r)) return r;                                   
+      return attempt(second, SECOND_TIMEOUT).then(function(r2){
+        if(broken(r2)) return r;                                 
+        remember(second); report(second, 'http'+r.status, rest); return r2;
+      }, function(){ return r; });
+    }, function(e){
+      if(!isNetErr(e)) throw e;
+      return attempt(second, SECOND_TIMEOUT).then(function(r2){
+        if(broken(r2)) throw e;                                  
+        remember(second); report(second, e.name, rest); return r2;
+      }, function(){ throw e; });
+    });
+  };
+})();
+</script>
+<script>
+const SB='https://api.momcalendar.com';   
+const H={};   
+const CATS={
+  '육아':['장난감/놀이','교구/교육','책','이유아식','의류잡화','목욕/세정','외출용품','방꾸미기','스킨로션','유모차카시트','육아용품'],
+  '리빙':['생활용품','주방용품','침구/패브릭','청소/세제','욕실용품','테이블웨어','헬스케어','가구','조명','데코소품','수납정리','홈오피스'],
+  '식품':['음료/차/즙','간식/구황작물','수산물/건해산','과일/야채','정육/계란','간편식/밀키트','유제품','장류/오일/소스','반찬','떡/베이커리','견과류','선물세트'],
+  '건강':['유산균','비타민','오메가','철분제','키즈영양제','홍삼/면역','다이어트','건강기능성'],
+  '가전':['생활가전','주방가전','청소가전','계절가전','영상가전','취미/디지털기기','컴퓨터용품','헬스케어'],
+  '뷰티':['스킨케어','메이크업','헤어케어','바디케어','구강케어','향수','뷰티디바이스'],
+  '패션':['이너웨어','신발','가방','스포츠웨어','액세서리','의류','키즈'],
+  '여행':['호텔/숙소','항공권','패키지/투어','체험/티켓','여행용품'],
+  '반려동물':['강아지','고양이','사료','간식'],
+  '미분류':['미분류'],   
+};
+const CAT_COLORS={'육아':'#9B6FD4','리빙':'#26A69A','식품':'#66BB6A','건강':'#26C6DA','인테리어':'#8D6E63','가전':'#5C6BC0','뷰티':'#EC407A','패션':'#FFA726','여행':'#42A5F5','반려동물':'#AB47BC'};
+
+const PALETTE=[
+  {name:'보라',bar:'#F1EAFA',txt:'#6A45A6',lead:'#9B6FD4'},
+  {name:'연보라',bar:'#F5F0FB',txt:'#7857AE',lead:'#B89BE0'},
+  {name:'노랑',bar:'#FDF6DD',txt:'#9A7414',lead:'#F0C84A'},
+  {name:'핑크',bar:'#FCECF1',txt:'#B24E72',lead:'#E89BB5'},
+  {name:'블루',bar:'#EAF1FB',txt:'#3F69A6',lead:'#8FB5E5'},
+  {name:'그린',bar:'#ECF6E9',txt:'#4F8B3D',lead:'#92C585'},
+  {name:'코랄',bar:'#FCEFE8',txt:'#B05E37',lead:'#EBA585'},
+  {name:'민트',bar:'#E8F5F1',txt:'#2F8870',lead:'#85C7B5'},
+];
+
+
+const AUTO_ORDER=['보라','노랑','블루','코랄','연보라','민트','핑크','그린'];
+function paletteByName(name){return PALETTE.find(x=>x.name===name)||null;}
+
+const HOLIDAYS={
+  '2026-01-01':'신정','2026-02-16':'설날','2026-02-17':'설날','2026-02-18':'설날',
+  '2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-05':'어린이날','2026-05-24':'석가탄신일','2026-05-25':'대체공휴일',
+  '2026-06-03':'지방선거','2026-06-06':'현충일','2026-08-15':'광복절','2026-08-17':'대체공휴일',
+  '2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석',
+  '2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+  '2027-01-01':'신정',
+};
+
+let _seller=null, _tok=null, _data=[], _editId=null, _calYear=new Date().getFullYear(), _calMonth=new Date().getMonth();
+
+
+
+async function sellerRpc(fn, payload){
+  try{
+    const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{
+      method:'POST',
+      headers:{...H,'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({p_token:_tok}, payload||{}))
+    });
+    if(r.status===401||r.status===403){          
+      showToast('로그인이 만료됐어요. 다시 로그인해주세요.');
+      doLogout();
+      return null;
+    }
+    if(!r.ok) return null;
+    return await r.json();
+  }catch(e){ return null; }
+}
+
+
+
+var INVITE_LINK='https://momcalendar.com/register.html';
+var INVITE_TEXT='인스타 공구 셀러라면 맘캘린더에 공구 일정을 무료로 올려 보세요\n셀러 가입·로그인 '+INVITE_LINK;
+function _invLog(w){ try{ if(navigator.webdriver) return; var c=window.Capacitor, p=(c&&c.isNativePlatform&&c.isNativePlatform()&&c.getPlatform)?c.getPlatform():'web'; fetch('https://api.momcalendar.com/api/v1/public/track',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({event_type:'seller_invite_share',event_data:w+'|'+p+(/test/.test(location.pathname)?'|test':'')})}).catch(function(){}); }catch(e){} }
+function _invNative(){ try{ var c=window.Capacitor; if(!(c&&c.isNativePlatform&&c.isNativePlatform()&&c.getPlatform&&c.getPlatform()==='android')) return null; var P=c.Plugins&&c.Plugins.MomcalLink; if(!P&&c.registerPlugin) P=c.registerPlugin('MomcalLink'); return (P&&P.share)?P:null; }catch(e){ return null; } }
+function _invInApp(){ try{ var c=window.Capacitor; if(c&&c.isNativePlatform&&c.isNativePlatform()) return false; }catch(e){} return /KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(navigator.userAgent||''); }
+function _invBox(){ var b=document.getElementById('invBox'), i=document.getElementById('invUrl'); if(!b||!i) return; b.style.display='block'; try{ i.focus(); i.select(); i.setSelectionRange(0,i.value.length); }catch(e){} _invLog('box'); }
+function _invCopy(){
+  var done=function(){ showToast('주소를 복사했어요'); _invLog('copy'); };
+  var old=function(){ try{ var t=document.createElement('textarea'); t.value=INVITE_TEXT; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); var ok=document.execCommand('copy'); document.body.removeChild(t); if(ok){ done(); return; } }catch(e){} _invBox(); };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(INVITE_TEXT).then(done,old); return; } }catch(e){}
+  old();
+}
+function _invKakao(){
+  try{
+    if(!(window.Kakao&&Kakao.init)) return false;
+    if(!Kakao.isInitialized()) Kakao.init('04a73b2b11a54e8c11be73309e1b217c');
+    if(!Kakao.Share) return false;
+    Kakao.Share.sendDefault({objectType:'feed',
+      content:{title:'맘캘린더 셀러 입점', description:'인스타 공구 일정을 맘캘린더에 무료로 올려 보세요', imageUrl:'https://momcalendar.com/momcal-appicon.png', link:{mobileWebUrl:INVITE_LINK, webUrl:INVITE_LINK}},
+      buttons:[{title:'셀러 가입·로그인', link:{mobileWebUrl:INVITE_LINK, webUrl:INVITE_LINK}}]});
+    return true;
+  }catch(e){ return false; }
+}
+function shareSellerInvite(){
+  
+  var N=_invNative();
+  if(N){ try{ N.share({title:'맘캘린더 셀러 입점', text:INVITE_TEXT, url:''}).then(function(){ _invLog('native'); }, function(){ _invCopy(); }); return; }catch(e){} }
+  
+  if(window.__invWait) return;
+  if(_invInApp()){
+    if(!(window.Kakao&&Kakao.init) && !window.__invWait){ window.__invWait=1; var n=0, t=setInterval(function(){ n++; if((window.Kakao&&Kakao.init)||n>=30){ clearInterval(t); window.__invWait=0; if(_invKakao()) _invLog('kakao'); else _invCopy(); } },100); return; }
+    if(_invKakao()){ _invLog('kakao'); return; }
+    _invCopy(); return;
+  }
+  
+  if(navigator.share){ try{ navigator.share({title:'맘캘린더 셀러 입점', text:INVITE_TEXT}).then(function(){ _invLog('sheet'); }, function(e){ if(e&&e.name==='AbortError'){ _invLog('cancel'); return; } _invCopy(); }); return; }catch(e){} }
+  
+  _invCopy();
+}
+
+var LOGIN_LINK='https://momcalendar.com/register.html#login';
+function copyLoginLink(){
+  var done=function(){showToast('링크를 복사했어요. 카톡 나에게 보내기에 붙여넣어 두세요');};
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(LOGIN_LINK).then(done,function(){prompt('링크를 복사해 주세요',LOGIN_LINK);});return;} }catch(e){}
+  try{ var t=document.createElement('textarea');t.value=LOGIN_LINK;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);done(); }catch(e){ prompt('링크를 복사해 주세요',LOGIN_LINK); }
+}
+function shareLoginLink(){
+  if(navigator.share){navigator.share({title:'맘캘린더 셀러 로그인',text:'맘캘린더 셀러 로그인 바로가기',url:LOGIN_LINK}).catch(function(){});return;}
+  copyLoginLink();
+}
+function showLogin(){document.getElementById('signupView').style.display='none';document.getElementById('loginView').style.display='block';document.getElementById('pendingView').style.display='none';}
+function showSignup(){document.getElementById('signupView').style.display='block';document.getElementById('loginView').style.display='none';document.getElementById('pendingView').style.display='none';}
+function showPending(){document.getElementById('signupView').style.display='none';document.getElementById('loginView').style.display='none';document.getElementById('pendingView').style.display='block';}
+function showMy(){['signupView','loginView','pendingView'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById('myView').style.display='block';document.getElementById('logoutBtn').style.display='block';}
+
+
+
+var MC_TS_KEY='0x4AAAAAAGeKrksxubi13Ftu', MC_TS_MSG='아래 「사람 확인」을 마친 뒤 다시 눌러 주세요', _mcTsP=null;
+function mcTsLoad(){ if(window.turnstile) return Promise.resolve(); if(_mcTsP) return _mcTsP;
+  _mcTsP=new Promise(function(res){ var tm=setTimeout(res,5000); var sc=document.createElement('script'); sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async=true; sc.onload=function(){ clearTimeout(tm); res(); }; sc.onerror=function(){ clearTimeout(tm); _mcTsP=null; res(); }; document.head.appendChild(sc); });   
+  return _mcTsP; }
+function mcTsMount(box){ if(!box) return Promise.resolve(); if(box._ts!=null) return mcTsLoad(); box._ts=-1;
+  return mcTsLoad().then(function(){ if(!window.turnstile){ box._ts=null; return; }
+    try{ box._ts=window.turnstile.render(box,{sitekey:MC_TS_KEY, action:box.getAttribute('data-ts'), language:'ko', size:'flexible', theme:'light', 'refresh-expired':'auto'}); }catch(e){ box._ts=null; } }); }
+function mcTsTok(box){ try{ return (window.turnstile && box && box._ts!=null && box._ts!==-1) ? (window.turnstile.getResponse(box._ts)||'') : ''; }catch(e){ return ''; } }
+async function mcTsHeader(id){ var box=document.getElementById(id); if(!box) return {};
+  try{ await mcTsMount(box); for(var i=0;i<20;i++){ var t=mcTsTok(box); if(t) return {'x-turnstile-token':t}; await new Promise(function(r){ setTimeout(r,200); }); } }catch(e){}
+  return {}; }   
+function mcTsReset(id){ var box=document.getElementById(id); try{ if(window.turnstile && box && box._ts!=null && box._ts!==-1) window.turnstile.reset(box._ts); }catch(e){} }
+function mcTsDenied(r,d){ return !!(r && r.status===403 && d && d.code==='CHALLENGE_REQUIRED'); }
+document.addEventListener('focusin', function(e){ try{ var el=e.target; for(var k=0; el && k<5; k++, el=el.parentElement){ var b=el.querySelector && el.querySelector('.mc-ts'); if(b){ mcTsMount(b); return; } } }catch(_){} });
+
+async function doSignup(){
+  const insta=document.getElementById('suInsta').value.trim().replace('@','');
+  const name=document.getElementById('suName').value.trim();
+  const contactName=(document.getElementById('suContactName')||{}).value?document.getElementById('suContactName').value.trim():'';
+  const phone=(document.getElementById('suPhone')||{}).value?document.getElementById('suPhone').value.trim():'';
+  const email=(document.getElementById('suEmail')||{}).value?document.getElementById('suEmail').value.trim():'';
+  const pw=document.getElementById('suPw').value;
+  const pw2=document.getElementById('suPw2').value;
+  const err=document.getElementById('suErr');
+  err.textContent='';
+  if(!insta){err.textContent='인스타 아이디를 입력해주세요.';return;}
+  if(!phone){err.textContent='연락처(휴대폰 번호)를 입력해주세요.';return;}
+  if(!email){err.textContent='이메일 주소를 입력해주세요.';return;}
+  if(!pw||pw.length<6){err.textContent='비밀번호는 6자 이상이어야 해요.';return;}
+  if(pw!==pw2){err.textContent='비밀번호가 일치하지 않아요.';return;}
+  if(!(document.getElementById('suAgree')||{}).checked){err.textContent='개인정보 수집·이용에 동의해 주세요.';return;}
+  try{
+    const _ts=await mcTsHeader('tsSu');
+    const r=await fetch(`${SB}/rest/v1/rpc/seller_signup`,{
+      method:'POST',
+      headers:{...H,'Content-Type':'application/json',..._ts},
+      body:JSON.stringify({
+        p_insta:insta,
+        p_pw:pw,
+        p_name:name||insta,
+        p_phone:phone,
+        p_email:email,
+        p_contact_name:contactName
+      })
+    });
+    const d=await r.json();
+    mcTsReset('tsSu'); if(mcTsDenied(r,d)){err.textContent=MC_TS_MSG;return;}
+    if(!r.ok){err.textContent='가입 실패: '+(d.message||JSON.stringify(d));return;}
+    if(!d.ok){
+      err.textContent=d.msg==='exists'?'이미 가입된 아이디예요. 로그인 해주세요.':'가입 실패. 다시 시도해주세요.';
+      return;
+    }
+    showPending();
+  }catch(e){err.textContent='오류: '+e.message;}
+}
+
+
+async function doLogin(){
+  const insta=document.getElementById('liInsta').value.trim().replace('@','');
+  const pw=document.getElementById('liPw').value;
+  const err=document.getElementById('liErr');
+  err.textContent='';
+  if(!insta||!pw){err.textContent='아이디와 비밀번호를 입력해주세요.';return;}
+  try{
+    const _ts=await mcTsHeader('tsLi');
+    const r=await fetch(`${SB}/rest/v1/rpc/seller_login`,{
+      method:'POST',
+      headers:{...H,'Content-Type':'application/json',..._ts},
+      body:JSON.stringify({p_insta:insta,p_pw:pw})
+    });
+    const d=await r.json();
+    mcTsReset('tsLi'); if(mcTsDenied(r,d)){err.textContent=MC_TS_MSG;return;}
+    if(!r.ok){err.textContent='로그인 오류. 다시 시도해주세요.';return;}
+    if(!d.ok){
+      if(d.msg==='notfound') err.textContent='등록되지 않은 아이디예요.';
+      else if(d.msg==='wrongpw') err.textContent='비밀번호가 틀렸어요.';
+      else if(d.msg==='pending') err.textContent='아직 승인 대기 중이에요. 잠시만 기다려주세요.';
+      else err.textContent='로그인 실패.';
+      return;
+    }
+    _seller={seller_influencer:d.seller_influencer,seller_insta:d.seller_insta,login_insta:d.login_insta};
+    _tok=d.token||null;
+    try{localStorage.setItem('mc_seller_id',insta); if(_tok) localStorage.setItem('mc_seller_tok',_tok);}catch(e){}
+    onLogin();
+  }catch(e){err.textContent='오류: '+e.message;}
+}
+
+ 
+let _cafeNick=null,_cfBusy=false,_kakao=null,_kkBusy=false;
+let _plan=null,_planOpen=false,_planMonths=6,_planKind='income',_planBusy=false,_planRepick=false;
+const PLAN_REPICK_ON=false;   
+const PLAN_CHANNEL='https://pf.kakao.com/_zGfxnX/chat';
+function planEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function planWon(n){return Number(n||0).toLocaleString('ko-KR');}
+function planMan(n){return String(Math.round(n/1000)/10).replace(/\.0$/,'');}          // 290000 → 29 · 81667 → 8.2
+function planMonthly(m){return planMan(Math.round(_plan.prices[m]/m));}
+function planDue(iso){
+  const d=new Date(iso), k=x=>new Date(x.getTime()+9*3600e3).toISOString().slice(0,10);
+  const day=k(d), today=k(new Date()), tom=k(new Date(Date.now()+86400e3));
+  const hm=new Date(d.getTime()+9*3600e3).toISOString().slice(11,16);
+  if(day===today) return '오늘 '+hm+'까지';
+  if(day===tom) return '내일 '+hm+'까지';
+  return Number(day.slice(5,7))+'/'+Number(day.slice(8,10))+' '+hm+'까지';
+}
+async function planLoad(){
+  const d=await sellerRpc('seller_plan_status');
+  const box=document.getElementById('planBox');
+  if(!d||!d.state){ if(box) box.style.display='none'; return; }     
+  _plan=d; planRender(); planPaidCheck(); kkEntryCheck();
+  kkLoad();
+  if(_cafeNick===null&&(d.state==='pending'||d.state==='active')){ _cafeNick=''; sellerRpc('seller_cafe_get').then(x=>{ if(x&&x.ok){ _cafeNick=x.nick||''; planRender(); } else _cafeNick=null; }); }
+}
+function planRender(){
+  const box=document.getElementById('planBox'); if(!box||!_plan) return;
+  box.classList.remove('pn-promo');
+  box.style.display='block';
+  const nm=(_seller&&(_seller.seller_influencer||_seller.login_insta))||'';
+  const star=document.getElementById('pbName');
+  if(star){ star.textContent=nm; if(_plan.state==='active'||(_plan.state==='pending'&&_plan.showing)){ const b=document.createElement('span'); b.className='pn-star'; b.textContent='이웃셀러'; star.appendChild(b); } }
+  if(_plan.state==='active'){
+    box.innerHTML=
+      '<div class="pn-use"><div><b>이웃셀러</b><span>'+planEsc(String(_plan.end_date||'').replace(/-/g,'.'))+'까지</span></div><em>D-'+planEsc(_plan.dday)+'</em></div>'+
+      '<div class="pn-kp"><div><span>공구 클릭</span><b>'+planWon(_plan.clicks)+'</b></div><div><span>찜</span><b>'+planWon(_plan.wishes)+'</b></div></div>'+
+      planWays(true);
+    return;
+  }
+  if(_plan.state==='pending'){
+    box.innerHTML=
+      '<div class="pn-use"><div><b>'+(planCard()?'결제':'입금')+(_plan.claimed?' 확인 중':' 전')+'</b><span>'+(_plan.claimed?'15분 이내 승인':planEsc(planDue(_plan.pay_due)))+'</span></div><button class="pn-pill p" onclick="planSheetOpen()">'+(planCard()?'결제':'입금')+' 안내</button></div>'+
+      '<div style="height:12px"></div>'+(_plan.showing?planWays(false):'');
+    return;
+  }
+  const left=Number(_plan.slots_left||0);
+  const _back=(!_planOpen&&!window._planBackDone)?planGoBack():null; window._planBackDone=true;
+  if(_back){ _planOpen=true; if(Array.isArray(_back.open)) window._bfOpen=_back.open; setTimeout(function(){ try{ window.scrollTo(0,_back.y); }catch(e){} },60); }
+  if(!_planOpen){
+    box.classList.add('pn-promo'); box.innerHTML='<div class="pn-h pn-big" onclick="planToggle()"><b>이웃셀러 유료입점 신청</b><span>월 '+planMonthly(6)+'만원~<i class="pn-chev"></i></span></div>';
+    return;
+  }
+  const off=Math.round((1-(_plan.prices[6]/6)/(_plan.prices[3]/3))*100);
+  const opt=(m)=>'<div class="pn-opt'+(_planMonths===m?' on':'')+'" onclick="planPick('+m+')"><i class="pn-rd"></i><div class="pn-m">'+m+'개월'+(m===6&&off>0?' <em>'+off+'% 할인</em>':'')+'</div><div class="pn-r"><div class="pn-p">월&nbsp;'+planMonthly(m)+'만원<small class="pn-vat">(VAT 포함)</small></div><div class="pn-t">총 '+planMan(_plan.prices[m])+'만원</div></div></div>';
+  box.innerHTML=
+    '<div class="pn-h" onclick="planToggle()"><b>이웃셀러 혜택</b>'+(left>0?'':'<span class="left">자리 없음</span>')+'</div>'+
+    '<div class="pn-in">'+
+      planBf(1,[['banners/plan_example_v1.jpg',1125,1068],['banners/plan_example_list_v1.jpg',1125,978]],'메인 배너·목록 맨 위 노출','열 때마다 자리 랜덤 · 보라색 강조 카드',PLAN_SITE,'맘캘린더에서 보기')+
+      planBf(2,[['banners/plan_example_cafe_top_v1.jpg',1125,792],['banners/plan_example_cafe_board_v2.jpg',957,236,'fit']],'회원수 약 2만5천명 맘카페 홍보 가능','단독게시판 생성 · 게시글 20개까지 작성 가능','https://cafe.naver.com/momcal','카페에서 보기')+
+      planBf(3,[['banners/plan_example_insta_v1.jpg',1125,2319,'cap']],'공식 인스타 매일 소개','오픈 공구 카드 · @아이디·해시태그','https://www.instagram.com/momcal_official/','인스타에서 보기')+
+      '<div class="pn-lb pn-lb2">가격</div>'+
+      opt(3)+opt(6)+
+      ((_kakao&&_kakao.connected)?'':'<div class="pn-kkneed">본인인증 최초 1회 필요</div>')+
+      '<button class="pn-cta" id="planStartBtn" onclick="planStart()"'+(left>0?'':' disabled')+'>'+(left>0?_planMonths+'개월 시작하기':'자리 없음')+'</button>'+
+    '</div>';
+}
+function planKakaoRow(top){ return '<div class="pn-ln"'+(top?'':' style="border-top:none"')+'><div class="k">카톡</div><div class="v">'+(_kakao&&_kakao.connected?'결제·만료 알림':'결제·만료 알림 받기')+'</div>'+(_kakao&&_kakao.connected?'<div class="on">연결됨</div>':'<button class="pn-pill p" onclick="planKakaoStart()">연결</button>')+'</div>'; }
+function planWays(top){
+  const kk=!!(_plan&&(_plan.state==='active'||_plan.state==='pending'));
+  return (kk?planKakaoRow(top):'')+
+    '<div class="pn-ln"'+(!kk&&!top?' style="border-top:none"':'')+'><div class="k">자동</div><div class="v">인스타·인포크 일정</div><div class="on">켜짐</div></div>'+
+    '<div class="pn-ln"><div class="k">직접</div><div class="v">한 달 치 미리 등록</div><button class="pn-pill" onclick="openAddModal()">공구 추가</button></div>'+
+    '<div class="pn-ln"><div class="k">배너</div><div class="v">내 배너 1구좌</div><button class="pn-pill p" onclick="bnOpen()">편집</button></div>'+
+    '<div class="pn-ln"><div class="k">카페</div><div class="v cf-v">'+(_cafeNick?'맘카페 · '+planEsc(_cafeNick):'맘카페 가입 · 닉네임')+'</div><button class="pn-pill'+(_cafeNick?'':' p')+'" onclick="cfOpen()">'+(_cafeNick?'수정':'입력')+'</button></div>'+
+    (_plan&&_plan.state==='active'?'<div class="pn-ln"><div class="k">링크</div><div class="v">인스타·인포크 주소</div><button class="pn-pill p" onclick="lkOpen()">입력</button></div>':'');
+}
+function planToggle(){ _planOpen=!_planOpen; planRender(); }
+ 
+function planGo(url,label,gap){ return '<a class="pn-go'+(gap?' gap':'')+'" href="'+url+'" onclick="planGoMark()">'+label+'<i class="pn-go-ar"></i></a>'; }
+const PLAN_SITE='https://momcalendar.com/';
+function planBf(n,imgs,title,sub,url,label){ const op=(window._bfOpen||[]).indexOf(n)>=0; return '<div class="pn-bf"><button type="button" class="pn-bf-row" aria-expanded="'+op+'" onclick="planBfOpen(this,'+n+')"><span class="pn-bf-txt"><span class="pn-bf-t"><i>'+n+'</i>'+planEsc(title)+'</span><span class="pn-bf-s">'+String(sub).split(' · ').map(function(x,i,a){ return '<span class="pn-nb">'+planEsc(x)+(i<a.length-1?' ·':'')+'</span>'; }).join(' ')+'</span></span><span class="pn-bf-more">예시<i class="pn-chev"></i></span></button><div class="pn-bf-ex"'+(op?'':' hidden')+'>'+imgs.map(function(m){ return '<div class="pn-bf-im'+(m[3]?' '+m[3]:'')+'"><img src="'+m[0]+'" alt="'+planEsc(title)+'" width="'+m[1]+'" height="'+m[2]+'" loading="lazy"></div>'; }).join('')+'<div class="pn-bf-tx"><a class="pn-bf-go" href="'+url+'" onclick="planGoMark()">'+planEsc(label)+'<i class="pn-go-ar"></i></a></div></div></div>'; }
+function planBfOpen(b,n){ const ex=b.nextElementSibling; if(!ex) return; const op=ex.hidden; ex.hidden=!op; b.setAttribute('aria-expanded',String(op)); const a=(window._bfOpen||[]).filter(function(x){return x!==n;}); if(op) a.push(n); window._bfOpen=a; }
+function planGoMark(){ try{ localStorage.setItem('mc_plan_back',JSON.stringify({t:Date.now(),y:Math.round(window.scrollY),open:window._bfOpen||[]})); }catch(e){} }
+function planGoBack(){ let m=null; try{ m=JSON.parse(localStorage.getItem('mc_plan_back')||'null'); localStorage.removeItem('mc_plan_back'); }catch(e){} return (m&&Date.now()-m.t<30*60*1000)?m:null; }
+function planPick(m){ _planMonths=m; planRender(); }
+ 
+const KAKAO_START='https://api.momcalendar.com/functions/v1/owner-notify?op=seller_start';
+/* kkTalkGo v2 */ /* kkTalkGo v3 */
+ 
+function kkTalkGo(url){
+  const web=function(){ location.href=url; };
+  try{
+    const ua=navigator.userAgent||'';
+    const ios=/iPhone|iPad|iPod/i.test(ua), mobile=ios||/Android/i.test(ua);
+    let st='',ru='',sc='talk_message';
+    try{ const q=new URL(url).searchParams; st=q.get('state')||''; ru=q.get('redirect_uri')||''; sc=q.get('scope')||sc; }catch(e){}
+    let native=false; try{ native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()); }catch(e){}
+    const knownIn=/Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|Line\//i.test(ua);
+    const otherWv=!native&&!knownIn&&/DaumApps|everytimeApp|; wv\)/i.test(ua);
+    if(!mobile||/KAKAOTALK/i.test(ua)||otherWv||!st||!ru||!(window.Kakao&&Kakao.init)) return web();
+    if(!Kakao.isInitialized()) Kakao.init('04a73b2b11a54e8c11be73309e1b217c');
+    if(!(Kakao.Auth&&Kakao.Auth.authorize)) return web();   
+    const opt={ redirectUri:ru, scope:sc, state:st, throughTalk:true };
+    if(!ios||(!native&&!knownIn)){ Kakao.Auth.authorize(opt); return; }
+    
+    const orig=window.open; let hid=false, done=false;
+    const onVis=function(e){ if(e.type!=='visibilitychange'||document.visibilityState==='hidden') hid=true; };
+    const off=function(){ document.removeEventListener('visibilitychange',onVis); window.removeEventListener('blur',onVis); window.removeEventListener('pagehide',onVis); };
+    const back=function(){ if(done) return; done=true; off(); if(window.open!==orig) window.open=orig; web(); };
+    document.addEventListener('visibilitychange',onVis); window.addEventListener('blur',onVis); window.addEventListener('pagehide',onVis);
+    window.open=function(u){
+      window.open=orig;
+      const m=/^https:\/\/talk-apps\.kakao\.com\/scheme\/([^&]+)/.exec(String(u||'')); let talk='';
+      try{ talk=m?decodeURIComponent(m[1]):''; }catch(e){ talk=''; }
+      if(talk.indexOf('kakaotalk://')!==0){ back(); return {closed:true,close:function(){}}; }
+      location.href=talk;
+      setTimeout(function(){ if(!hid&&document.visibilityState==='visible') back(); else off(); },3000);
+      return {closed:false,close:function(){}};
+    };
+    setTimeout(function(){ if(window.open!==orig){ back(); } },5000);   
+    opt.isPopup=true;
+    try{ Kakao.Auth.authorize(opt); }catch(e){ back(); }
+  }catch(e){ web(); }
+}
+async function planKakaoStart(){
+  if(_kkBusy) return; _kkBusy=true;
+  try{ let o=null; try{ o=JSON.parse(localStorage.getItem('mc_kk_try')||'null'); }catch(_){} if(!o||!o.t||Date.now()-o.t>86400e3) o={n:0,t:Date.now()}; o.n=(o.n||0)+1; localStorage.setItem('mc_kk_try',JSON.stringify(o)); }catch(e){}   
+  const back='https://momcalendar.com/register.html';   
+  let d=null;
+  try{ const r=await fetch(KAKAO_START,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:_tok,back:back})}); d=await r.json().catch(function(){return null;}); }catch(e){}
+  _kkBusy=false;
+  
+  if(d&&d.ok&&d.url){ planGoMark(); try{ const h=window._sellerBackH; if(h){ await Promise.race([Promise.resolve(h).then(function(x){ if(x&&x.remove) return x.remove(); }),new Promise(function(r){ setTimeout(r,400); })]); } }catch(e){} kkTalkGo(d.url); return; }   
+  if(d&&d.msg==='unauthorized'){ showToast('로그인이 만료됐어요. 다시 로그인해주세요.'); doLogout(); return; }
+  showToast(d&&d.msg==='too_many'?'잠시 뒤 다시 눌러 주세요.':'카카오 연결을 시작하지 못했어요. 다시 눌러 주세요.');
+  if(!(d&&d.msg==='too_many')){ try{ localStorage.setItem('mc_kk_fail',String(Date.now())); }catch(e){} if(window._kkEntry) kkEntryGate(); }   
+}
+ 
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&window._kkEntry&&_seller&&_kakao&&!_kakao.loading){ _kakao=null; kkLoad(); } });   
+function kkLoad(){
+  if(_kakao!==null) return;
+  _kakao={connected:false,loading:true};
+  sellerRpc('seller_kakao_status').then(function(x){
+    if(!_seller) return;                                                  
+    _kakao={connected:!!(x&&x.ok&&x.connected),known:!!(x&&x.ok&&typeof x.connected==='boolean'),phone:!(x&&x.ok&&x.phone===false)};
+    planRender(); planPaidCheck(); kkEntryCheck();
+  }).catch(function(){ _kakao={connected:false,known:false}; });
+}
+function kkEntryCheck(){
+  const dim=document.getElementById('planDim');
+  if(!_seller||!_kakao||_kakao.loading) return;
+  if(!_kakao.known||_kakao.connected){                                    
+    if(window._kkEntry){ window._kkEntry=false; window._kkGate=false; if(dim) dim.classList.remove('on'); }
+    return;
+  }
+  if(_plan&&_plan.state==='active'){ if(window._kkEntry){ window._kkEntry=false; planKakaoGate(); } return; }   
+  if(window._kkEntry){ kkEntryGate(); return; }                           
+  if(dim&&dim.classList.contains('on')){ clearTimeout(window._kkRetry); window._kkRetry=setTimeout(kkEntryCheck,1500); return; }   
+  kkEntryGate();
+}
+function kkTried(){ try{ const o=JSON.parse(localStorage.getItem('mc_kk_try')||'null'); return !!(o&&o.n>=2&&o.t&&Date.now()-o.t<86400e3); }catch(e){ return false; } }   
+function kkEntryGate(){
+  const later=planKakaoFailed()||kkTried();   
+  window._kkEntry=true; window._kkGate=!later;
+  const needPh=!!(_kakao&&_kakao.phone===false), oldPh=(document.getElementById('kkPhone')||{}).value||'';
+  document.getElementById('planSheet').innerHTML=
+    '<div class="pn-grab"></div>'+
+    '<div class="pd-t">본인인증 최초 1회만 필요해요</div>'+
+    (needPh?'<div class="fl" style="margin:24px 0 0"><input id="kkPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" aria-label="휴대폰 번호" placeholder="휴대폰 번호" style="height:52px;font-size:16px;border-radius:12px;padding:0 16px"><div id="kkPhoneErr" role="alert" style="margin-top:6px;font-size:12px;color:#E5484D"></div></div>':'')+
+    '<div class="pd-btns">'+
+      '<button class="pn-cta" id="kkEntryBtn" onclick="kkEntryGo()">카카오로 인증하기</button>'+
+      (later?'<button class="pn-cta s" onclick="window._kkGate=false;window._kkEntry=false;planSheetClose()">나중에</button>':'')+
+    '</div>'+
+    '<div style="text-align:center;margin-top:14px"><button type="button" onclick="doLogout()" style="background:none;border:0;color:#8B95A1;font-size:13px;font-family:inherit;text-decoration:underline;padding:8px">로그아웃</button></div>';
+  document.getElementById('planDim').classList.add('on');
+  if(needPh&&oldPh){ const i=document.getElementById('kkPhone'); if(i) i.value=oldPh; }
+}
+async function kkEntryGo(){
+  const i=document.getElementById('kkPhone');
+  if(i&&_kakao&&_kakao.phone===false){
+    const e=document.getElementById('kkPhoneErr'), d=String(i.value||'').replace(/\D/g,'');
+    if(!/^01[016789]\d{7,8}$/.test(d)){ if(e) e.textContent='휴대폰 번호를 확인해 주세요'; i.focus(); return; }
+    if(window._kkPhBusy) return; window._kkPhBusy=true;
+    let r=null; try{ r=await sellerRpc('seller_phone_save',{p_phone:d}); }catch(x){}
+    window._kkPhBusy=false;
+    if(!r||!r.ok){ if(e) e.textContent=(r&&r.msg==='bad_phone')?'휴대폰 번호를 확인해 주세요':'저장하지 못했어요. 다시 눌러 주세요'; return; }
+    _kakao.phone=true;
+  }
+  planKakaoStart();
+}
+/* kkPop v1 */
+ 
+function kkPop(ok,title,sub){
+  const old=document.getElementById('kkPop'); if(old) old.remove();
+  const d=document.createElement('div'); d.className='kk-pop'; d.id='kkPop'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+  const ic=ok?'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7C54C4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+            :'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>';
+  d.innerHTML='<div class="kk-card"><div class="kk-ic'+(ok?'':' bad')+'">'+ic+'</div><div class="pd-t" id="kkPopT"></div><div class="kk-sub" id="kkPopS"></div><button type="button" class="pn-cta" id="kkPopOk">확인</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('kkPopT').textContent=title;
+  const s=document.getElementById('kkPopS'); if(sub) s.textContent=sub; else s.remove();
+  const close=function(){ d.classList.remove('on'); setTimeout(function(){ d.remove(); },180); };
+  d.addEventListener('click',function(e){ if(e.target===d) close(); });
+  document.getElementById('kkPopOk').addEventListener('click',close);
+  requestAnimationFrame(function(){ d.classList.add('on'); });
+}
+function planKakaoResult(){
+  const q=new URLSearchParams(location.search), k=q.get('kakao'); if(!k) return;
+  const why=q.get('why')||'';
+  const msg=k==='ok'?'카톡 알림이 연결됐어요. 카톡 「나와의 채팅」을 확인해 보세요':
+    why==='cancel'?'카카오 연결을 취소했어요':
+    why==='noconsent'?'「카카오톡 메시지 전송」에 동의해야 알림을 받을 수 있어요':
+    why==='expired'?'시간이 지나 연결이 끝났어요. 다시 눌러 주세요':
+    why==='memo'?'지금은 카톡 알림을 보낼 수 없어요. 방장이 확인할게요':
+    why==='login'?'셀러 로그인이 풀려 연결하지 못했어요. 로그인한 뒤 다시 눌러 주세요':
+    '카카오 연결에 실패했어요. 다시 눌러 주세요';
+  q.delete('kakao'); q.delete('why');
+  try{ history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash); }catch(e){}
+  setTimeout(function(){ if(k==='ok') kkPop(true,'인증 완료','카톡 「나와의 채팅」으로 안내를 보냈어요'); else if(why==='cancel') kkPop(false,'인증을 취소했어요',''); else kkPop(false,'인증하지 못했어요',msg.replace(/\.$/,'')); },400);
+  if(k==='ok'){ _kakao=null; try{ localStorage.removeItem('mc_kk_fail'); localStorage.removeItem('mc_kk_try'); }catch(e){} }   
+  else if(why==='cancel'){ try{ localStorage.removeItem('mc_kk_try'); }catch(e){} }   
+  else if(k==='fail'&&/^(kakao|memo|noconsent|expired|login)$/.test(why)){ try{ localStorage.setItem('mc_kk_fail',String(Date.now())); }catch(e){} }   
+  try{ const w=Number(localStorage.getItem('mc_plan_want')||0); localStorage.removeItem('mc_plan_want'); if(w===3||w===6){ _planMonths=w; _planOpen=true; window._planBackDone=true; } }catch(e){}
+}
+async function planStart(){
+  if(_planBusy) return;
+  if(_kakao&&_kakao.known&&!_kakao.connected&&!planKakaoFailed()){ planKakaoNeed(); return; }
+  _planBusy=true;
+  const btn=document.getElementById('planStartBtn'); if(btn) btn.disabled=true;
+  const d=await sellerRpc('seller_plan_start',{p_months:_planMonths,p_method:'bank'});
+  _planBusy=false;
+  if(!d){ if(btn) btn.disabled=false; showToast('신청하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+  if(!d.ok){
+    if(btn) btn.disabled=false;
+    showToast(d.msg==='full'?'자리가 방금 다 찼어요.':d.msg==='already_active'?'이미 이웃셀러예요.':'신청하지 못했어요.');
+    await planLoad(); return;
+  }
+  await planLoad();
+  planSheetOpen();
+}
+function planCard(){ return !!(_plan&&_plan.method==='card'&&_plan.card_url); }
+function planSheetOpen(){
+  if(!_plan||_plan.state!=='pending') return;
+  const b=_plan.bank||{}, has=b.no&&b.name, card=planCard(), canPick=PLAN_REPICK_ON&&!_plan.claimed&&!!(_plan.prices&&_plan.prices[3]&&_plan.prices[6]);
+  _planKind=_plan.receipt_kind||'income';
+  if(!canPick) _planRepick=false;
+  const head='<div class="pn-grab"></div>'+
+    '<div class="pn-st"><b>이웃셀러 '+planEsc(_plan.months)+'개월</b><span>'+planWon(_plan.amount)+'원</span></div>';
+  
+  if(_planRepick){
+    const off=Math.round((1-(_plan.prices[6]/6)/(_plan.prices[3]/3))*100);
+    const opt=(m)=>'<div class="pn-opt'+(Number(_plan.months)===m?' on':'')+'" id="planPick'+m+'" onclick="planMonths('+m+')"><i class="pn-rd"></i><div class="pn-m">'+m+'개월'+(m===6&&off>0?' <em>'+off+'% 할인</em>':'')+'</div><div class="pn-r"><div class="pn-p">월&nbsp;'+planMonthly(m)+'만원<small class="pn-vat">(VAT 포함)</small></div><div class="pn-t">총 '+planMan(_plan.prices[m])+'만원</div></div></div>';
+    document.getElementById('planSheet').innerHTML=head+
+      '<div class="pn-lb3">기간</div>'+opt(3)+opt(6)+
+      '<div class="pn-err" id="planErr"></div>'+
+      '<button class="pn-cta s" onclick="planRepickToggle(false)">돌아가기</button>';
+    document.getElementById('planDim').classList.add('on');
+    return;
+  }
+  
+  const seg=(_plan.card_url&&!_plan.claimed)?'<div class="pn-seg"><button class="'+(card?'':'on')+'" onclick="planMethod(0)">계좌이체</button><button class="'+(card?'on':'')+'" onclick="planMethod(1)">카드결제</button></div>':'';
+  const repick=canPick?'<button class="pn-cta s" id="planRepick" onclick="planRepickToggle(true)">옵션 다시 고르기</button>':'';
+  const kinds={income:'소득공제',expense:'지출증빙',none:'안 함'};
+  document.getElementById('planSheet').innerHTML=card?
+    head+seg+
+    '<a class="pn-cta" id="planCardGo" href="'+planEsc(/^https:\/\//i.test(String(_plan.card_url||''))?_plan.card_url:'#')+'" target="_blank" rel="noopener">카드로 결제하기</a>'+
+    '<div class="pn-row last"><span>기한</span><b>'+planEsc(planDue(_plan.pay_due))+'</b></div>'+
+    '<div class="pn-err" id="planErr"></div>'+
+    '<button class="pn-cta s" id="planClaimBtn" onclick="planClaim()"'+(_plan.claimed?' disabled':'')+'>'+(_plan.claimed?'결제 확인 중':'결제했어요')+'</button>'+repick
+    :
+    head+seg+
+    (has?'<div class="pn-cp">'+
+          '<div class="pn-cpr"><span>금액</span><div class="pn-cpv" id="planCvAmt"><b>'+planWon(_plan.amount)+'원</b></div><button class="pn-pill p" id="planCpAmt" onclick="planCopy(\'amt\',this)">복사</button></div>'+
+          '<div class="pn-cpr"><span>계좌</span><div class="pn-cpv" id="planCvAcc"><small>'+planEsc(b.name)+'</small><b>'+planEsc(b.no)+'</b></div><button class="pn-pill p" id="planCpAcc" onclick="planCopy(\'acc\',this)">복사</button></div>'+
+         '</div>':
+         '<div class="pn-acct"><b>계좌 준비 중 · 잠시 뒤 다시 열어 주세요</b></div>')+
+    (has&&b.holder?'<div class="pn-row"><span>예금주</span><b>'+planEsc(b.holder)+'</b></div>':'')+
+    '<div class="pn-row"><span>기한</span><b>'+planEsc(planDue(_plan.pay_due))+'</b></div>'+
+    (_plan.claimed?
+      '<div class="pn-row last"><span>현금영수증</span><b>'+planEsc(kinds[_planKind]||'')+'</b></div>'+
+      '<div class="pn-err" id="planErr"></div>'+
+      '<button class="pn-cta" id="planClaimBtn" style="margin-top:8px" disabled>입금 확인 중</button>'
+      :
+      '<div class="pn-row last"><span>현금영수증</span><div class="pn-chips" id="planKinds"></div></div>'+
+      '<input class="pn-inp" id="planNo" inputmode="numeric" maxlength="13" autocomplete="off">'+
+      '<div class="pn-err" id="planErr"></div>'+
+      '<button class="pn-cta" id="planClaimBtn" style="margin-top:8px" onclick="planClaim()">입금했어요</button>'+repick);
+  if(!card&&!_plan.claimed) planKind(_planKind);
+  document.getElementById('planDim').classList.add('on');
+}
+function planRepickToggle(on){ _planRepick=!!on; planSheetOpen(); }
+async function planMonths(m){
+  if(_planBusy||!_plan) return;
+  if(Number(_plan.months)===m){ planRepickToggle(false); return; }
+  _planBusy=true;
+  const d=await sellerRpc('seller_plan_months',{p_months:m});   
+  _planBusy=false;
+  const e=document.getElementById('planErr');
+  if(!d||!d.ok){
+    if(e) e.textContent=!d?'지금은 바꿀 수 없어요. 카톡 채널로 알려 주세요.':d.msg==='claimed'?'입금 확인 중이라 바꿀 수 없어요.':d.msg==='in_progress'?'카드 결제 확인 중이라 바꿀 수 없어요.':d.msg==='no_pending'?'신청이 끝났어요. 다시 신청해 주세요.':'바꾸지 못했어요. 다시 눌러 주세요.';
+    if(d&&(d.msg==='no_pending'||d.msg==='claimed')){ _planRepick=false; await planLoad(); if(d.msg==='claimed') planSheetOpen(); else planSheetClose(); }
+    return;
+  }
+  _planRepick=false; await planLoad(); planSheetOpen();
+}
+async function planMethod(i){
+  const m=i?'card':'bank'; if(_planBusy||!_plan||_plan.method===m) return;
+  _planBusy=true;
+  const d=await sellerRpc('seller_plan_method',{p_method:m});
+  _planBusy=false;
+  if(!d||!d.ok){ const e=document.getElementById('planErr'); if(e) e.textContent=d&&d.msg==='claimed'?'이미 보냈어요.':d&&d.msg==='no_pending'?'신청이 끝났어요. 다시 신청해 주세요.':'바꾸지 못했어요. 다시 눌러 주세요.'; if(d&&d.msg==='no_pending'){ planSheetClose(); await planLoad(); } return; }
+  await planLoad(); planSheetOpen();
+}
+function planSheetClose(){
+  _planRepick=false;   
+  if(window._kkGate) return;   
+  document.getElementById('planDim').classList.remove('on');
+}
+function planKind(k){
+  _planKind=k;
+  const names={income:'소득공제',expense:'지출증빙',none:'안 함'};
+  document.getElementById('planKinds').innerHTML=Object.keys(names).map(x=>'<button class="'+(x===k?'on':'')+'" onclick="planKind(\''+x+'\')">'+names[x]+'</button>').join('');
+  const i=document.getElementById('planNo');
+  i.style.display=k==='none'?'none':'block';
+  i.placeholder=k==='expense'?'사업자번호':'휴대폰 번호';
+  document.getElementById('planErr').textContent='';
+}
+
+function planCopy(kind,btn){
+  const b=(_plan&&_plan.bank)||{};
+  const val=kind==='amt'?String(Number(_plan&&_plan.amount)||''):(b.name&&b.no?b.name+' '+b.no:'');
+  if(!val||!btn) return;
+  const box=document.getElementById(kind==='amt'?'planCvAmt':'planCvAcc');
+  const done=()=>{ if(box) box.classList.remove('sel'); btn.textContent='복사됨'; btn.classList.add('ok'); clearTimeout(btn._t); btn._t=setTimeout(()=>{ btn.textContent='복사'; btn.classList.remove('ok'); },1500); };
+  const pick=()=>{   
+    if(!box) return; box.classList.add('sel');
+    if(kind==='amt'){ const bb=box.querySelector('b'); if(bb) bb.textContent=String(Number(_plan&&_plan.amount)||'');     }
+    try{ const r=document.createRange(); r.selectNodeContents(box); const g=getSelection(); g.removeAllRanges(); g.addRange(r); }catch(e){}
+    btn.textContent='길게 눌러 복사'; clearTimeout(btn._t); btn._t=setTimeout(()=>{ btn.textContent='복사'; },3000);
+  };
+  const old=()=>{
+    let ok=false;
+    try{ const t=document.createElement('textarea'); t.value=val; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0,val.length); ok=document.execCommand('copy'); t.remove(); }catch(e){ ok=false; }
+    ok?done():pick();
+  };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(val).then(done,old); return; } }catch(e){}
+  old();
+}
+ 
+let _bn=null;   // {img, z, x, y, dirty, cur, busy}
+async function bnApi(body){
+  if(_tok==='demo'&&body.op!=='probe') return bnDemoApi(body);   
+  try{ const ac=(typeof AbortController!=='undefined')?new AbortController():null, tm=ac?setTimeout(function(){ ac.abort(); },40000):null;
+    const r=await fetch(SB+'/functions/v1/seller-banner',{method:'POST',headers:{'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify(Object.assign({token:_tok},body))});
+    if(tm) clearTimeout(tm); return await r.json(); }catch(e){ return null; }
+}
+function bnDemoApi(body){
+  const c=document.createElement('canvas'); c.width=900; c.height=600; const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,900,600); gr.addColorStop(0,'#F7C8D8'); gr.addColorStop(1,'#B9A7F0'); g.fillStyle=gr; g.fillRect(0,0,900,600);
+  g.fillStyle='#fff'; g.beginPath(); g.arc(450,300,150,0,7); g.fill(); g.fillStyle='#7C54C4'; g.font='800 54px sans-serif'; g.textAlign='center'; g.fillText('상품 사진',450,318);
+  return Promise.resolve({ok:true,image:body.data?('data:image/jpeg;base64,'+body.data):''});
+}
+function bnErr(t){ const e=document.getElementById('bnErr'); if(e) e.textContent=t||''; }
+function bnCount(){ [['bnName',20],['bnDesc',24]].forEach(function(x){ const i=document.getElementById(x[0]), c=document.getElementById(x[0]+'N'); if(i&&c) c.textContent=[...i.value].length+'/'+x[1]; }); }
+async function bnOpen(){
+  const d=await sellerRpc('seller_banner_get');
+  if(!d||!d.ok){ showToast('배너를 불러오지 못했어요. 다시 눌러 주세요.'); return; }
+  if(!d.can){ showToast('이웃셀러로 노출 중일 때 쓸 수 있어요'); return; }
+  const b=d.banner||{};
+  _bn={img:null,z:1,x:0,y:0,dirty:false,cur:b.img||'',busy:false};
+  document.getElementById('planSheet').innerHTML='<div class="bn-wrap">'+
+    '<div class="pn-grab"></div>'+
+    '<div class="pn-st"><b>내 배너</b><span>'+planEsc(d.seller||'')+'</span></div>'+
+    '<div class="bn-go"><input class="bn-inp" id="bnLink" type="url" inputmode="url" autocomplete="off" placeholder="공구 링크" maxlength="480" value="'+planEsc(b.link||'')+'"><button id="bnGet" onclick="bnProbe()">가져오기</button></div>'+
+    '<div class="bn-ph" id="bnPh"><canvas id="bnCv" width="800" height="800"></canvas><div class="bn-empty" id="bnEmpty">사진</div></div>'+
+    '<div class="bn-tools"><input type="range" id="bnZoom" min="100" max="300" value="100" oninput="bnZoom(this.value)"><label>사진첩<input type="file" id="bnFile" accept="image/*" style="display:none" onchange="bnPick(this)"></label></div>'+
+    '<div class="bn-f"><input class="bn-inp" id="bnName" maxlength="20" autocomplete="off" placeholder="상품명" value="'+planEsc(b.name||'')+'" oninput="bnCount()"><i id="bnNameN"></i></div>'+
+    '<div class="bn-f"><input class="bn-inp" id="bnDesc" maxlength="24" autocomplete="off" placeholder="한 줄 멘트" value="'+planEsc(b.desc||'')+'" oninput="bnCount()"><i id="bnDescN"></i></div>'+
+    '<div class="pn-err" id="bnErr"></div>'+
+    '<button class="pn-cta" id="bnSave" style="margin-top:8px" onclick="bnSave()">저장하고 올리기</button>'+
+    (d.banner?'<button class="bn-reset" id="bnReset" onclick="bnReset()">자동 연동으로 되돌리기</button>':'<div class="bn-auto">저장 안 하면 오늘 공구로 자동 연동</div>')+
+    '</div>';
+  bnCount(); bnDrag();
+  document.getElementById('planDim').classList.add('on');
+  if(b.img) bnLoad(b.img,false);
+}
+function bnLoad(src,dirty){
+  const im=new Image(); if(!/^data:/.test(src)) im.crossOrigin='anonymous';
+  im.onload=function(){ if(!_bn) return; _bn.img=im; _bn.z=1; _bn.x=0; _bn.y=0; _bn.dirty=!!dirty; const z=document.getElementById('bnZoom'); if(z) z.value=100; const e=document.getElementById('bnEmpty'); if(e) e.style.display='none'; bnDraw(); };
+  im.onerror=function(){ bnErr('사진을 불러오지 못했어요. 사진첩에서 골라 주세요.'); };
+  im.src=src;
+}
+
+function bnDraw(){
+  const cv=document.getElementById('bnCv'); if(!cv||!_bn||!_bn.img) return;
+  const g=cv.getContext('2d'), im=_bn.img, sc=Math.max(800/im.naturalWidth,800/im.naturalHeight)*_bn.z, w=im.naturalWidth*sc, h=im.naturalHeight*sc;
+  const mx=(w-800)/2, my=(h-800)/2; _bn.x=Math.max(-mx,Math.min(mx,_bn.x)); _bn.y=Math.max(-my,Math.min(my,_bn.y));
+  g.fillStyle='#fff'; g.fillRect(0,0,800,800); g.drawImage(im,(800-w)/2+_bn.x,(800-h)/2+_bn.y,w,h);
+}
+function bnZoom(v){ if(!_bn||!_bn.img) return; _bn.z=Math.max(1,Math.min(3,Number(v)/100)); _bn.dirty=true; bnDraw(); }
+function bnDrag(){
+  const ph=document.getElementById('bnPh'); if(!ph) return; let on=false,px=0,py=0;
+  ph.addEventListener('pointerdown',function(e){ if(!_bn||!_bn.img) return; on=true; px=e.clientX; py=e.clientY; try{ ph.setPointerCapture(e.pointerId); }catch(_){} });
+  ph.addEventListener('pointermove',function(e){ if(!on||!_bn) return; const k=800/ph.clientWidth; _bn.x+=(e.clientX-px)*k; _bn.y+=(e.clientY-py)*k; px=e.clientX; py=e.clientY; _bn.dirty=true; bnDraw(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(t){ ph.addEventListener(t,function(){ on=false; }); });
+}
+function bnPick(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return; bnErr('');
+  if(!/^image\//.test(f.type)){ bnErr('사진 파일을 골라 주세요.'); return; }
+  const rd=new FileReader(); rd.onload=function(){ bnLoad(rd.result,true); }; rd.onerror=function(){ bnErr('사진을 읽지 못했어요.'); }; rd.readAsDataURL(f); inp.value='';
+}
+
+async function bnProbe(){
+  if(!_bn||_bn.busy) return; bnErr('');
+  const link=(document.getElementById('bnLink').value||'').trim();
+  if(!/^https?:\/\/.{6,}/i.test(link)){ bnErr('링크는 http 로 시작해야 해요.'); return; }
+  _bn.busy=true; const btn=document.getElementById('bnGet'); btn.disabled=true; btn.textContent='가져오는 중';
+  const d=await bnApi({op:'probe',link:link});
+  _bn.busy=false; btn.disabled=false; btn.textContent='가져오기';
+  if(!document.getElementById('bnName')) return;      
+  if(!d||!d.ok){ bnErr(d&&d.msg==='not_partner'?'이웃셀러로 노출 중일 때 쓸 수 있어요.':d&&d.msg==='bad_link'?'이 링크는 쓸 수 없어요.':'이 링크에서는 못 가져왔어요. 사진첩에서 골라 주세요.'); return; }
+  const cutN=function(t,n){ return [...String(t||'').replace(/\s+/g,' ').trim()].slice(0,n).join(''); };
+  if(d.title) document.getElementById('bnName').value=cutN(d.title,20);
+  if(d.desc) document.getElementById('bnDesc').value=cutN(d.desc,24);
+  bnCount();
+  if(d.image) bnLoad(d.image,true); else bnErr('사진은 못 가져왔어요. 사진첩에서 골라 주세요.');
+}
+async function bnSave(){
+  if(!_bn||_bn.busy) return; bnErr('');
+  const name=(document.getElementById('bnName').value||'').trim(), desc=(document.getElementById('bnDesc').value||'').trim(), link=(document.getElementById('bnLink').value||'').trim();
+  if(!/^https?:\/\/.{6,}/i.test(link)){ bnErr('링크는 http 로 시작해야 해요.'); return; }
+  if(!_bn.img){ bnErr('사진을 넣어 주세요.'); return; }
+  if(!name){ bnErr('상품명을 적어 주세요.'); return; }
+  _bn.busy=true; const btn=document.getElementById('bnSave'); btn.disabled=true;
+  const stop=function(t){ _bn.busy=false; btn.disabled=false; bnErr(t); };
+  let img=_bn.cur;
+  if(_bn.dirty||!img){
+    let data=''; try{ const cv=document.getElementById('bnCv'); data=cv.toDataURL('image/jpeg',.86); if(data.length>900000) data=cv.toDataURL('image/jpeg',.7); }catch(e){ return stop('이 사진은 쓸 수 없어요. 사진첩에서 골라 주세요.'); }
+    const u=await bnApi({op:'upload',data:data.replace(/^data:image\/jpeg;base64,/,'')});
+    if(!u||!u.ok||!u.image) return stop(u&&u.msg==='not_partner'?'이웃셀러로 노출 중일 때 쓸 수 있어요.':u&&u.msg==='too_big'?'사진이 너무 커요. 다른 사진을 골라 주세요.':'사진을 올리지 못했어요. 다시 눌러 주세요.');
+    img=u.image;
+  }
+  const d=await sellerRpc('seller_banner_save',{p_name:name,p_desc:desc,p_link:link,p_img:img});
+  if(!d||!d.ok){ const m=d&&d.msg; return stop(m==='bad_name'?'상품명은 20자까지예요.':m==='bad_desc'?'멘트는 24자까지예요.':m==='bad_link'?'이 링크는 쓸 수 없어요.':m==='not_partner'?'이웃셀러로 노출 중일 때 쓸 수 있어요.':'저장하지 못했어요. 다시 눌러 주세요.'); }
+  _bn=null; planSheetClose(); showToast('배너를 올렸어요');
+}
+ 
+function cfOpen(){
+  document.getElementById('planSheet').innerHTML='<div class="bn-wrap">'+
+    '<div class="pn-grab"></div>'+
+    '<div class="pn-st"><b>맘카페 가입</b><span></span></div>'+
+    '<a class="pn-cta cf-join" href="https://cafe.naver.com/momcal" target="_blank" rel="noopener">맘카페 가입하기</a>'+
+    '<div class="cf-lb">가입한 카페 닉네임</div>'+
+    '<div class="lk-f"><input class="bn-inp" id="cfNick" maxlength="30" autocomplete="off" spellcheck="false" placeholder="카페 닉네임" value="'+planEsc(_cafeNick||'')+'"></div>'+
+    '<div class="pn-err" id="cfErr"></div>'+
+    '<button class="pn-cta" id="cfSave" style="margin-top:8px" onclick="cfSave()">저장</button>'+
+    '</div>';
+  document.getElementById('planDim').classList.add('on');
+}
+async function cfSave(){
+  if(_cfBusy) return;
+  const err=document.getElementById('cfErr'), btn=document.getElementById('cfSave');
+  const v=(document.getElementById('cfNick').value||'').trim(); err.textContent='';
+  if(!v){ err.textContent='카페 닉네임을 적어 주세요.'; return; }
+  _cfBusy=true; btn.disabled=true;
+  const d=await sellerRpc('seller_cafe_save',{p_nick:v});
+  _cfBusy=false; if(!document.getElementById('cfSave')) return; btn.disabled=false;
+  if(!d||!d.ok){ err.textContent=d&&d.msg==='bad_nick'?'닉네임을 확인해 주세요.':d&&d.msg==='unauthorized'?'다시 로그인해 주세요.':'저장하지 못했어요. 다시 눌러 주세요.'; return; }
+  _cafeNick=d.nick||v; planSheetClose(); planRender(); showToast('카페 닉네임을 저장했어요');
+}
+let _lkBusy=false;
+async function lkApi(body){
+  if(_tok==='demo') return new Promise(function(res){ setTimeout(function(){ const h=String(body.insta||'').replace(/^.*instagram\.com\//i,'').replace(/^@+/,'').replace(/[\/?#].*$/,'').toLowerCase(); res(/^[a-z0-9._]{1,30}$/.test(h)?{ok:true,insta:'ttotto_mom',insta_state:h==='ttotto_mom'?'same':'unknown',insta_pending:h==='ttotto_mom'?null:h,bio:body.bio||'',bio_state:body.bio?'ok':'skip',bio_has_insta:!!body.bio}:{ok:false,msg:'bad_insta'}); },400); });
+  try{ const ac=(typeof AbortController!=='undefined')?new AbortController():null, tm=ac?setTimeout(function(){ ac.abort(); },40000):null;
+    const r=await fetch(SB+'/functions/v1/seller-links',{method:'POST',headers:{'Content-Type':'application/json'},signal:ac?ac.signal:undefined,body:JSON.stringify(Object.assign({token:_tok},body))});
+    if(tm) clearTimeout(tm); return await r.json(); }catch(e){ return null; }
+}
+async function lkOpen(){
+  const d=await sellerRpc('seller_links_get');
+  if(!d||!d.ok){ showToast('불러오지 못했어요. 다시 눌러 주세요.'); return; }
+  document.getElementById('planSheet').innerHTML='<div class="bn-wrap">'+
+    '<div class="pn-grab"></div>'+
+    '<div class="pn-st"><b>내 링크</b><span></span></div>'+
+    '<div class="lk-f"><span class="lk-pre">instagram.com/</span><input class="bn-inp lk-ig" id="lkIg" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="아이디" value="'+planEsc(d.insta_pending||d.insta||'')+'"></div>'+
+    '<div class="lk-ok'+(d.insta_pending?' w':'')+'" id="lkIgOk">'+(d.insta_pending?'확인 중':'')+'</div>'+
+    '<div class="lk-f"><input class="bn-inp" id="lkBio" type="url" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="인포크·리틀리 주소" value="'+planEsc(d.bio||'')+'"></div>'+
+    '<div class="lk-ok" id="lkBioOk"></div>'+
+    '<div class="pn-err" id="lkErr"></div>'+
+    '<button class="pn-cta" id="lkSave" style="margin-top:8px" onclick="lkSave()">확인하고 저장</button>'+
+    '</div>';
+  document.getElementById('planDim').classList.add('on');
+}
+async function lkSave(){
+  if(_lkBusy) return;
+  const err=document.getElementById('lkErr'), a=document.getElementById('lkIgOk'), b=document.getElementById('lkBioOk'), btn=document.getElementById('lkSave');
+  err.textContent=''; a.textContent=''; b.textContent=''; a.className='lk-ok'; b.className='lk-ok';
+  const ig=(document.getElementById('lkIg').value||'').trim(), bio=(document.getElementById('lkBio').value||'').trim();
+  if(!ig){ err.textContent='인스타 아이디를 적어 주세요.'; return; }
+  _lkBusy=true; btn.disabled=true; btn.textContent='확인하는 중';
+  const d=await lkApi({insta:ig,bio:bio});
+  _lkBusy=false; if(!document.getElementById('lkSave')) return; btn.disabled=false; btn.textContent='확인하고 저장';
+  if(!d||!d.ok){
+    const m=d&&d.msg;
+    err.textContent=m==='bad_insta'?'인스타 아이디를 확인해 주세요.':m==='insta_taken'?'다른 셀러가 쓰는 아이디예요.':m==='bio_none'?'열리지 않는 주소예요.':m==='bad_bio'?'주소를 확인해 주세요.':m==='unauthorized'?'다시 로그인해 주세요.':'저장하지 못했어요. 다시 눌러 주세요.';
+    return;
+  }
+  if(d.insta_pending){ a.className='lk-ok w'; a.textContent='확인 중 · instagram.com/'+d.insta_pending; }
+  else { a.textContent='연결됨 · instagram.com/'+d.insta; document.getElementById('lkIg').value=d.insta; }
+  if(d.bio){ b.textContent='연결됨'; document.getElementById('lkBio').value=d.bio; }
+  showToast(d.insta_pending?'저장했어요. 인스타 계정은 확인 뒤 반영돼요':'저장했어요');
+}
+ 
+function planPaidKey(){ return 'mc_plan_paid_'+((_seller&&(_seller.seller_insta||_seller.login_insta))||'')+'_'+((_plan&&_plan.end_date)||''); }
+function planKakaoFailed(){ try{ const t=Number(localStorage.getItem('mc_kk_fail')||0); return t && Date.now()-t<86400e3; }catch(e){ return false; } }
+function planKakaoNeed(){
+  document.getElementById('planSheet').innerHTML=
+    '<div class="pn-grab"></div>'+
+    '<div class="pd-t">본인인증 최초 1회만 필요해요</div>'+
+    '<div class="pd-btns"><button class="pn-cta" onclick="try{localStorage.setItem(\'mc_plan_want\',String(_planMonths));}catch(e){}planKakaoStart()">카카오로 인증하기</button></div>';
+  document.getElementById('planDim').classList.add('on');
+}
+function planKakaoGate(){
+  window._kkGate=true;
+  const later=planKakaoFailed()||kkTried();   
+  document.getElementById('planSheet').innerHTML=
+    '<div class="pn-grab"></div>'+
+    '<div class="pd-ic"><i></i></div>'+
+    '<div class="pd-t">결제가 완료되었습니다</div>'+
+    '<div class="pd-s">이웃셀러 '+planEsc(_plan.months||'')+'개월 · '+planEsc(String(_plan.end_date||'').replace(/-/g,'.'))+'까지</div>'+
+    '<div class="pd-btns">'+
+      '<button class="pn-cta" id="kkGateBtn" onclick="planKakaoStart()">카카오로 인증하기</button>'+
+      (later?'<button class="pn-cta s" onclick="window._kkGate=false;planSheetClose()">나중에</button>':'')+
+    '</div>'+
+    '<div style="text-align:center;margin-top:14px"><button type="button" onclick="doLogout()" style="background:none;border:0;color:#8B95A1;font-size:13px;font-family:inherit;text-decoration:underline;padding:8px">로그아웃</button></div>';
+  document.getElementById('planDim').classList.add('on');
+}
+function planPaidCheck(){
+  if(!_plan||_plan.state!=='active'||!_plan.end_date) return;
+  if(!_kakao||_kakao.loading) return;                              
+  if(_kakao.known&&!_kakao.connected){ if(!document.getElementById('planDim').classList.contains('on')) planKakaoGate(); return; }
+  if(window._kkGate){ window._kkGate=false; planSheetClose(); }
+  let seen=false; try{ seen=!!localStorage.getItem(planPaidKey()); }catch(e){}
+  if(seen||document.getElementById('planDim').classList.contains('on')) return;
+  planPaidOpen();
+}
+function planPaidOpen(){
+  try{ localStorage.setItem(planPaidKey(),'1'); }catch(e){}
+  document.getElementById('planSheet').innerHTML=
+    '<div class="pn-grab"></div>'+
+    '<div class="pd-ic"><i></i></div>'+
+    '<div class="pd-t">결제가 완료되었습니다</div>'+
+    '<div class="pd-s">이웃셀러 '+planEsc(_plan.months||'')+'개월 · '+planEsc(String(_plan.end_date||'').replace(/-/g,'.'))+'까지</div>'+
+    '<div class="pd-box">'+
+      '<div class="pd-r"><div class="k">배너</div><div class="v">따로 꾸미지 않으면 등록한 공구 일정의 판매 링크로 자동 연결돼요</div></div>'+
+      '<div class="pd-r warn"><div class="k">판매 링크</div><div class="v">일정마다 <b>꼭 넣어 주세요</b><br>없으면 배너가 자동으로 안 걸려요</div></div>'+
+    '</div>'+
+    '<div class="pd-btns">'+
+      '<button class="pn-cta" onclick="planSheetClose();setTimeout(openAddModal,250)">공구 일정 등록</button>'+
+      '<button class="pn-cta s" onclick="planSheetClose();setTimeout(bnOpen,250)">배너 직접 꾸미기</button>'+
+    '</div>';
+  document.getElementById('planDim').classList.add('on');
+}
+
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&_plan&&_plan.state==='pending'&&_tok) planLoad(); });
+async function bnReset(){
+  if(!_bn||_bn.busy) return; if(!confirm('직접 꾸민 배너를 지우고 자동 연동으로 바꿀까요?')) return; _bn.busy=true; const btn=document.getElementById('bnReset'); if(btn) btn.disabled=true;
+  const d=await sellerRpc('seller_banner_reset');
+  if(_bn) _bn.busy=false; if(btn) btn.disabled=false;
+  if(!d||!d.ok){ bnErr(d&&d.msg==='not_partner'?'이웃셀러로 노출 중일 때 쓸 수 있어요.':'바꾸지 못했어요. 다시 눌러 주세요.'); return; }
+  _bn=null; planSheetClose(); showToast('30분 안에 오늘 공구로 바뀌어요');
+}
+async function planClaim(){
+  if(_planBusy) return;
+  const err=document.getElementById('planErr'); err.textContent='';
+  const card=planCard(); if(card) _planKind='none';
+  const no=card?'':(document.getElementById('planNo').value||'').replace(/[^0-9]/g,'');
+  if(_planKind==='income'&&(no.length<10||no.length>11)){ err.textContent='휴대폰 번호를 확인해 주세요.'; return; }
+  if(_planKind==='expense'&&no.length!==10){ err.textContent='사업자번호 10자리를 확인해 주세요.'; return; }
+  _planBusy=true; const btn=document.getElementById('planClaimBtn'); btn.disabled=true;
+  const d=await sellerRpc('seller_plan_claim',{p_receipt_kind:_planKind,p_receipt_no:_planKind==='none'?null:no});
+  _planBusy=false; btn.disabled=false;
+  if(!d||!d.ok){ err.textContent=d&&d.msg==='no_pending'?'신청이 끝났어요. 다시 신청해 주세요.':'보내지 못했어요. 다시 눌러 주세요.'; if(d&&d.msg==='no_pending'){ await planLoad(); } return; }
+  planSheetClose(); showToast(card?'결제 확인을 기다리고 있어요':'입금 확인을 기다리고 있어요');
+  await planLoad();
+}
+
+ 
+(function(){
+  function capApp(){ try{ return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; }catch(e){ return null; } }
+  function onBack(){
+    
+    if(document.querySelector('.mb.on, #planDim.on')){ history.back(); return; }
+    
+    var ours=false; try{ ours=!!document.referrer && /(^|\.)momcalendar\.com$/.test(new URL(document.referrer).hostname) && !/kktest\.html/.test(document.referrer); }catch(e){}
+    if(ours && history.length>1){ history.back(); return; }
+    location.href='https://momcalendar.com/';
+  }
+  window._sellerBack=onBack;
+  function bind(){ const A=capApp(); if(!A||!A.addListener) return false; try{ window._sellerBackH=A.addListener('backButton',onBack); }catch(e){ return false; } return true; }
+  if(!bind()) window.addEventListener('load',bind);
+})();
+
+async function onLogin(){
+  document.getElementById('pbName').textContent=_seller.seller_influencer||_seller.login_insta;
+  document.getElementById('pbInsta').textContent='@'+(_seller.seller_insta||_seller.login_insta);
+  showMy();
+  await loadData();
+  if(!_seller) return;   
+  planKakaoResult();
+  kkLoad();     
+  planLoad();   
+}
+
+function doLogout(){
+  if(_tok){ sellerRpc('seller_logout').catch(()=>{}); }   
+  _seller=null;_tok=null;_data=[];
+  try{ localStorage.removeItem('mc_seller_tok'); }catch(e){}
+  _plan=null;_planOpen=false;_cafeNick=null;_kakao=null; window._kkGate=false; window._kkEntry=false; try{ localStorage.removeItem('mc_kk_try'); localStorage.removeItem('mc_kk_fail'); }catch(e){} { const dm=document.getElementById('planDim'); if(dm) dm.classList.remove('on'); } { const pb=document.getElementById('planBox'); if(pb){ pb.style.display='none'; pb.innerHTML=''; } }
+  document.getElementById('myView').style.display='none';
+  document.getElementById('logoutBtn').style.display='none';
+  
+  let saved='';try{saved=localStorage.getItem('mc_seller_id')||'';}catch(e){}
+  document.getElementById('liInsta').value=saved;
+  document.getElementById('liPw').value='';
+  showLogin();
+}
+
+
+async function loadData(){
+  
+  
+  const hp=_tok ? fetch(SB+'/rest/v1/rpc/seller_hold_ids',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_token:_tok})}).then(r=>r.ok?r.json():null).catch(()=>null) : Promise.resolve(null);
+  const rows=await sellerRpc('seller_list_gonggu');
+  _data=Array.isArray(rows)?rows:[];
+  const mine=_data;
+  const applyHeld=hd=>{ if(!Array.isArray(hd)||!hd.length) return false; const hs=new Set(hd.map(Number)); let ch=false; mine.forEach(x=>{ if(!x.approved&&!x._held&&hs.has(Number(x.id))){ x._held=true; ch=true; } }); return ch; };
+  if(_data.some(x=>!x.approved)){
+    const hd=await Promise.race([hp, new Promise(r=>setTimeout(()=>r(undefined),2500))]);
+    if(hd===undefined) hp.then(h=>{ if(_data===mine && applyHeld(h)){ updateStats(); renderList(); buildCal(); } });
+    else applyHeld(hd);
+  }
+  updateStats();
+  renderList();
+  buildCal();
+}
+
+function updateStats(){
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  document.getElementById('stAll').textContent=_data.length;
+  document.getElementById('stAct').textContent=_data.filter(x=>x.approved&&(!x.end_date||x.end_date>=today)).length;
+  document.getElementById('stPen').textContent=_data.filter(x=>!x.approved&&!x._held&&!(x.end_date&&x.end_date<today)).length;   
+  document.getElementById('stDone').textContent=_data.filter(x=>x._held||(x.end_date&&x.end_date<today)).length;
+}
+
+
+function switchView(v,btn){
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('listSec').style.display=v==='list'?'block':'none';
+  document.getElementById('calSec').style.display=v==='cal'?'block':'none';
+  if(v==='cal'){ try{ buildCal(); }catch(_){} }   
+}
+
+
+let _listFilter='active'; 
+function setListFilter(f,btn){
+  _listFilter=f;
+  document.querySelectorAll('#listSeg button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderList();
+}
+function renderList(){
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const el=document.getElementById('gList');
+  const isDone=g=> !!(g._held || (g.end_date && g.end_date<today));   
+  const rows=_data.filter(g=> _listFilter==='done' ? isDone(g) : !isDone(g));
+  if(!rows.length){
+    el.innerHTML=_listFilter==='done'
+      ? '<div class="empty">📭 마감된 공구가 없어요</div>'
+      : '<div class="empty">📭 예정된 공구가 없어요<br>공구 추가 버튼을 눌러보세요!</div>';
+    return;
+  }
+  
+  const sorted=[...rows].sort((a,b)=> _listFilter==='done'
+    ? ((b.open_date||'').localeCompare(a.open_date||'')||b.id-a.id)
+    : ((a.open_date||'').localeCompare(b.open_date||'')||a.id-b.id));
+  el.innerHTML=sorted.map(g=>{
+    const exp=g.end_date&&g.end_date<today;
+    const held=!!g._held;
+    const pen=!g.approved&&!held&&!exp;   
+    const label=held?'내림':pen?'승인대기':exp?'마감':'진행중';
+    const cls=held?'tag-exp':pen?'tag-pen':exp?'tag-exp':'tag-app';
+    return `<div class="gc">
+      <div class="tags">
+        <span class="tag ${cls}">${label}</span>
+        ${g.major?`<span class="tag tag-cat">${g.major}</span>`:''}
+        ${g.minor?`<span style="font-size:10px;color:var(--t3)">${g.minor}</span>`:''}
+      </div>
+      <div class="gname">${g.name}</div>
+      <div class="gdate">📅 ${g.open_date}${g.end_date?' ~ '+g.end_date:''}</div>
+      ${pen&&!exp?`<button class="btn-ok" onclick="confirmG(${g.id},this)">✅ 이 일정 맞아요, 올려주세요</button>`:''}
+      <div class="acts">
+        <button class="btn-ed" onclick="openEdit(${g.id})">✏️ 수정</button>
+        <button class="btn-dl" onclick="delG(${g.id})">삭제</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+
+
+let _colorMode='random';
+let _autoColorMap={};
+function buildAutoColors(){
+  
+  _autoColorMap={};
+  const sorted=[..._data].sort((a,b)=>(a.open_date||'').localeCompare(b.open_date||'')||a.id-b.id);
+  let i=0;
+  sorted.forEach(g=>{ _autoColorMap[g.id]=AUTO_ORDER[i%AUTO_ORDER.length]; i++; });
+}
+
+function hexToRgb(h){
+  h=String(h).replace('#','');
+  if(h.length===3) h=h.split('').map(c=>c+c).join('');
+  if(h.length!==6) return null;
+  return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+}
+function rgbToHue([r,g,b]){
+  r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  if(d===0) return -1; 
+  let h; if(mx===r)h=((g-b)/d)%6; else if(mx===g)h=(b-r)/d+2; else h=(r-g)/d+4;
+  h*=60; if(h<0)h+=360; return h;
+}
+const _palHue=PALETTE.map(p=>({p,hue:rgbToHue(hexToRgb(p.bar))}));
+function nearestPalette(hex){
+  const rgb=hexToRgb(hex); if(!rgb) return null;
+  const hue=rgbToHue(rgb); if(hue<0) return PALETTE[0];
+  let best=_palHue[0].p, bd=999;
+  for(const x of _palHue){ let dd=Math.abs(x.hue-hue); if(dd>180)dd=360-dd; if(dd<bd){bd=dd;best=x.p;} }
+  return best;
+}
+
+function resolveColor(g){
+  const cn=g.color||_autoColorMap[g.id];
+  const p=paletteByName(cn);
+  if(p) return p; 
+  
+  if(typeof cn==='string'&&/^#?[0-9a-fA-F]{3,6}$/.test(cn)){
+    const snap=nearestPalette(cn); if(snap) return snap;
+  }
+  return paletteByName(AUTO_ORDER[0])||PALETTE[0];
+}
+function barStyle(g){
+  const p=resolveColor(g);
+  return `background:${p.bar};color:${p.txt};`;
+}
+function barLead(g){
+  return resolveColor(g).lead;
+}
+
+function effEnd(g){
+  if(g.end_date) return g.end_date;
+  return addDays(g.open_date,3);
+}
+function buildCal(){
+  buildAutoColors();
+  const y=_calYear, m=_calMonth;
+  document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
+  const grid=document.getElementById('calGrid');
+  const days=['일','월','화','수','목','금','토'];
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+
+  const first=new Date(y,m,1).getDay();
+  const last=new Date(y,m+1,0).getDate();
+  let cells=[];
+  for(let i=first-1;i>=0;i--){ cells.push({date:new Date(y,m,-i),cur:false}); }
+  for(let d=1;d<=last;d++){ cells.push({date:new Date(y,m,d),cur:true}); }
+  let nextd=1;
+  while(cells.length%7!==0){   
+    cells.push({date:new Date(y,m+1,nextd++),cur:false});
+  }
+  const ds=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+
+  
+  let html=`<div class="cal-row cal-dh-row">`+days.map((d,i)=>`<div class="cal-dh"${i===0?' style="color:#E25555"':i===6?' style="color:#4A77C9"':''}>${d}</div>`).join('')+`</div>`;
+
+  
+  const MAX_BARS=3; 
+  for(let w=0; w<cells.length/7; w++){
+    const week=cells.slice(w*7,w*7+7);
+    const weekStart=ds(week[0].date), weekEnd=ds(week[6].date);
+
+    
+    let numRow=`<div class="cal-row cal-num-row">`;
+    week.forEach((c,i)=>{
+      const dateStr=ds(c.date);
+      const isToday=dateStr===today;
+      const holiday=HOLIDAYS[dateStr];
+      let nc='';
+      if(holiday||i===0) nc='color:#E25555'; else if(i===6) nc='color:#4A77C9';
+      if(!c.cur) nc+=';opacity:.35';
+      numRow+=`<div class="cal-cell-num">
+        <div class="cn${isToday?' today':''}" style="${nc}">${c.date.getDate()}</div>
+        ${holiday?`<div class="cal-holi">${holiday}</div>`:''}
+      </div>`;
+    });
+    numRow+=`</div>`;
+
+    
+    const segs=[]; // {start:0~6, end:0~6, g}
+    _data.forEach(g=>{
+      if(!g.open_date||g._held) return;   
+      const o=g.open_date, e=effEnd(g);
+      if(e<weekStart || o>weekEnd) return; 
+      
+      let si=week.findIndex(c=>ds(c.date)>=o);
+      if(si<0) si=0;
+      
+      if(o<weekStart) si=0;
+      let ei=6;
+      for(let i=6;i>=0;i--){ if(ds(week[i].date)<=e){ ei=i; break; } }
+      if(e>weekEnd) ei=6;
+      const isStart=(o>=weekStart&&o<=weekEnd); 
+      segs.push({si,ei,g,isStart});
+    });
+    
+    const lanes=[]; 
+    segs.sort((a,b)=>a.si-b.si||a.ei-b.ei);
+    segs.forEach(seg=>{
+      let placed=false;
+      for(let L=0;L<lanes.length;L++){
+        if(lanes[L].every(o=>seg.si>o.ei||seg.ei<o.si)){
+          lanes[L].push(seg); seg.lane=L; placed=true; break;
+        }
+      }
+      if(!placed){ seg.lane=lanes.length; lanes.push([seg]); }
+    });
+    const laneCount=Math.min(lanes.length,MAX_BARS);
+
+    
+    let barRows='';
+    for(let L=0;L<laneCount;L++){
+      let row=`<div class="cal-bar-row">`;
+      const inLane=segs.filter(s=>s.lane===L).sort((a,b)=>a.si-b.si);
+      let cursor=0;
+      inLane.forEach(s=>{
+        if(s.si>cursor) row+=`<div class="cal-bar-gap" style="grid-column:${cursor+1}/${s.si+1}"></div>`;
+        const showName=(s.isStart)|| (s.si===0); 
+        const lead='';   
+        row+=`<div class="cal-bar${s.isStart?' cal-bar-start':''}" style="grid-column:${s.si+1}/${s.ei+2};${barStyle(s.g)}${lead}">${showName?`<span class="cb-t" data-n="${String(s.g.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"></span>`:'&nbsp;'}</div>`;
+        cursor=s.ei+1;
+      });
+      row+=`</div>`;
+      barRows+=row;
+    }
+    
+    let overflow='';
+    if(lanes.length>MAX_BARS){
+      overflow=`<div class="cal-more-row">`;
+      for(let i=0;i<7;i++){
+        const cnt=segs.filter(s=>s.lane>=MAX_BARS&&s.si<=i&&s.ei>=i).length;
+        overflow+=`<div class="cal-more">${cnt?'+'+cnt:''}</div>`;
+      }
+      overflow+=`</div>`;
+    }
+
+    html+=`<div class="cal-week${w===0?' cal-week-first':''}">${numRow}${barRows}${overflow}</div>`;
+  }
+  grid.innerHTML=html;
+  
+  { const ws=[...grid.querySelectorAll('.cal-week')]; ws.forEach(w=>{ w.style.minHeight=''; }); const mh=Math.max(74, ...ws.map(w=>Math.ceil(w.getBoundingClientRect().height))); ws.forEach(w=>{ w.style.minHeight=mh+'px'; }); }
+  _calFitBars(grid);
+}
+
+
+function _calFitBars(grid){
+  grid=grid||document.getElementById('calGrid'); if(!grid) return;
+  grid.querySelectorAll('.cal-bar .cb-t').forEach(function(t){
+    var full=t.getAttribute('data-n')||''; t.textContent=full; t.style.visibility='';
+    var room=t.parentNode.clientWidth-12; if(room<=0) return;
+    if(t.scrollWidth<=room) return;
+    var w=full.split(/\s+/), k=w.length-1;
+    for(; k>=1; k--){ t.textContent=w.slice(0,k).join(' ')+'…'; if(t.scrollWidth<=room) return; }
+    var c=Array.from(w[0]); for(var j=c.length-1;j>=2;j--){ t.textContent=c.slice(0,j).join('')+'…'; if(t.scrollWidth<=room) return; }
+    t.style.visibility='hidden';   
+  });
+}
+(function(){ var tm=0; window.addEventListener('resize', function(){ clearTimeout(tm); tm=setTimeout(function(){ try{ _calFitBars(); }catch(_){} },150); }); })();
+
+
+async function saveCalImage(){
+  showToast('이미지 생성 중...');
+  const target=document.getElementById('calCapture');
+  try{
+    const canvas=await html2canvas(target,{backgroundColor:'#ffffff',scale:2,useCORS:true});
+    const link=document.createElement('a');
+    const name=(_seller.seller_influencer||_seller.login_insta);
+    link.download=`맘캘린더_${name}_${_calYear}년${_calMonth+1}월.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    showToast('✅ 이미지로 저장됐어요!');
+  }catch(e){showToast('이미지 저장 실패. 다시 시도해주세요.');}
+}
+function moveCal(d){
+  _calMonth+=d;
+  if(_calMonth<0){_calMonth=11;_calYear--;}
+  if(_calMonth>11){_calMonth=0;_calYear++;}
+  buildCal();
+}
+
+
+function fillMajor(selId){
+  const s=document.getElementById(selId);
+  s.innerHTML=Object.keys(CATS).map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+function syncMinor(majId,minId){
+  const maj=document.getElementById(majId).value;
+  document.getElementById(minId).innerHTML=(CATS[maj]||[]).map(m=>`<option value="${m}">${m}</option>`).join('');
+}
+function syncEM(){syncMinor('eMajor','eMinor');}
+
+
+function parseDate(str,year){
+  if(!str)return null;
+  str=str.trim().replace(/[日]/g,'');
+  
+  const m=str.match(/^(\d{1,2})\s*[\/\.\-월]\s*(\d{1,2})\s*일?$/);
+  if(!m)return null;
+  const mo=parseInt(m[1]), da=parseInt(m[2]);
+  if(mo<1||mo>12||da<1||da>31) return null;
+  let y=year;
+  
+  
+  const cand=new Date(y,mo-1,da);
+  if(cand.getMonth()!==mo-1) return null;          
+  if(Date.now()-cand.getTime()>60*86400000) y=year+1;
+  return `${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`;
+}
+function addDays(dateStr,n){
+  const d=new Date(dateStr);d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+
+function capEnd(op,en){
+  if(!op) return en;
+  if(!en) return addDays(op,3);                       
+  if(en<op) return addDays(op,3);                      
+  const diff=(new Date(en)-new Date(op))/86400000;
+  if(diff>6) return addDays(op,6);                     
+  return en;
+}
+
+
+function guessCat(name){ return{major:'미분류',minor:'미분류'}; }   
+
+async function learnedCats(names){
+  try{
+    const insta=((_seller&&(_seller.seller_insta||_seller.login_insta))||'').replace('@','');
+    const r=await fetch(`${SB}/rest/v1/rpc/gonggu_cat_guess_many`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_insta:insta,p_names:names})});
+    if(!r.ok) return {};
+    const m={}; (await r.json()).forEach(x=>{ if(x&&x.major&&x.major!=='미분류'&&CATS[x.major]) m[x.name]={major:x.major,minor:x.minor||''}; });
+    return m;
+  }catch(e){ return {}; }
+}
+async function smartCat(name){ const m=await learnedCats([name]); return m[name]||guessCat(name); }
+async function parseText(){
+  const text=document.getElementById('parseText').value.trim();
+  if(!text){showToast('텍스트를 입력해주세요!');return;}
+  const year=new Date().getFullYear();
+  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l);
+  const rows=[];
+  
+  const DT='\\d{1,2}\\s*[\\/\\.월]\\s*\\d{1,2}\\s*일?';
+  const DT_END='\\d{1,2}(?:\\s*[\\/\\.월]\\s*\\d{1,2})?\\s*일?'; 
+  const SEP='[~～\\-–—]'; 
+  
+  const reRange=new RegExp('^('+DT+')\\s*'+SEP+'\\s*('+DT_END+')\\s*(.+)$');
+  const reSingle=new RegExp('^('+DT+')\\s*(.+)$');
+  for(const line of lines){
+    const range=line.match(reRange);
+    if(range){
+      const open=parseDate(range[1],year);
+      let endStr=range[2].trim().replace(/[日]/g,'');
+      
+      if(!/[\/\.월]/.test(endStr)&&open) endStr=(parseInt(open.slice(5,7)))+'/'+endStr.replace(/일/g,'');
+      let end=parseDate(endStr,year);
+      
+      if(open&&end&&end<open&&parseInt(end.slice(5,7))<parseInt(open.slice(5,7))) end=(parseInt(end.slice(0,4))+1)+end.slice(4);
+      const name=range[3].trim().replace(/^[~～\-–—\s]+/,'').trim();
+      const cat=guessCat(name);
+      if(open&&name) rows.push({name,major:cat.major,minor:cat.minor,open_date:open,end_date:capEnd(open,end)});
+      continue;
+    }
+    const single=line.match(reSingle);
+    if(single){
+      const open=parseDate(single[1],year);
+      const name=single[2].trim().replace(/^[~～\-–—\s]+/,'').trim();
+      const cat=guessCat(name);
+      if(open&&name) rows.push({name,major:cat.major,minor:cat.minor,open_date:open,end_date:addDays(open,3)});
+    }
+  }
+  if(!rows.length){showToast('파싱된 항목이 없어요. 형식을 확인해주세요.');return;}
+  const lm=await learnedCats(rows.map(r=>r.name));
+  rows.forEach(r=>{ const l=lm[r.name]; if(l){ r.major=l.major; r.minor=l.minor; } r.auto_major=r.major; r.auto_minor=r.minor; });
+  document.getElementById('regRows').innerHTML='';
+  rows.forEach(r=>addRow(r));
+  document.getElementById('parseText').value='';
+  showToast(`✨ ${rows.length}건 자동 분석 완료! 확인 후 등록하세요.`);
+}
+
+
+let _rowSeq=0;
+function addRow(preset={}){
+  const id='row_'+(++_rowSeq);
+  const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const defMaj=Object.keys(CATS)[0];
+  
+  const idx=document.querySelectorAll('#regRows .rrow').length;
+  const defColor=preset.color||AUTO_ORDER[idx%AUTO_ORDER.length];
+  const majOpts=Object.keys(CATS).map(c=>`<option value="${c}"${c===(preset.major||defMaj)?' selected':''}>${c}</option>`).join('');
+  const minOpts=(CATS[preset.major||defMaj]||[]).map(m=>`<option value="${m}"${m===(preset.minor||'')?' selected':''}>${m}</option>`).join('');
+  const colorDots=PALETTE.map((p,i)=>`<button type="button" class="rcolor-dot" data-color="${p.name}" onclick="pickRowColor(this)" style="width:24px;height:24px;border-radius:50%;background:${p.bar};border:2px solid ${defColor===p.name?'#602090':'transparent'};cursor:pointer"></button>`).join('');
+  const div=document.createElement('div');
+  div.className='rrow';div.id=id;
+  div.dataset.color=defColor;
+  if(preset.auto_major){ div.dataset.autoMaj=preset.auto_major; div.dataset.autoMin=preset.auto_minor||''; }
+  div.innerHTML=`
+    <button class="rdel" onclick="document.getElementById('${id}').remove()">✕</button>
+    <input class="ri rn" type="text" placeholder="제품명 *" value="${preset.name||''}" onchange="rowAutoCat(this)">
+    <div class="rg">
+      <select class="rmaj" onchange="this.closest('.rrow').dataset.touched='1';rowSyncMin(this)">${majOpts}</select>
+      <select class="rmin" onchange="this.closest('.rrow').dataset.touched='1'">${minOpts}</select>
+    </div>
+    <div class="rd">
+      <div><div style="font-size:10px;color:var(--t3);margin-bottom:2px">오픈일</div><input type="date" class="rop" value="${preset.open_date||today}"></div>
+      <div><div style="font-size:10px;color:var(--t3);margin-bottom:2px">마감일 (비우면 4일·최대 7일)</div><input type="date" class="ren" value="${preset.end_date||''}"></div>
+    </div>
+    <input class="ri rpay" type="url" placeholder="결제링크 (선택 · 입력 시 카드 클릭이 인스타 대신 이 링크로 연결)" value="${preset.pay_link||''}">
+    <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
+      <span style="font-size:11px;color:var(--t3);font-weight:600">색상</span>
+      ${colorDots}
+    </div>`;
+  document.getElementById('regRows').appendChild(div);
+}
+function pickRowColor(btn){
+  const row=btn.closest('.rrow');
+  row.dataset.color=btn.dataset.color;
+  row.querySelectorAll('.rcolor-dot').forEach(d=>d.style.border='2px solid transparent');
+  btn.style.border='2px solid #602090';
+}
+async function rowAutoCat(inp){
+  const row=inp.closest('.rrow'); const name=inp.value.trim();
+  if(!name||row.dataset.touched==='1') return;          
+  const c=await smartCat(name); if(!c||!CATS[c.major]) return;
+  if(row.dataset.touched==='1') return;
+  const maj=row.querySelector('.rmaj'); maj.value=c.major; rowSyncMin(maj);
+  if(c.minor) row.querySelector('.rmin').value=c.minor;
+  row.dataset.autoMaj=c.major; row.dataset.autoMin=c.minor||'';
+}
+function rowSyncMin(sel){
+  const row=sel.closest('.rrow');
+  const maj=sel.value;
+  row.querySelector('.rmin').innerHTML=(CATS[maj]||[]).map(m=>`<option value="${m}">${m}</option>`).join('');
+}
+
+
+async function saveAll(){
+  
+  const rows=[...document.querySelectorAll('#regRows .rrow')].map(r=>{
+    const op=r.querySelector('.rop').value;
+    let en=r.querySelector('.ren').value||null;
+    if(op) en=capEnd(op,en); 
+    const obj={
+      name:r.querySelector('.rn').value.trim(),
+      major:r.querySelector('.rmaj').value,
+      minor:r.querySelector('.rmin').value,
+      open_date:op,
+      end_date:en,
+      color:r.dataset.color||null
+    };
+    const pl=r.querySelector('.rpay')?r.querySelector('.rpay').value.trim():'';
+    if(pl) obj.pay_link=pl;
+    if(r.dataset.autoMaj){ obj.auto_major=r.dataset.autoMaj; obj.auto_minor=r.dataset.autoMin||''; }   
+    return obj;
+  }).filter(x=>x.name&&x.open_date);
+  if(!rows.length){showToast('제품명을 입력한 항목이 없어요!');return;}
+  try{
+    const d=await sellerRpc('seller_add_gonggu',{p_rows:rows});
+    if(!d||!d.ok)throw 0;
+    closeAddModal();
+    
+    if (d.skipped > 0) showToast(`✅ ${d.count}건 등록 · ⚠️ ${d.msg}`, 7000);
+    else showToast(`✅ ${d.count}건 등록! 방장 승인 후 노출돼요`);
+    await loadData();
+  }catch(e){showToast('등록 실패. 다시 시도해주세요.');}
+}
+
+
+function openEdit(id){
+  const g=_data.find(x=>x.id===id);if(!g)return;
+  _editId=id;
+  _editColor=g.color||PALETTE[0].name;
+  document.getElementById('eName').value=g.name||'';
+  document.getElementById('eOpen').value=g.open_date||'';
+  document.getElementById('eEnd').value=g.end_date||'';
+  document.getElementById('ePay').value=g.pay_link||'';
+  fillMajor('eMajor');
+  const eMj=document.getElementById('eMajor');
+  if(g.major&&![...eMj.options].some(o=>o.value===g.major)) eMj.add(new Option(g.major,g.major));
+  if(g.major)eMj.value=g.major;
+  syncEM();
+  const eMn=document.getElementById('eMinor');
+  if(g.minor&&![...eMn.options].some(o=>o.value===g.minor)) eMn.add(new Option(g.minor,g.minor));   
+  if(g.minor)eMn.value=g.minor;
+  renderEColors();
+  document.getElementById('editModal').classList.add('on');
+}
+let _editColor=PALETTE[0].name;
+function renderEColors(){
+  document.getElementById('eColors').innerHTML=PALETTE.map(p=>
+    `<button type="button" onclick="_editColor='${p.name}';renderEColors()" style="width:28px;height:28px;border-radius:50%;background:${p.bar};border:2px solid ${_editColor===p.name?'#602090':'transparent'};cursor:pointer"></button>`
+  ).join('');
+}
+async function doEdit(){
+  const name=document.getElementById('eName').value.trim();
+  const open_date=document.getElementById('eOpen').value;
+  const end_date=capEnd(open_date, document.getElementById('eEnd').value||null);
+  const major=document.getElementById('eMajor').value;
+  const minor=document.getElementById('eMinor').value;
+  if(!name||!open_date){showToast('필수 항목을 입력해주세요!');return;}
+  try{
+    const body={name,major,minor,open_date,end_date,color:_editColor};
+    body.pay_link=document.getElementById('ePay').value.trim();
+    const d=await sellerRpc('seller_update_gonggu',{p_id:_editId,p_body:body});
+    if(!d||!d.ok)throw 0;
+    closeEditModal();
+    showToast('✅ 수정됐어요! 방장 승인 후 반영돼요');
+    await loadData();
+  }catch(e){showToast('수정 실패.');}
+}
+
+
+
+async function confirmG(id,btn){
+  if(btn){ if(btn.disabled) return; btn.disabled=true; }
+  const d=await sellerRpc('seller_confirm_gonggu',{p_id:id});
+  if(!d){ if(btn) btn.disabled=false; showToast('올리지 못했어요. 다시 눌러 주세요.'); return; }
+  if(d.ok&&d.approved) showToast('✅ 올렸어요! 사이트에 바로 보여요');
+  else if(d.msg==='ended') showToast('이미 끝난 일정이에요');
+  else showToast('방장이 확인한 뒤 올려드릴게요');
+  await loadData();
+}
+async function delG(id){
+  if(!confirm('이 공구를 삭제할까요?'))return;
+  try{
+    const d=await sellerRpc('seller_delete_gonggu',{p_id:id});
+    if(!d||!d.ok)throw 0;
+    showToast('삭제됐어요 🗑️');
+    await loadData();
+  }catch(e){showToast('삭제 실패.');}
+}
+
+
+function openAddModal(){
+  document.getElementById('regRows').innerHTML='';
+  document.getElementById('parseText').value='';
+  addRow();
+  document.getElementById('addModal').classList.add('on');
+}
+function closeAddModal(){document.getElementById('addModal').classList.remove('on');}
+function closeEditModal(){document.getElementById('editModal').classList.remove('on');_editId=null;}
+document.getElementById('addModal').addEventListener('click',function(e){if(e.target===this)closeAddModal();});
+document.getElementById('editModal').addEventListener('click',function(e){if(e.target===this)closeEditModal();});
+
+
+function showToast(msg, ms){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||2800);
+}
+
+
+function openPwModal(){
+  ['pwOld','pwNew','pwNew2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pwErr').textContent='';
+  document.getElementById('pwModal').classList.add('on');
+}
+function closePwModal(){document.getElementById('pwModal').classList.remove('on');}
+async function doChangePw(){
+  const oldPw=document.getElementById('pwOld').value;
+  const newPw=document.getElementById('pwNew').value;
+  const newPw2=document.getElementById('pwNew2').value;
+  const err=document.getElementById('pwErr');
+  err.textContent='';
+  if(!oldPw||!newPw){err.textContent='모든 항목을 입력해주세요.';return;}
+  if(newPw.length<6){err.textContent='새 비밀번호는 6자 이상이어야 해요.';return;}
+  if(newPw!==newPw2){err.textContent='새 비밀번호가 일치하지 않아요.';return;}
+  const insta=(_seller.login_insta||_seller.seller_insta||'').replace('@','');
+  try{
+    const _ts=await mcTsHeader('tsPw');
+    const r=await fetch(`${SB}/rest/v1/rpc/seller_change_pw`,{
+      method:'POST',
+      headers:{...H,'Content-Type':'application/json',..._ts},
+      body:JSON.stringify({p_insta:insta,p_old:oldPw,p_new:newPw})
+    });
+    const d=await r.json();
+    mcTsReset('tsPw'); if(mcTsDenied(r,d)){err.textContent=MC_TS_MSG;return;}
+    if(!r.ok){err.textContent='변경 실패. 다시 시도해주세요.';return;}
+    if(!d.ok){
+      err.textContent=d.msg==='wrongpw'?'현재 비밀번호가 틀렸어요.':(d.msg==='notfound'?'계정을 찾을 수 없어요.':'변경 실패.');
+      return;
+    }
+    closePwModal();
+    showToast('✅ 비밀번호가 변경됐어요!');
+  }catch(e){err.textContent='오류: '+e.message;}
+}
+document.getElementById('pwModal').addEventListener('click',function(e){if(e.target===this)closePwModal();});
+
+
+function initSavedId(){
+  let saved='';
+  try{saved=localStorage.getItem('mc_seller_id')||'';}catch(e){}
+  
+  let tok0=''; try{ tok0=localStorage.getItem('mc_seller_tok')||''; }catch(e){}
+  if(tok0 && !/[?&]demo=/.test(location.search) && !window._sellerAutoTried){
+    window._sellerAutoTried=true;
+    fetch(SB+'/rest/v1/rpc/seller_me',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_token:tok0})})
+      .then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })
+      .then(function(d){
+        if(_seller) return;   
+        if(d&&d.ok){ _seller={seller_influencer:d.seller_influencer,seller_insta:d.seller_insta,login_insta:d.login_insta}; _tok=tok0; onLogin(); return; }
+        
+        if(d&&d.msg==='unauthorized'){ try{ localStorage.removeItem('mc_seller_tok'); }catch(e){} }
+        initSavedId();
+      });
+    return;
+  }
+  
+  if((location.hash||'').toLowerCase()==='#login' || /(^|[?&])login(=1|=true)?(&|$)/i.test(location.search||'')){
+    showLogin();
+    const li0=document.getElementById('liInsta');
+    if(li0 && saved) li0.value=saved;
+    setTimeout(()=>{ const f=(li0 && li0.value)?document.getElementById('liPw'):li0; if(f) f.focus(); },100);
+    return;
+  }
+  if((location.hash||'').toLowerCase()==='#signup'){
+    showSignup();   
+    return;
+  }
+  if(saved){
+    
+    showLogin();
+    const li=document.getElementById('liInsta');
+    if(li) li.value=saved;
+    const lp=document.getElementById('liPw');
+    if(lp) setTimeout(()=>lp.focus(),100);
+  }
+}
+initSavedId();
+</script>
+<script>
+ 
+(function mcBackClose(){
+  if(!window.history||!history.pushState) return;
+  var pushed=0, skip=0, byBack=false;
+  function opened(){ return [].slice.call(document.querySelectorAll('.mb.on, #planDim.on')); }
+  function closeEl(el){
+    try{
+      if(el.id==='addModal'&&typeof closeAddModal==='function') return closeAddModal();
+      if(el.id==='editModal'&&typeof closeEditModal==='function') return closeEditModal();
+      if(el.id==='pwModal'&&typeof closePwModal==='function') return closePwModal();
+      if(el.id==='planDim'&&typeof planSheetClose==='function') return planSheetClose();
+    }catch(e){}
+    el.classList.remove('on');
+  }
+  function sync(){
+    var n=opened().length;
+    if(n>pushed){ while(pushed<n){ try{ history.pushState({mcSheet:pushed+1},''); }catch(e){} pushed++; } }
+    else if(n<pushed){
+      var d=pushed-n; pushed=n;
+      if(byBack){ byBack=false; return; }          
+      skip+=d; try{ history.go(-d); }catch(e){ skip-=d; }   
+    }
+  }
+  window.addEventListener('popstate',function(){
+    if(skip>0){ skip--; return; }
+    var o=opened(); if(!o.length) return;
+    byBack=true; closeEl(o[o.length-1]);
+    if(opened().length===o.length){ byBack=false; try{ history.pushState({mcSheet:pushed},''); }catch(e){} }   
+  });
+  try{ new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']}); }catch(e){}
+})();
+</script>
+
+
+<div class="pn-dim" id="planDim" onclick="if(event.target===this)planSheetClose()">
+  <div class="pn-sheet" id="planSheet"></div>
+</div>
+</body>
+</html>
