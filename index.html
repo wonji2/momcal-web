@@ -3979,6 +3979,7 @@ function getFiltered(dateStr){
 }
 
 function filterCat(item){
+  if(item.always)return false;
   if(fMajor!=='전체'&&item.major!==fMajor)return false;
   if(fMinors.length>0 && !fMinors.includes(item.minor))return false;
   return true;
