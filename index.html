@@ -3969,7 +3969,8 @@ function getFiltered(dateStr){
   }
 
   
-  const ongoing=DATA.filter(item=>!isExpired(item)&&filterCat(item)&&item.openDate<=todayStr&&realEnd(item)>=todayStr).sort(cmpPartnerFirst);
+  const _liveAll=DATA.filter(item=>!isExpired(item)&&filterCat(item)&&item.openDate<=todayStr&&realEnd(item)>=todayStr);
+  const ongoing=_liveAll.filter(isOpenToday).sort(cmpPartnerFirst).concat(_liveAll.filter(item=>!isOpenToday(item)).sort(cmpPartnerFirst));
   const upcoming=DATA.filter(item=>!isExpired(item)&&filterCat(item)&&item.openDate>todayStr).sort(cmpDatePartner);
   
   
