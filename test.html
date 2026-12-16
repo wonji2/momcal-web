@@ -2491,7 +2491,7 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
         else if(Array.isArray(_h)) _h.forEach(function(x){ _o[String(x[0]).toLowerCase()]=x[1]; });
         else Object.keys(_h).forEach(function(k){ _o[k.toLowerCase()]=_h[k]; });
         var _ak=String(_o.apikey||''), _au=String(_o.authorization||'');
-        if(_ak.indexOf('sb_publishable_')===0 && (!_au || _au==='Bearer '+_ak)){ delete _o.apikey; delete _o.authorization; init=Object.assign({}, init, {headers:_o}); }
+        if((!_ak || _ak.indexOf('sb_publishable_')===0) && (!_au.replace(/^Bearer\s*/i,'') || _au==='Bearer '+_ak) && ('apikey' in _o || 'authorization' in _o)){ delete _o.apikey; delete _o.authorization; init=Object.assign({}, init, {headers:_o}); }
       }catch(_){}
     }
     function attempt(b, ms){
