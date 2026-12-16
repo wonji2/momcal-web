@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T21:02:10Z",
+ "updatedAt": "2026-12-16T21:02:55Z",
  "items": [
   {
    "id": "c4648bc0ccc5",
@@ -126,22 +126,6 @@
    "preRegister": true,
    "source": "org",
    "src": "hifair",
-   "updatedAt": "2026-12-09T21:01:30Z"
-  },
-  {
-   "id": "da766e07204d",
-   "title": "충북 베이비페어 & 유아교육전",
-   "category": "베이비페어",
-   "startDate": "2027-01-21",
-   "endDate": "2027-01-24",
-   "location": "청주 오스코 HALL 1, HALL 2",
-   "brand": "",
-   "benefits": "",
-   "link": "",
-   "newsUrl": "https://osco.or.kr/event_schedule/event_list/?kboard_option_start_date=2026-12-09&kboard_option_end_date=2027-10-12&uid=1428&mod=document",
-   "preRegister": false,
-   "source": "hall",
-   "src": "osco",
    "updatedAt": "2026-12-09T21:01:30Z"
   },
   {
