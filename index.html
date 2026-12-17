@@ -2035,7 +2035,7 @@ function renderInFeedPromoCard(promo, context) {
   + '</div>';
 }
 
-var SELLER_FEED_ON=/[?&]sfeed=1/.test(location.search);
+var SELLER_FEED_ON=true;
 var _PARTNER_ROWS=[];
 function _sfH(h){ return String(h||'').replace('@','').toLowerCase().replace(/[^a-z0-9._]/g,''); }
 function _sfSellers(){
