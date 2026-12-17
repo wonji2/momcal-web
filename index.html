@@ -2061,15 +2061,17 @@ function sfOpen(h){
   var mine=DATA.filter(function(it){ return normHandle(it.insta)===h && !isExpired(it); }).sort(function(a,b){ return a.openDate<b.openDate?-1:a.openDate>b.openDate?1:a.id-b.id; });
   if(!mine.length){ openLink('https://instagram.com/'+h); return; }
   var on=mine.filter(function(it){ return !isUpcoming(it); }), up=mine.filter(isUpcoming);
-  mcSheet('sfDt','<div class="sf-sh"><div class="sf-s"><b>'+escHtml(x.full)+'</b>  @'+h+'</div><div class="sf-t">'+escHtml(x.name)+' 공구</div>'
+  var _sfEl=mcSheet('sfDt','<div class="sf-sh"><div class="sf-s"><b>'+escHtml(x.full)+'</b>  @'+h+'</div><div class="sf-t">'+escHtml(x.name)+' 공구</div>'
     + (on.length?'<div class="sf-sec">진행 중<span>'+on.length+'</span></div>'+on.map(function(it){ return renderCard(it); }).join(''):'')
     + (up.length?'<div class="sf-sec">오픈 예정<span>'+up.length+'</span></div>'+up.map(function(it){ return renderCard(it); }).join(''):'')
     + '<div class="sf-ig"><button type="button" onclick="openLink(\'https://instagram.com/'+h+'\')">인스타 보기</button></div></div>');
+  try{ document.body.appendChild(_sfEl); }catch(_){}   
 }
 function sfAll(){
   var L=_sfSellers(); try{ trackEvent('seller_feed_all',String(L.length)); }catch(_){}
-  mcSheet('sfAll','<div class="sf-sh"><div class="sf-t">맘캘린더 이웃셀러</div><div class="sf-s">'+L.length+'명 · 누르면 그 셀러 공구를 볼 수 있어요</div><div class="sf-list">'
+  var _sfEl=mcSheet('sfAll','<div class="sf-sh"><div class="sf-t">맘캘린더 이웃셀러</div><div class="sf-s">'+L.length+'명 · 누르면 그 셀러 공구를 볼 수 있어요</div><div class="sf-list">'
     + L.map(function(x){ return '<button type="button" class="sf-li" onclick="sfOpen(\''+x.h+'\')">'+_sfRing(x)+'<span class="sf-x"><b>'+escHtml(x.full)+'</b><span>'+_sfSub(x)+'</span></span><i>›</i></button>'; }).join('') + '</div></div>');
+  try{ document.body.appendChild(_sfEl); }catch(_){}
 }
 function _injectInFeedGonggu(cards, startIdx, totalCount) {
   if (!cards || !cards.length) return '';
@@ -2096,7 +2098,8 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
 .sf-h button{border:0;background:none;padding:8px 0 8px 12px;margin:-8px 0;font:700 12px/1 inherit;font-family:inherit;color:#7C54C4;cursor:pointer}
 .sf-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:6px 20px 4px;scroll-snap-type:x proximity;scroll-padding:0 20px}
 .sf-row::-webkit-scrollbar{display:none}
-.sf-it{flex:0 0 64px;text-align:center;cursor:pointer;scroll-snap-align:start}
+.sf-it{flex:0 0 64px;width:64px;min-width:0;text-align:center;cursor:pointer;scroll-snap-align:start}
+.sf-it .seller-ring span:first-child{max-width:48px;overflow:hidden;text-overflow:ellipsis}
 .sf-it .seller-ring{margin:0 auto 10px}
 .sf-n{font-size:12px;font-weight:700;color:#191F28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
 .sf-c{font-size:11px;font-weight:700;color:#7C54C4;margin-top:2px;min-height:14px;white-space:nowrap}
@@ -2110,7 +2113,7 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
 .sf-list{margin-top:16px}
 .sf-li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid #F2F4F6;background:none;font-family:inherit;cursor:pointer}
 .sf-li i{font-style:normal;color:#B0B8C1;font-size:18px}
-#sfAll{z-index:99992}#sfDt{z-index:99993}
+#sfAll{z-index:9980}#sfDt{z-index:9981}
 .sf-sh{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sf-t{font-size:19px;font-weight:700;color:#191F28;letter-spacing:-.02em;line-height:1.35;margin:6px 0 4px}
 .sf-s{font-size:12px;color:#8B95A1}.sf-s b{color:#4E5968;font-weight:700}
