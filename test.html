@@ -3315,7 +3315,7 @@ var TOP_ORDER={};
 function _topCmp(a,b){ const x=TOP_ORDER[a.id], y=TOP_ORDER[b.id]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return x-y; }
 async function loadTopOrder(){
   try{
-    const r=await _ztFetch(`${MC_PUB}/top-order?mix=7`);
+    const r=await _ztFetch(`${MC_PUB}/top-order`);
     if(!r.ok) return;
     const j=await r.json(), m={}; (Array.isArray(j)?j:[]).forEach(x=>{ if(x.top_order!=null) m[x.id]=x.top_order; });
     if(JSON.stringify(m)!==JSON.stringify(TOP_ORDER)){ TOP_ORDER=m; try{ _mcReRenderSoon(); }catch(_){} }
@@ -3416,7 +3416,7 @@ async function loadData() {
     
     
     
-    const baseUrl = `${MC_PUB}/gonggu?d=${todayStr}&mix=7`;   
+    const baseUrl = `${MC_PUB}/gonggu?d=${todayStr}`;   
     let rows = [];
     const seen = new Set();   
     const PAGE = 1000;   
@@ -5211,7 +5211,7 @@ const SALE_FALLBACK={};
 function _saleDay(s){ return Math.round((Date.parse(s+'T00:00:00Z')-Date.parse(todayStr+'T00:00:00Z'))/864e5); }
 function _saleMD(s){ const p=String(s).split('-'); return Number(p[1])+'/'+Number(p[2]); }
 function _saleUrl(e){ return e.url; }   
-async function _ggByIds(ids){ ids=ids.slice(0,90); let rows=[], ok=false; for(let i=0;i<ids.length;i+=30){ const r=await _ztFetch(`${MC_PUB}/gonggu?ids=${ids.slice(i,i+30).join(',')}&mix=7`); if(r.ok){ ok=true; rows=rows.concat(await r.json()); } } return { ok, json: async()=>rows }; }   
+async function _ggByIds(ids){ ids=ids.slice(0,90); let rows=[], ok=false; for(let i=0;i<ids.length;i+=30){ const r=await _ztFetch(`${MC_PUB}/gonggu?ids=${ids.slice(i,i+30).join(',')}`); if(r.ok){ ok=true; rows=rows.concat(await r.json()); } } return { ok, json: async()=>rows }; }   
 function _saleWLoad(){ try{ const o=JSON.parse(localStorage.getItem('mc_sale_w')||'{}'); SALEW=(o&&typeof o==='object')?o:{}; }catch(_){ SALEW={}; } }
 function _saleWSave(){ try{ localStorage.setItem('mc_sale_w', JSON.stringify(SALEW)); }catch(_){} }
 function _saleWPush(id){
