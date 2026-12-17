@@ -4135,15 +4135,20 @@ function _ggPriceHtml(item){
 }
 function _ggImgErr(img){ const b=img&&img.parentNode; if(!b) return; b.classList.add('ph'); img.remove(); const a=b.querySelector('.gth-av'); if(a&&a.dataset.ins&&_ggPic[a.dataset.ins]===undefined) _ggPicAsk(a.dataset.ins); }
 function _ggGet(path){ return _ztFetch(MC_PUB+'/'+path).then(r=>r.ok?r.json():[]).catch(()=>[]); }
-function _ggGetAll(path){ const P=1000; const go=(o,acc)=>_ggGet(path+'&offset='+o).then(a=>{ acc=acc.concat(a||[]); return (a&&a.length===P&&o<20000)?go(o+P,acc):acc; }); return go(0,[]); }
+function _ggGetAll(path){ const P=1000; const go=(o,acc)=>_ggGet(path+'&offset='+o).then(a=>{ acc=acc.concat(a||[]); return (a&&a.length===P&&o<20000)?go(o+P,acc):acc; });
+  const n=Math.max(1,Math.min(20,Math.ceil((((typeof DATA!=='undefined'&&DATA&&DATA.length)||0))/P)));   
+  const ps=[]; for(let i=0;i<n;i++) ps.push(_ggGet(path+'&offset='+(i*P)));
+  return Promise.all(ps).then(rs=>{ let acc=[]; rs.forEach(a=>{ acc=acc.concat(a||[]); }); const l=rs[rs.length-1]; return (l&&l.length===P)?go(n*P,acc):acc; }); }
 function _ggMediaLoad(){
   if(_ggMediaLoad.p) return _ggMediaLoad.p;
-  try{ const c=JSON.parse(localStorage.getItem('mc_thumb3')||'null'); if(c&&c.m&&Date.now()-c.t<60*60e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; return _ggMediaLoad.p=Promise.resolve(true); } }catch(_){}
+  let _stale=false; try{ const c=JSON.parse(localStorage.getItem('mc_thumb3')||'null'); if(c&&c.m&&Date.now()-c.t<60*60e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; return _ggMediaLoad.p=Promise.resolve(true); } if(c&&c.m&&Date.now()-c.t<24*3600e3){ _ggThumb=c.m; _ggPriceMap=c.pr||{}; _stale=true; } }catch(_){}   
   try{ const c=JSON.parse(localStorage.getItem('mc_gpic')||'null'); if(c&&c.m&&Date.now()-c.t<6*3600e3) _ggPic=c.m; }catch(_){}
   _ggMediaLoad.p=Promise.all([_ggGetAll('gg-media?t=thumb'),_ggGetAll('gg-media?t=price')]).then(([a,b])=>{
       const m={}, pr={}; (a||[]).forEach(x=>{ if(x&&x.id&&x.src) m[x.id]=x.src; }); (b||[]).forEach(x=>{ if(x&&x.id&&+x.price>0) pr[x.id]={price:+x.price,discount:+x.discount||0}; });
+      if(!Object.keys(m).length && Object.keys(_ggThumb||{}).length) return true;
       _ggThumb=m; _ggPriceMap=pr; try{ localStorage.removeItem('mc_thumb'); localStorage.setItem('mc_thumb3',JSON.stringify({t:Date.now(),m:m,pr:pr})); }catch(_){}
-      _ggPatchThumbs(); return true; });
+      _ggPatchThumbs(); if(_stale){ try{ renderTopZone(); }catch(_){} } return true; });
+  if(_stale){ const _f=_ggMediaLoad.p; _ggMediaLoad.p=Promise.resolve(true); _f.catch(()=>{}); }
   return _ggMediaLoad.p;
 }
 function _ggThumbFresh(){ try{ if(_ggThumbFresh.d) return; const D=(typeof DATA!=='undefined'&&DATA)||[];
