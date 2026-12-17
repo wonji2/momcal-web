@@ -2360,6 +2360,7 @@ const _MC_TOP=['banner','next','seller','sub'];
 const _MC_TOP_EL={banner:'.main-slider-wrap',next:'#nextZone',seller:'#sellerZone',sub:'#subZone'};
 const _MC_TOP_DEF={next:221,seller:137,sub:211};   
 const _mcTopSeen={}; let _mcTopDone=false;
+var SELLER_ZONE_ON=false;
 const _MC_TOP_KEY='mc_top_h_'+Math.round(Math.min(innerWidth||390,480)/10);   
 (function(){
   try{
@@ -2367,7 +2368,7 @@ const _MC_TOP_KEY='mc_top_h_'+Math.round(Math.min(innerWidth||390,480)/10);
     let h=null; try{ h=JSON.parse(localStorage.getItem(_MC_TOP_KEY)||'null'); }catch(_){}
     document.body.classList.add('mc-top-wait');
     const _app0=(function(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()) || sessionStorage.getItem('mc_asapp')==='1'; }catch(_){ return false; } })();
-    ['next','seller','sub'].forEach(k=>{ const el=document.querySelector(_MC_TOP_EL[k]); if(!el) return; if(!_app0 && k!=='sub') return; const v=(h&&typeof h[k]==='number')?h[k]:_MC_TOP_DEF[k]; if(v>0){ el.style.display='block'; el.style.minHeight=v+'px'; } });
+    ['next','seller','sub'].forEach(k=>{ const el=document.querySelector(_MC_TOP_EL[k]); if(!el) return; if(!_app0 && k!=='sub') return; if(k==='seller' && !SELLER_ZONE_ON) return; const v=(h&&typeof h[k]==='number')?h[k]:_MC_TOP_DEF[k]; if(v>0){ el.style.display='block'; el.style.minHeight=v+'px'; } });
     if(h&&h.banner>0){ const el=document.querySelector('.main-slider-wrap'); if(el) el.style.minHeight=h.banner+'px'; }
     setTimeout(()=>_mcTopReveal('cap'),3500);
   }catch(_){ _mcTopDone=true; try{ document.body.classList.remove('mc-top-wait'); }catch(__){} }
@@ -10299,7 +10300,7 @@ function renderSellers(rows){
   const zone=document.getElementById('sellerZone');
   const scroll=document.getElementById('sellerScroll');
   if(!zone||!scroll) return;
-  if(!_rkApp()){ zone.style.display='none'; return; }
+  if(!SELLER_ZONE_ON || !_rkApp()){ zone.style.display='none'; return; }
   if(!rows.length){ zone.style.display='none'; return; }
   zone.style.display='block';
   
