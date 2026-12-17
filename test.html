@@ -2062,13 +2062,49 @@ function renderInFeedPromoCard(promo, context) {
   + '</div>';
 }
 
+var SELLER_FEED_ON=/[?&]sfeed=1/.test(location.search);
+var _PARTNER_ROWS=[];
+function _sfH(h){ return String(h||'').replace('@','').toLowerCase().replace(/[^a-z0-9._]/g,''); }
+function _sfSellers(){
+  return (_PARTNER_ROWS||[]).map(function(s){ var h=_sfH(s.insta); var mine=h?DATA.filter(function(x){ return normHandle(x.insta)===h && !isExpired(x); }):[];
+    var host=s.grade==='host'||h===FIXED_SELLER.insta;
+    return { h:h, name:host?'맘캘린더':(s.name||h||'셀러'), full:host?'맘캘린더 방장':(s.name||h||'셀러'), host:host, prem:!host&&s.grade==='premium',
+      td:mine.filter(isOpenToday).length, on:mine.filter(function(x){ return !isUpcoming(x); }).length, up:mine.filter(isUpcoming).length, n:mine.length };
+  }).filter(function(x){ return x.h; }).sort(function(a,b){ return (b.host-a.host)||(b.prem-a.prem)||(b.td-a.td)||(b.n-a.n); });
+}
+function _sfRing(x){ return '<div class="seller-ring '+(x.host?'host':x.prem?'premium':'')+'"><span>'+escHtml(x.name)+'</span>'+(x.host?'<span class="hostbadge">방장</span>':x.prem?'<span class="pbadge">PREMIUM</span>':'')+'</div>'; }
+function _sfSub(x){ return x.td?'오늘 오픈 공구 '+x.td+'개':x.on?'진행 중 공구 '+x.on+'개':x.up?'오픈 예정 공구 '+x.up+'개':'인스타에서 보기'; }
+function _sfStripHtml(){
+  if(!SELLER_FEED_ON || !(typeof _rkApp==='function' && _rkApp())) return '';
+  var L=_sfSellers(); if(!L.length) return '';
+  if(L.length===1){ var x=L[0];
+    return '<div class="sf-zone"><div class="sf-h"><b>⭐ 맘캘린더 이웃셀러</b></div><div class="sf-one" onclick="sfOpen(\''+x.h+'\')">'+_sfRing(x)+'<div class="sf-x"><b>'+escHtml(x.full)+'</b><span>'+_sfSub(x)+'</span></div><span class="sf-btn">공구 보기</span></div></div>'; }
+  return '<div class="sf-zone"><div class="sf-h"><b>⭐ 맘캘린더 이웃셀러</b><button type="button" onclick="sfAll()">전체 ›</button></div><div class="sf-row">'
+    + L.map(function(x){ return '<div class="sf-it" onclick="sfOpen(\''+x.h+'\')">'+_sfRing(x)+'<div class="sf-n">'+escHtml(x.name)+'</div><div class="sf-c">'+(x.td?'오늘 오픈':x.on?'공구 '+x.on:x.up?'예정 '+x.up:'')+'</div></div>'; }).join('') + '</div></div>';
+}
+function sfOpen(h){
+  h=_sfH(h); var x=_sfSellers().filter(function(v){ return v.h===h; })[0]; if(!x) return;
+  try{ trackEvent('seller_feed_open',h); }catch(_){}
+  var mine=DATA.filter(function(it){ return normHandle(it.insta)===h && !isExpired(it); }).sort(function(a,b){ return a.openDate<b.openDate?-1:a.openDate>b.openDate?1:a.id-b.id; });
+  if(!mine.length){ openLink('https://instagram.com/'+h); return; }
+  var on=mine.filter(function(it){ return !isUpcoming(it); }), up=mine.filter(isUpcoming);
+  mcSheet('sfDt','<div class="sf-sh"><div class="sf-s"><b>'+escHtml(x.full)+'</b>  @'+h+'</div><div class="sf-t">'+escHtml(x.name)+' 공구</div>'
+    + (on.length?'<div class="sf-sec">진행 중<span>'+on.length+'</span></div>'+on.map(function(it){ return renderCard(it); }).join(''):'')
+    + (up.length?'<div class="sf-sec">오픈 예정<span>'+up.length+'</span></div>'+up.map(function(it){ return renderCard(it); }).join(''):'')
+    + '<div class="sf-ig"><button type="button" onclick="openLink(\'https://instagram.com/'+h+'\')">인스타 보기</button></div></div>');
+}
+function sfAll(){
+  var L=_sfSellers(); try{ trackEvent('seller_feed_all',String(L.length)); }catch(_){}
+  mcSheet('sfAll','<div class="sf-sh"><div class="sf-t">맘캘린더 이웃셀러</div><div class="sf-s">'+L.length+'명 · 누르면 그 셀러 공구를 볼 수 있어요</div><div class="sf-list">'
+    + L.map(function(x){ return '<button type="button" class="sf-li" onclick="sfOpen(\''+x.h+'\')">'+_sfRing(x)+'<span class="sf-x"><b>'+escHtml(x.full)+'</b><span>'+_sfSub(x)+'</span></span><i>›</i></button>'; }).join('') + '</div></div>');
+}
 function _injectInFeedGonggu(cards, startIdx, totalCount) {
   if (!cards || !cards.length) return '';
   var out = '';
   var s = (typeof startIdx === 'number') ? startIdx : 0;
   for (var j = 0; j < cards.length; j++) {
     var globalIdx = s + j;
-    out += cards[j];
+    out += cards[j]; if (globalIdx === 7) out += _sfStripHtml();
     
     var _ic = _infeedCfg(), _g0 = _ic.gFirst - 1;
     if (_ic.gFirst > 0 && (globalIdx === _g0 || (globalIdx > _g0 && (globalIdx - _g0) % _ic.gEvery === 0))) {
@@ -2118,6 +2154,34 @@ function _injectInFeedGonggu(cards, startIdx, totalCount) {
 </style>
 <style id="ggp1rk">.rk-sl,.tz-sl{cursor:pointer}.rk-sl:after,.tz-sl:after{content:' ›';font-weight:700}</style>
 <script>document.addEventListener('click',function(e){try{var s=e.target&&e.target.closest&&e.target.closest('.rk-sl,.tz-sl');if(!s||typeof ggDetail!=='function')return;var row=s.closest('.rkr,.rkg,.tzc');var ph=row&&row.querySelector('[data-id]');var id=ph&&+ph.getAttribute('data-id');if(!id)return;e.stopPropagation();e.preventDefault();ggDetail(id)}catch(_){}},true);</script>
+<style id="sfcss">
+.sf-zone{margin:16px -16px;padding:20px 20px 16px;background:#F6F3FA}
+.sf-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sf-h b{font-size:14px;font-weight:700;color:#191F28;letter-spacing:-.02em}
+.sf-h button{border:0;background:none;padding:8px 0 8px 12px;margin:-8px 0;font:700 12px/1 inherit;font-family:inherit;color:#7C54C4;cursor:pointer}
+.sf-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:6px 20px 4px;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.sf-row::-webkit-scrollbar{display:none}
+.sf-it{flex:0 0 64px;text-align:center;cursor:pointer;scroll-snap-align:start}
+.sf-it .seller-ring{margin:0 auto 10px}
+.sf-n{font-size:12px;font-weight:700;color:#191F28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.sf-c{font-size:11px;font-weight:700;color:#7C54C4;margin-top:2px;min-height:14px;white-space:nowrap}
+.sf-one{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px;cursor:pointer}
+.sf-one:active,.sf-it:active,.sf-li:active{transform:scale(.97)}
+.sf-one .seller-ring,.sf-li .seller-ring{flex:0 0 54px}
+.sf-x{flex:1 1 auto;min-width:0;display:block;text-align:left}
+.sf-x b{display:block;font-size:15px;font-weight:700;color:#191F28;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-x span{display:block;font-size:12px;color:#4E5968;margin-top:2px}
+.sf-btn{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;background:#7C54C4;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center}
+.sf-list{margin-top:16px}
+.sf-li{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid #F2F4F6;background:none;font-family:inherit;cursor:pointer}
+.sf-li i{font-style:normal;color:#B0B8C1;font-size:18px}
+#sfAll{z-index:99992}#sfDt{z-index:99993}
+.sf-sh{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sf-t{font-size:19px;font-weight:700;color:#191F28;letter-spacing:-.02em;line-height:1.35;margin:6px 0 4px}
+.sf-s{font-size:12px;color:#8B95A1}.sf-s b{color:#4E5968;font-weight:700}
+.sf-sec{margin:24px 0 8px;font-size:13px;font-weight:700;color:#191F28}.sf-sec span{color:#7C54C4;margin-left:4px}
+.sf-ig{margin-top:20px}.sf-ig button{width:100%;height:52px;border:0;border-radius:12px;background:#F2F4F6;color:#4E5968;font:700 14px/1 inherit;font-family:inherit;cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -10290,6 +10354,7 @@ async function loadSellers(){
   const hasFixed=rows.some(s=>(s.insta||'').replace('@','')===FIXED_SELLER.insta);
   if(!hasFixed) rows.unshift(FIXED_SELLER);
   
+  _PARTNER_ROWS = rows;
   PARTNER_SET = new Set(rows.map(s=>normHandle(s.insta)).filter(Boolean));
   renderSellers(rows);
   try{ _mcTopReady('seller'); }catch(_){}
