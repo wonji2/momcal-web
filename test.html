@@ -3314,7 +3314,7 @@ var TOP_ORDER={};
 function _topCmp(a,b){ const x=TOP_ORDER[a.id], y=TOP_ORDER[b.id]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return x-y; }
 async function loadTopOrder(){
   try{
-    const r=await _ztFetch(`${MC_PUB}/top-order`);
+    const r=await _ztFetch(`${MC_PUB}/top-order?mix=7`);
     if(!r.ok) return;
     const j=await r.json(), m={}; (Array.isArray(j)?j:[]).forEach(x=>{ if(x.top_order!=null) m[x.id]=x.top_order; });
     if(JSON.stringify(m)!==JSON.stringify(TOP_ORDER)){ TOP_ORDER=m; try{ _mcReRenderSoon(); }catch(_){} }
@@ -3415,7 +3415,7 @@ async function loadData() {
     
     
     
-    const baseUrl = `${MC_PUB}/gonggu?d=${todayStr}`;   
+    const baseUrl = `${MC_PUB}/gonggu?d=${todayStr}&mix=7`;   
     let rows = [];
     const seen = new Set();   
     const PAGE = 1000;   
@@ -5210,7 +5210,7 @@ const SALE_FALLBACK={};
 function _saleDay(s){ return Math.round((Date.parse(s+'T00:00:00Z')-Date.parse(todayStr+'T00:00:00Z'))/864e5); }
 function _saleMD(s){ const p=String(s).split('-'); return Number(p[1])+'/'+Number(p[2]); }
 function _saleUrl(e){ return e.url; }   
-async function _ggByIds(ids){ ids=ids.slice(0,90); let rows=[], ok=false; for(let i=0;i<ids.length;i+=30){ const r=await _ztFetch(`${MC_PUB}/gonggu?ids=${ids.slice(i,i+30).join(',')}`); if(r.ok){ ok=true; rows=rows.concat(await r.json()); } } return { ok, json: async()=>rows }; }   
+async function _ggByIds(ids){ ids=ids.slice(0,90); let rows=[], ok=false; for(let i=0;i<ids.length;i+=30){ const r=await _ztFetch(`${MC_PUB}/gonggu?ids=${ids.slice(i,i+30).join(',')}&mix=7`); if(r.ok){ ok=true; rows=rows.concat(await r.json()); } } return { ok, json: async()=>rows }; }   
 function _saleWLoad(){ try{ const o=JSON.parse(localStorage.getItem('mc_sale_w')||'{}'); SALEW=(o&&typeof o==='object')?o:{}; }catch(_){ SALEW={}; } }
 function _saleWSave(){ try{ localStorage.setItem('mc_sale_w', JSON.stringify(SALEW)); }catch(_){} }
 function _saleWPush(id){
@@ -10168,6 +10168,7 @@ function _nxAutoStart(sc){
 }
 function renderNextGonggu(){
   const zone=document.getElementById('nextZone'); if(!zone) return;
+  if(!_rkApp()){ zone.style.display='none'; try{ _mcTopReady('next'); }catch(_){} return; }
   const items=_nxItems();
   if(!items.length){ if(_NX_EARLY===null && !(typeof DATA!=='undefined'&&DATA&&DATA.length) && typeof _mcTopDone!=='undefined' && !_mcTopDone) return; zone.style.display='none'; try{ if(typeof _mcTopReady==='function') _mcTopReady('next'); }catch(_){} return; }
   if(!_wishCountsReady) return;   
@@ -10297,6 +10298,7 @@ function renderSellers(rows){
   const zone=document.getElementById('sellerZone');
   const scroll=document.getElementById('sellerScroll');
   if(!zone||!scroll) return;
+  if(!_rkApp()){ zone.style.display='none'; return; }
   if(!rows.length){ zone.style.display='none'; return; }
   zone.style.display='block';
   
