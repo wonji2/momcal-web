@@ -6575,6 +6575,7 @@ function expCardHtml(e){
   }
 }
 
+function _calIsThisMonth(){ try{ const t=new Date(todayStr+'T00:00:00'); return calMonth.getFullYear()===t.getFullYear() && calMonth.getMonth()===t.getMonth(); }catch(_){ return false; } }
 function switchTab(t){
   ['list','cal'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('on',id===t));
   document.getElementById('listView').style.display=t==='list'?'block':'none';
@@ -6582,7 +6583,7 @@ function switchTab(t){
   
   const st=document.getElementById('statusTabs');
   if(st) st.style.display = t==='cal' ? 'none' : 'flex';
-  if(t==='cal')buildCalendar();
+  if(t==='cal'){ if(!selCalDate && _calIsThisMonth()) pickCalDay(todayStr); else buildCalendar(); }
 }
 
 
@@ -7654,7 +7655,7 @@ function _calBarOn(label, btnText, onAdd, onList){
   try{ if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('appStateChange',function(st){ if(st && st.isActive) clr(); }); }catch(_){}
 })();
 (function(){ var _pend=false; try{ _pend=!!localStorage.getItem(_calPendKey()); }catch(_){} if(!/[?&]mycal=/.test(location.search) && !_pend) return; var n=0, t=setInterval(function(){ n++; var ok=false; try{ ok=typeof DATA!=='undefined' && DATA.length>0; }catch(_){} if(ok||n>60){ clearInterval(t); _calShareOpen(); } },250); })();
-function moveMonth(d){calMonth.setMonth(calMonth.getMonth()+d);selCalDate=null;document.getElementById('selBox').style.display='none';buildCalendar();}
+function moveMonth(d){calMonth.setMonth(calMonth.getMonth()+d);selCalDate=null;document.getElementById('selBox').style.display='none';if(_calIsThisMonth()) pickCalDay(todayStr); else buildCalendar();}
 function jumpToday(){calMonth=new Date(_t.getFullYear(),_t.getMonth(),1);pickCalDay(todayStr);}
 
 
