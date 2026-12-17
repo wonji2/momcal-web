@@ -2455,6 +2455,17 @@ function _mcReRenderSoon(){ clearTimeout(_mcRrT); _mcRrT=setTimeout(()=>{ try{ i
     var rest=url.slice(base.length);
     if(base===API && WRITE_RE.test(rest)) return _fetch(input, init);   
     var oneShot = rest.indexOf('/functions/v1/kakao-auth')===0;
+    
+    
+    if(rest.indexOf('/api/v1/public/')===0 && init && init.headers && String(init.method||'GET').toUpperCase()==='GET'){
+      try{ var _h=init.headers, _o={};
+        if(typeof _h.forEach==='function' && !Array.isArray(_h)) _h.forEach(function(v,k){ _o[String(k).toLowerCase()]=v; });
+        else if(Array.isArray(_h)) _h.forEach(function(x){ _o[String(x[0]).toLowerCase()]=x[1]; });
+        else Object.keys(_h).forEach(function(k){ _o[k.toLowerCase()]=_h[k]; });
+        var _ak=String(_o.apikey||''), _au=String(_o.authorization||'');
+        if((!_ak || _ak.indexOf('sb_publishable_')===0) && (!_au.replace(/^Bearer\s*/i,'') || _au==='Bearer '+_ak) && ('apikey' in _o || 'authorization' in _o)){ delete _o.apikey; delete _o.authorization; init=Object.assign({}, init, {headers:_o}); }
+      }catch(_){}
+    }
     function attempt(b, ms){
       var i=Object.assign({}, init||{}), ac=null, timer=null;
       if(!i.signal && !oneShot && typeof AbortController!=='undefined'){ ac=new AbortController(); i.signal=ac.signal; timer=setTimeout(function(){ ac.abort(); }, ms); }
@@ -3640,7 +3651,7 @@ async function loadAliasDb(){
   if(_aliasDb) return _aliasDb;
   try{
     const c = JSON.parse(localStorage.getItem('mc_alias')||'null');
-    if(c && (Date.now()-c.ts) < 30*60e3 && Array.isArray(c.d)){ _aliasDb = c.d; return _aliasDb; }   
+    if(c && (Date.now()-c.ts) < 6*3600e3 && Array.isArray(c.d)){ _aliasDb = c.d; return _aliasDb; }   
   }catch(_){}
   try{
     const r = await fetch(SUPABASE_URL + '/api/v1/public/alias',
@@ -3662,7 +3673,7 @@ async function loadDenyDb(){
   if(_denyDb) return _denyDb;
   try{
     const c = JSON.parse(localStorage.getItem('mc_deny2')||'null');
-    if(c && (Date.now()-c.ts) < 30*60e3 && Array.isArray(c.d)){ _denyDb = c.d; return _denyDb; }   
+    if(c && (Date.now()-c.ts) < 6*3600e3 && Array.isArray(c.d)){ _denyDb = c.d; return _denyDb; }   
   }catch(_){}
   try{
     
@@ -13496,7 +13507,7 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
   var r=F;
   if(!r){ var p=document.createElement('div'); p.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;font:100px/1 sans-serif;white-space:nowrap'; p.textContent='가A'; document.body.appendChild(p); r=p.getBoundingClientRect().height/100; p.remove(); }
   window._mcTz=r; try{ localStorage.setItem('mc_tz',String(r)); }catch(_){}
-  setTimeout(function(){ try{ var s=document.getElementById('mc-tz-css'); if(typeof trackEvent==='function') trackEvent('tz_probe', JSON.stringify([+(+r).toFixed(3), innerWidth, devicePixelRatio, s?s.textContent.length:0, (navigator.userAgent||'').slice(20,110)])); }catch(_){} },3500);
+  setTimeout(function(){ try{ var s=document.getElementById('mc-tz-css'); var _tzl=0; try{ _tzl=+localStorage.getItem('mc_tz_sent')||0; }catch(_){} if(Date.now()-_tzl<7*864e5) return; try{ localStorage.setItem('mc_tz_sent', String(Date.now())); }catch(_){} if(typeof trackEvent==='function') trackEvent('tz_probe', JSON.stringify([+(+r).toFixed(3), innerWidth, devicePixelRatio, s?s.textContent.length:0, (navigator.userAgent||'').slice(20,110)])); }catch(_){} },3500);
   if(!(r>1.04||r<0.96)) return; r=Math.max(.7,Math.min(1.6,r));
   function walk(rules){ var o=''; for(var i=0;i<rules.length;i++){ var u=rules[i];
     if(u.type===1 && u.style && /px$/.test(u.style.fontSize||'')){ o+=u.selectorText+'{font-size:'+(parseFloat(u.style.fontSize)/r).toFixed(2)+'px'+(u.style.getPropertyPriority('font-size')?' !important':'')+'}'; }
