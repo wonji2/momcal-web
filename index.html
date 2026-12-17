@@ -4327,7 +4327,7 @@ function _renderListOrig(){
   const keep=(key===_prevKey)?Math.max(LIST_CHUNK,_listShown):LIST_CHUNK;
   const n=Math.min(arr.length,keep);
   _listKey=key; _listArr=arr; _listShown=n;
-  el.innerHTML=_sortChipsHtml()+_injectInFeedGonggu(arr.slice(0,n).map(item=>renderCard(item)), 0, arr.length)+(n<arr.length?'<div id="cardMore" aria-hidden="true" style="height:1px"></div>':'');
+  el.innerHTML=_sortChipsHtml()+_injectInFeedGonggu(arr.slice(0,n).map(item=>renderCard(item)), 0, arr.length)+(n<arr.length?'<div id="cardMore" aria-hidden="true" style="height:1px"></div>':(_ztGuestMode?_ztGateHtml('all'):''));
   if(n>=arr.length) return;   
   const m=document.getElementById('cardMore');
   _listIO=new IntersectionObserver(function(es){ if(_gen!==_listGen) return; if(es.some(e=>e.isIntersecting)) _listMore(_gen); },{rootMargin:'2000px 0px'});
@@ -4345,7 +4345,7 @@ function _listMore(gen){
   const s=_listShown, e=Math.min(_listArr.length, s+LIST_STEP);
   m.insertAdjacentHTML('beforebegin', _injectInFeedGonggu(_listArr.slice(s,e).map(item=>renderCard(item)), s, _listArr.length));
   _listShown=e;
-  if(e>=_listArr.length){ _listStop(); m.remove(); return true; }
+  if(e>=_listArr.length){ _listStop(); if(_ztGuestMode) m.insertAdjacentHTML('beforebegin', _ztGateHtml('all')); m.remove(); return true; }
   
   requestAnimationFrame(function(){ if(gen!==_listGen || !m.isConnected || !m.offsetParent) return; if(m.getBoundingClientRect().top < innerHeight+2000) _listMore(gen); });
   return true;
