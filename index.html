@@ -4049,7 +4049,7 @@ function getFiltered(dateStr){
     
     
     const vc=window.__viewCounts||{};
-    const views=it=>(vc[it.id]||0) + (_wishCounts[it.id]||0);     
+    const views=it=>(vc[it.id]||0);         
     const inScope=DATA.filter(item=>!isExpired(item)&&filterCat(item)
       && item.openDate<=todayStr && realEnd(item)>=todayStr);      
     const byViews=[...inScope].sort((a,b)=>{
@@ -4275,7 +4275,7 @@ function _rkSub(it){
   return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
 }
 function _rkArr(){   
-  const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
+  const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0);
   return DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,100);
 }
 function _rkgDd(it){ if(it.always) return ''; const e=realEnd(it); if(!e) return ''; const d=_ggDd(todayStr,e); if(!(d>=0)) return ''; if(d===0) return '<span class="tz-dd e0">오늘 마감</span>'; if(d===1) return '<span class="tz-dd e1">내일 마감</span>'; return '<span class="tz-dd">D-'+d+'</span>'; }   
@@ -4300,7 +4300,7 @@ function _rkHtml(arr){
 
 
 var TZ_N=20;
-function _tzArr(){ const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0)+(_wishCounts[it.id]||0);
+function _tzArr(){ const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0);
   return DATA.filter(it=>!isExpired(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,TZ_N); }
 function _tzDd(it){ if(it.always) return ''; const e=realEnd(it), o=it.openDate||''; const dE=e?_ggDd(todayStr,e):99, dO=o>todayStr?_ggDd(todayStr,o):(o===todayStr?0:-1); if(e===todayStr) return '<span class="tz-dd e0">오늘 마감</span>'; if(dE===1) return '<span class="tz-dd e1">내일 마감</span>'; if(dO===0) return '<span class="tz-dd o0">오늘 오픈</span>'; if(dO===1) return '<span class="tz-dd o1">내일 오픈</span>'; return ''; }   
 function renderTopZone(){
@@ -4471,7 +4471,7 @@ function _applyListSort(arr){
   return arr.filter(pin).concat(_sortRest(arr.filter(x=>!pin(x))));
 }
 function _sortRest(arr){
-  if(_listSort==='pop'){ const vc=window.__viewCounts||{}; return arr.slice().sort((a,b)=>((vc[b.id]||0)+(_wishCounts[b.id]||0))-((vc[a.id]||0)+(_wishCounts[a.id]||0))); }
+  if(_listSort==='pop'){ const vc=window.__viewCounts||{}; return arr.slice().sort((a,b)=>(vc[b.id]||0)-(vc[a.id]||0)); }
   if(_listSort==='new'){ const td=todayStr; return arr.slice().sort((a,b)=>{ const fa=a.openDate>td, fb=b.openDate>td; if(fa!==fb) return fa?1:-1;   
     if(fa) return a.openDate<b.openDate?-1:a.openDate>b.openDate?1:a.id-b.id;   
     return a.openDate<b.openDate?1:a.openDate>b.openDate?-1:b.id-a.id; }); }
@@ -7869,8 +7869,8 @@ function toggleWish(id, btn, ev){
 
   
   const did=deviceId();
-  fetch(`${SUPABASE_URL}/rest/v1/rpc/wish_toggle`,{method:'POST',headers:wishHeaders(),
-    body:JSON.stringify({p_device:did, p_gonggu:id, p_on:on, p_token:_wishTok()})}).catch(()=>{});
+  const _wb=JSON.stringify({p_device:did, p_gonggu:id, p_on:on, p_token:_wishTok()});    
+  window._wishQ=(window._wishQ||Promise.resolve()).then(()=>fetch(`${SUPABASE_URL}/rest/v1/rpc/wish_toggle`,{method:'POST',headers:wishHeaders(),body:_wb})).catch(()=>{});
   try{ trackEvent(on?'wish_add':'wish_del', String(id)); }catch(_){}
   if(on && WISH.size>=(window.MC_REVIEW_WISH_MIN||3)){ try{ if(window.mcReviewMaybe) mcReviewMaybe('wish3'); }catch(_){} }   
 
