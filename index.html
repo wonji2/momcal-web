@@ -2079,6 +2079,7 @@ function _sfDrag(el){
     y0=null; dy=0; on=false;
   });
 }
+function _sfCard(it,h){ renderCard._sf=(h==='momcal_')?1:0; try{ return renderCard(it); } finally { renderCard._sf=0; } }
 function sfOpen(h){
   h=_sfH(h); var x=_sfSellers().filter(function(v){ return v.h===h; })[0]; if(!x) return;
   try{ trackEvent('seller_feed_open',h); }catch(_){}
@@ -2086,9 +2087,10 @@ function sfOpen(h){
   if(!mine.length){ openLink('https://instagram.com/'+h); return; }
   var on=mine.filter(function(it){ return !isUpcoming(it); }), up=mine.filter(isUpcoming);
   var _sfEl=mcSheet('sfDt','<button type="button" class="sf-x0" aria-label="닫기" onclick="this.closest(\'.mc-sheet\').classList.remove(\'open\')">✕</button><div class="sf-sh"><div class="sf-s"><b>'+escHtml(x.full)+'</b>  @'+h+'</div><div class="sf-t">'+escHtml(x.name)+' 공구</div>'
-    + (on.length?'<div class="sf-sec">진행 중<span>'+on.length+'</span></div>'+on.map(function(it){ return renderCard(it); }).join(''):'')
-    + (up.length?'<div class="sf-sec">오픈 예정<span>'+up.length+'</span></div>'+up.map(function(it){ return renderCard(it); }).join(''):'')
+    + (on.length?'<div class="sf-sec">진행 중<span>'+on.length+'</span></div>'+on.map(function(it){ return _sfCard(it,h); }).join(''):'')
+    + (up.length?'<div class="sf-sec">오픈 예정<span>'+up.length+'</span></div>'+up.map(function(it){ return _sfCard(it,h); }).join(''):'')
     + '<div class="sf-ig"><button type="button" onclick="openLink(\'https://instagram.com/'+h+'\')">인스타 보기</button></div></div>');
+  if(h==='momcal_'){ try{ _ggMediaLoad().then(function(){ _ggPatchThumbs(); }); }catch(_){} }
   try{ document.body.appendChild(_sfEl); }catch(_){} _sfDrag(_sfEl);   
 }
 function sfAll(){
@@ -4107,7 +4109,7 @@ const GG_TONE={'육아':['#fff4d6','#9a5b00'],'뷰티':['#fdeaf2','#b4235f'],'�
 function _ggDd(a,b){ try{ const x=Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)), y=Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10)); return Math.round((y-x)/864e5); }catch(_){ return NaN; } }
 function _ggBadge(item){   
   const o=item.openDate||'', e=(typeof realEnd==='function'?realEnd(item):item.endDate)||'';
-  if(item.always && o<=todayStr) return ['상시','up'];
+  if(item.always && o<=todayStr) return ['진행중','n'];
   if(e && e<todayStr) return ['종료','end'];
   if(o && o>todayStr){ const d=_ggDd(todayStr,o); return d===1?['내일 오픈','up']:['오픈 D-'+d,'n']; }
   if(e===todayStr) return ['오늘 마감','urgent'];   
@@ -4159,7 +4161,7 @@ function _ggPatchThumbs(){
   document.querySelectorAll('.gth[data-gid]').forEach(b=>{ const id=b.dataset.gid, s=_ggThumb[id];
     if(s && b.classList.contains('ph') && !b.querySelector(':scope>img')){ const i=document.createElement('img'); i.alt=''; i.loading='lazy'; i.decoding='async'; i.onerror=function(){ _ggImgErr(this); }; i.src=_ggSrc(s); b.insertBefore(i,b.firstChild); b.classList.remove('ph'); }
     const card=b.closest('.card'), sl=card&&card.querySelector('.card-sellerline');
-    if(sl && _ggPriceMap[id] && !sl.querySelector('.card-price')) sl.insertAdjacentHTML('afterbegin',_ggPriceHtml({id:id}));
+    if(GG_THUMB && sl && _ggPriceMap[id] && !sl.querySelector('.card-price')) sl.insertAdjacentHTML('afterbegin',_ggPriceHtml({id:id}));
   });
 }
 function _ggPicAsk(ins){ _ggPicWant.add(ins); clearTimeout(_ggPicT); _ggPicT=setTimeout(_ggPicFetch,250); }
@@ -4179,21 +4181,22 @@ function _ggPicFetch(){
     .catch(()=>{});
 }
 function renderCard(item){
-  if(GG_THUMB) _ggMediaLoad();
+  const TH=GG_THUMB||(renderCard._sf===1&&normHandle(item.insta)==='momcal_');
+  if(TH) _ggMediaLoad();
   const c=cc(item.major);
   
   let stTxt='', stColor='';
-  if(item.always && item.openDate<=todayStr){ stTxt='상시'; stColor='#7C54C4'; }
+  if(item.always && item.openDate<=todayStr){ stTxt='진행중'; stColor='#2E7D32'; }
   else if(isOpenToday(item)){ stTxt='오늘오픈'; stColor='#C0392B'; }
   else if(isEndToday(item)){ stTxt='오늘마감'; stColor='#B8860B'; }
   else if(isOngoing(item)){ stTxt='진행중'; stColor='#2E7D32'; }
   else if(isUpcoming(item)){ stTxt='예정'; stColor='#E65100'; }
-  const stHtml = (stTxt&&!GG_THUMB)?`<span class="card-status-txt" style="color:${stColor}">${stTxt}</span>`:'';
+  const stHtml = (stTxt&&!TH)?`<span class="card-status-txt" style="color:${stColor}">${stTxt}</span>`:'';
   
   
   
   
-  const stPad = GG_THUMB ? 0 : (stTxt ? Math.max(48, Math.round(23 + stTxt.length*10.6)) : 48);
+  const stPad = TH ? 0 : (stTxt ? Math.max(48, Math.round(23 + stTxt.length*10.6)) : 48);
 
   
   
@@ -4204,7 +4207,7 @@ function renderCard(item){
     : 'https://cafe.naver.com/momcal';
   
   const seller = (item.influencer && !item.influencer.startsWith('@')) ? item.influencer : normHandle(item.insta);
-  const period = (item.always && item.openDate<=todayStr) ? '기간 상시' : `${disp(item.openDate)}${item.endDate?'~'+disp(item.endDate):''}`;
+  const period = (item.always && item.openDate<=todayStr) ? '' : `${disp(item.openDate)}${item.endDate?'~'+disp(item.endDate):''}`;
   const partner = effPartner(item);
   const badgeSvg = '<svg width="13" height="13" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:2px;flex-shrink:0"><circle cx="8" cy="8" r="8" fill="#7C54C4"/><path d="M4.6 8.2l2.1 2.1 4-4.3" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const sb = partner ? badgeSvg : '';
@@ -4212,7 +4215,7 @@ function renderCard(item){
   const openAt = openTimeTxt(item);
   const periodOt = openAt ? `${disp(item.openDate)} <span class="card-ot">${openAt}</span>${item.endDate?'~'+disp(item.endDate):''}` : period;
   const sellerLine = seller
-    ? `${sb}<span class="card-seller-strong">${escHtml(seller)}</span> · ${periodOt}`
+    ? `${sb}<span class="card-seller-strong">${escHtml(seller)}</span>${periodOt?' · '+periodOt:''}`
     : (partner ? `${sb}${periodOt}` : periodOt);
   const partnerChip = partner ? `<span class="partner-chip">맘캘 이웃셀러</span>` : '';
   const cardBg = partner ? '#F0E6FA' : '#fff';
@@ -4221,7 +4224,7 @@ function renderCard(item){
   const _pay=(item.payLink||'').trim();
   const goUrl=/^https?:\/\//i.test(_pay)?_pay:instaUrl;
   const oc = `goCard(${+item.id||0},${_jsqA(goUrl)})`;
-  return`<div class="card${partner?' card-partner':''}${GG_THUMB?' has-th':''}" onclick="${oc}" style="background:${cardBg};border:1px solid ${cardBorder}">${GG_THUMB?_ggThumbHtml(item,seller):''}
+  return`<div class="card${partner?' card-partner':''}${TH?' has-th':''}" onclick="${oc}" style="background:${cardBg};border:1px solid ${cardBorder}">${TH?_ggThumbHtml(item,seller):''}
     <div class="card-top">
       <span class="cat-tag" style="background:${c.tagBg};color:${c.tagTxt}">${escHtml(item.major)}</span>
       <span class="cat-sub">${escHtml(item.minor)}</span>
@@ -4268,7 +4271,7 @@ function _rkErr(img){ const b=img&&img.parentNode; if(!b) return; const it=DATA.
 function _rkSub(it){   
   const seller=(it.influencer&&!String(it.influencer).startsWith('@'))?it.influencer:normHandle(it.insta);
   const e=realEnd(it); let dd='';
-  if(it.always) dd='상시'; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
+  if(it.always) dd=''; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
   return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
 }
 function _rkArr(){   
