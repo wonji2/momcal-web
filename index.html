@@ -14295,6 +14295,7 @@ body.native-app .comm-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))!im
 .hd3-pr{display:flex;align-items:center;gap:5px;margin-top:3px;height:20px}
 .hd3-pr b{font-size:15px;font-weight:800;color:#191F28}
 .hd3-pill{font-size:10.5px;font-weight:800;color:#fff;background:#FF4742;border-radius:100px;padding:1px 6px;line-height:16px}
+.hd3-prw{flex-wrap:wrap;height:auto;min-height:20px;row-gap:2px}.hd3-pr b{flex:none}.hd3-pu{flex:none;max-width:100%;font-size:11px;font-weight:500;line-height:16px;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd3-sub{display:flex;gap:5px;font-size:11px;color:#8B95A1;margin-top:2px;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd3-sub s{color:#B0B8C1}
 .hd3-sig{font-size:11px;color:#7C54C4;font-weight:600;margin-top:1px;height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -14505,13 +14506,14 @@ function hdGridCardHtml(h){
   var M=hd4Mall(h), rate=hd4Rate(h);
   var eager=(_hdIdx++<8), img=h.img_url?hcEsc(mcThumb(mcApiSrc(h.img_url))):'', imgO=h.img_url?hcEsc(mcApiSrc(h.img_url)):'';
   var thumb=img ? '<img class="hd-thumb" src="'+img+'" data-o="'+imgO+'" alt="" decoding="async" referrerpolicy="no-referrer" '+(eager?'loading="eager" fetchpriority="high"':'loading="lazy"')+' onerror="_hdImgFail(this)">' : window.__hdgPh;
-  var sub=hd4Sub(h);
+  var sub=hd4Sub(h), pu='';
+  if(!rate){ var _u=hd2Unit(h), _pb=+h.price_before||0; if(_u){ pu='<span class="hd3-pu">'+_u+'</span>'; sub=(_pb>+h.price)?'<s>'+wonFmt(_pb)+'</s>':''; } }
   return '<div class="hd-card hdg-card hd3-card" onclick="trackHd(\'open\','+(+h.id||0)+');openHdSheet('+(+h.id||0)+')">'
     + '<div class="hd-thumb-wrap hd3-th">'+thumb+hd3Badge(h)+'</div>'
     + '<div class="hd3-info">'
       + '<div class="hd3-mall" style="color:'+M.col+'">'+hcEsc(M.txt)+(hd4Ship(h)?'<span class="hd3-ship">'+hcEsc(hd4Ship(h))+'</span>':'')+'</div>'
       + '<div class="hd3-name">'+hcEsc(h.title)+'</div>'
-      + '<div class="hd3-pr"><b>'+wonFmt(h.price)+'</b>'+(rate?'<span class="hd3-pill">▼ '+rate+'%</span>':'')+'</div>'
+      + '<div class="hd3-pr'+(pu?' hd3-prw':'')+'"><b>'+wonFmt(h.price)+'</b>'+(rate?'<span class="hd3-pill">▼ '+rate+'%</span>':'')+pu+'</div>'
       + (sub?'<div class="hd3-sub">'+sub+'</div>':'')
       + hd4Sig(h)
     + '</div></div>';
