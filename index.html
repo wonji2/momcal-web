@@ -5491,8 +5491,10 @@ function saleFilter(b){ _saleBrand=b||''; renderSale(); trackEvent('sale_filter'
 function _saleLogo(e){
   const fb=SALE_FALLBACK[e.slug];
   if(fb) return `<div class="sale-logo" style="background:${fb[1]}">${fb[0]}</div>`;
-  const alt=String(e.brand).replace(/["'<>\\&]/g,'');
-  return `<div class="sale-logo"><img src="sale/logos/${e.slug}.png" alt="${alt}" loading="lazy" onerror="this.parentNode.style.background='#185FA5';this.parentNode.textContent='${alt.slice(0,2)}'"></div>`;
+  const alt=String(e.brand).replace(/["'<>\\&]/g,''), sl=String(e.slug||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const tile=`this.parentNode.style.background='#185FA5';this.parentNode.textContent='${alt.slice(0,2)}'`;
+  if(!sl) return `<div class="sale-logo" style="background:#185FA5">${escHtml(alt.slice(0,2))}</div>`;
+  return `<div class="sale-logo"><img src="sale/logos/${sl}.png" alt="${alt}" loading="lazy" onerror="if(!this.dataset.s){this.dataset.s=1;this.src='https://api.momcalendar.com/storage/v1/object/public/banners/sale-logos/${sl}.png'}else{${tile}}"></div>`;
 }
 function renderSale(){
   const list=document.getElementById('saleList'), chips=document.getElementById('saleChips');
@@ -5556,7 +5558,7 @@ function renderSale(){
     else if(ds===0) g.startT.push(e);
     else g.ing.push(e);
   });
-  const _ed=x=>x._off?String(x._off.endDate||x._off.startDate):String(x.end_date);
+  const _ed=x=>x._off?String(x._off.endDate||x._off.startDate):String(x.end_date||null);
   const _es=(p,q)=>_ed(p).localeCompare(_ed(q));
   g.endW.sort(_es); g.ing.sort((p,q)=>(_ed(p)==="null"?1:0)-(_ed(q)==="null"?1:0)||_es(p,q));
   const sec=(t,a,k,hot)=>a.length?`<div class="sale-sh${hot?' hot':''}">${t} <i>${a.length}</i></div>`+a.map(e=>row(e,k)).join(''):'';
