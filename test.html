@@ -5799,10 +5799,10 @@ function _hdRealGet(path){
   if(/[?&]p_offset=(?!0(&|$))/.test(path)) return Promise.resolve({rows:[], total:0});
   return Promise.all([
     fetch(SUPABASE_URL+'/rest/v1/hotdeal_real_pick?select=id,rk&order=rk.asc&limit=100', {headers:{apikey:SUPABASE_KEY, Authorization:'Bearer '+SUPABASE_KEY}}).then(function(r){ if(!r.ok) throw r.status; return r.json(); }),
-    (_hdGuest() ? Promise.all(['all','육아','식품','리빙'].map(function(c){ return _hdGet0('hotdeals2?p_sort=new&p_cat='+encodeURIComponent(c)+'&p_malls=all&p_lowest=false&p_limit=50&p_offset=0&p_top=true').then(function(j){ return (j&&j.rows)||[]; }).catch(function(){ return []; }); })).then(function(x){ return [].concat.apply([], x); })
-      : _hdGet0(HD_LIST_URL).then(function(j){ return Array.isArray(j)?j:[]; }))
+    _hdGet0(HD_LIST_URL).then(function(j){ if(!Array.isArray(j)) throw 0; return j; }).catch(function(){ return Promise.all(['all','육아','식품','리빙'].map(function(c){ return _hdGet0('hotdeals2?p_sort=new&p_cat='+encodeURIComponent(c)+'&p_malls=all&p_lowest=false&p_limit=50&p_offset=0&p_top=true').then(function(j){ return (j&&j.rows)||[]; }).catch(function(){ return []; }); })).then(function(x){ return [].concat.apply([], x); }); })
   ]).then(function(a){ _hdReg(a[1]); var byId={}; (a[1]||[]).forEach(function(h){ byId[h.id]=h; });
     var rows=(a[0]||[]).map(function(p){ return byId[p.id] || window._hdById[p.id]; }).filter(function(h){ return !!h; });
+    var mc=/[?&]p_cat=([^&]*)/.exec(path), cat=mc?decodeURIComponent(mc[1]):'all'; if(cat && cat!=='all') rows=rows.filter(function(h){ return h.major===cat; });
     return {rows:rows, total:rows.length}; });
 }
 function _hdGet(path){ if(_hdReal && /^hotdeals2\?/.test(path)) return _hdRealGet(path); return _hdGet0(path); }
