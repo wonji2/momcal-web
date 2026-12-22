@@ -4761,7 +4761,8 @@ function hdFreshForSearch(h){
 }
 
 let _saCatTab = 'all';   
-var _saSaleRows=null, _SA_KO={cos:'코스',hm:'에이치앤엠 에이치엔엠',bhc:'비에이치씨',stories:'앤아더스토리즈 앤드아더스토리즈',arket:'아르켓',mango:'망고',spao:'스파오',zara:'자라',ikea:'이케아',musinsa:'무신사',wconcept:'더블유컨셉 w컨셉'};
+var _saSaleRows=null, _SA_KO={cos:'코스',hm:'hm 에이치앤엠 에이치엔엠',himart:'하이마트',bhc:'비에이치씨',stories:'앤아더스토리즈 앤드아더스토리즈',arket:'아르켓',mango:'망고',spao:'스파오',zara:'자라',ikea:'이케아',musinsa:'무신사',wconcept:'더블유컨셉 w컨셉'};
+function _saHitBrand(e,qs){ const n=x=>String(x||'').toLowerCase().replace(/[\s&·.\-]/g,''); const nm=[e.brand].concat(String(_SA_KO[String(e.slug||'').toLowerCase()]||'').split(' ')).map(n).filter(x=>x.length>=2); return qs.some(x=>{ const y=n(x); return nm.some(b=>b===y||(y.length>b.length&&y.startsWith(b))); }); }
 function _saSaleGo(id){ const e=(_saSaleRows||[]).find(x=>x.id===id); if(!e||!String(e.url||'').trim()) return; try{ trackEvent('sale_go', e.brand+'|'+e.title+'|search'+((e.aff||e.aff_merchant)?'|aff':'')); }catch(_){} openLink(_saleUrl(e)); }
 async function renderSearchAll(){
   const el=document.getElementById('searchAllView');
@@ -4814,7 +4815,7 @@ async function renderSearchAll(){
   const _keepOf=a=>{ const k=new Set(_cl(a).concat(wsKeepSuspects(_cl(a), _su(a), x=>x.major, _mjAll))); return a.map(x=>x[0]).filter(x=>k.has(x)); };
   const hd = _keepOf(_hdA);
   const ex = _keepOf(_exA);
-  const slS=(Array.isArray(_saSaleRows)?_saSaleRows:[]).filter(e=>(!e.end_date||e.end_date>=todayStr) && hit(e.brand,e.title,_SA_KO[String(e.slug||'').toLowerCase()]||'')).sort((a,b)=>(_saleDay(a.start_date)<=0?0:1)-(_saleDay(b.start_date)<=0?0:1)||String(a.end_date||a.start_date).localeCompare(String(b.end_date||b.start_date))).slice(0,5);
+  const slS=(Array.isArray(_saSaleRows)?_saSaleRows:[]).filter(e=>(!e.end_date||e.end_date>=todayStr) && _saHitBrand(e,_qs)).sort((a,b)=>(_saleDay(a.start_date)<=0?0:1)-(_saleDay(b.start_date)<=0?0:1)||String(a.end_date||a.start_date).localeCompare(String(b.end_date||b.start_date))).slice(0,5);
   const hdU = hdDedupe(hd);                                                                  
   const cm = (typeof _commData!=='undefined'&&_commData||[]).filter(c=>(typeof _commVisible!=='function'||_commVisible(c))&&hit(c.title,c.summary,c.board,c.nick));                   
 
@@ -4852,7 +4853,7 @@ async function renderSearchAll(){
 
   
   
-  const total=ggS.length+hdU.length+ex.length+cm.length+slS.length;
+  const total=ggS.length+hdU.length+ex.length+cm.length;
   
   
   const catTabsHtml = total ? `
@@ -4934,7 +4935,7 @@ async function renderSearchAll(){
       <span style="font-size:11.5px;font-weight:700;color:#9A93A6">${slS.length}건</span>
     </div>
     <div style="padding:0 10px">${slS.map(e=>{ const ds=_saleDay(e.start_date), de=e.end_date?_saleDay(e.end_date):null; let when, hot=false;
-      if(ds>0) when=_sMD2(e.start_date)+' 시작'; else if(de===null) when='진행 중'; else if(de===0){ when='오늘 마감'; hot=true; } else if(de<=7){ when=de+'일 남음'; hot=de<=2; } else when=_sMD2(e.end_date)+'까지';
+      const mun=e.tag==='문센'; if(ds>0) when=_sMD2(e.start_date)+(mun?' 접수':' 시작'); else if(mun) when=ds===0?'오늘 접수 시작':'접수 중'; else if(de===null) when='진행 중'; else if(de===0){ when='오늘 마감'; hot=true; } else if(de<=7){ when=de+'일 남음'; hot=de<=2; } else when=_sMD2(e.end_date)+'까지';
       const off=e.max_off?`<b class="sale-off">${escHtml(e.max_off)}</b>`:'';
       return `<div class="sale-row" onclick="_saSaleGo(${Number(e.id)})">${_saleLogo(e)}<div class="sale-body"><div class="sale-br"><span class="sale-bn">${escHtml(e.brand)}</span></div><div class="sale-ti">${escHtml(e.title)}</div></div><div class="sale-r"><div class="sale-w">${off}<span class="sale-when${hot?' hot':''}">${when}</span></div></div></div>`; }).join('')}</div>
     <div style="height:12px"></div>
@@ -4955,13 +4956,13 @@ async function renderSearchAll(){
   const _kwS = (fSearch||'').trim(), _kwG = (()=>{ try{ return [...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(_kwS)].map(x=>x.segment); }catch(_){ return [..._kwS]; } })(), _kwMax = /\p{Extended_Pictographic}/u.test(_kwS) ? 6 : 9, _kwShort = _kwG.length > _kwMax ? _kwG.slice(0, _kwMax).join('') + '…' : _kwS;   
   const zeroHtml = `
     <div class="sa-zero-box">
-      <div class="sa-zero-title"><span class="sa-zero-kw">‘<b>${escHtml(_kwShort)}</b>’</span><span class="sa-zero-rest">${_ztGuestMode?(_ztApp()?'로그인하면 전체에서 찾아요':'웹에서는 10건까지만 보여요'):'검색 결과가 없어요'}</span></div>
+      <div class="sa-zero-title"><span class="sa-zero-kw">‘<b>${escHtml(_kwShort)}</b>’</span><span class="sa-zero-rest">${_ztGuestMode?(_ztApp()?'로그인하면 전체에서 찾아요':'웹에서는 10건까지만 보여요'):(slS.length?'공구는 아직 없어요':'검색 결과가 없어요')}</span></div>
       <button type="button" id="saZeroBtn" class="sa-zero-btn${_kwOn?' on':''}" ${_kwOn?'disabled':''} data-kw="${escHtml((fSearch||'').trim())}" onclick="registerKeywordAlertFromSearch(this.dataset.kw)">${_kwOn?'알림 받는 중':'새로 올라오면 알림 받기'}</button>
       <div id="pastWrap" style="margin-top:32px"></div>
     </div>
   `;
 
-  el.innerHTML = hotTagChipsHtml((fSearch||'').trim(), !!total) + (total ? catTabsHtml + meta + html + backHome : zeroHtml);
+  el.innerHTML = hotTagChipsHtml((fSearch||'').trim(), !!total) + (total ? catTabsHtml + meta + html + backHome : secSale + zeroHtml);
   paintHearts();
   if(!total) showPastResults((fSearch||'').trim());
 }
@@ -5624,8 +5625,11 @@ function saleFilter(b){ _saleBrand=b||''; renderSale(); trackEvent('sale_filter'
 function _saleLogo(e){
   const fb=SALE_FALLBACK[e.slug];
   if(fb) return `<div class="sale-logo" style="background:${fb[1]}">${fb[0]}</div>`;
-  const alt=String(e.brand).replace(/["'<>\\&]/g,'');
-  return `<div class="sale-logo"><img src="sale/logos/${e.slug}.png" alt="${alt}" loading="lazy" onerror="this.parentNode.style.background='#185FA5';this.parentNode.textContent='${alt.slice(0,2)}'"></div>`;
+  const alt=String(e.brand).replace(/["'<>\\&]/g,''), sl=String(e.slug||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const tile=`this.parentNode.style.background='#185FA5';this.parentNode.textContent='${alt.slice(0,2)}'`;
+  if(!sl) return `<div class="sale-logo" style="background:#185FA5">${escHtml(alt.slice(0,2))}</div>`;
+  
+  return `<div class="sale-logo"><img src="sale/logos/${sl}.png" alt="${alt}" loading="lazy" onerror="if(!this.dataset.s){this.dataset.s=1;this.src='https://api.momcalendar.com/storage/v1/object/public/banners/sale-logos/${sl}.png'}else{${tile}}"></div>`;
 }
 function renderSale(){
   const list=document.getElementById('saleList'), chips=document.getElementById('saleChips');
