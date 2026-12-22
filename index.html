@@ -4057,7 +4057,7 @@ function getFiltered(dateStr){
       if(d!==0) return d;
       return realEnd(a).localeCompare(realEnd(b));                 
     });
-    const top=byViews.slice(0,100);
+    const top=_ownLift(byViews).slice(0,100);
     const topIds=new Set(top.map(it=>it.id));
     
     const missing=inScope.filter(it=>effPartner(it)&&!topIds.has(it.id));
@@ -4274,9 +4274,10 @@ function _rkSub(it){
   if(it.always) dd=''; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
   return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
 }
+function _ownLift(arr){ const own=arr.filter(isMomcal), rest=arr.filter(it=>!isMomcal(it)), out=[]; let i=0,j=0; while(i<own.length||j<rest.length){ if(i<own.length&&(out.length%2===0||j>=rest.length)) out.push(own[i++]); else out.push(rest[j++]); } return out; }
 function _rkArr(){   
   const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0);
-  return DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,100);
+  return _ownLift(DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b))))).slice(0,100);
 }
 function _rkgDd(it){ if(it.always) return ''; const e=realEnd(it); if(!e) return ''; const d=_ggDd(todayStr,e); if(!(d>=0)) return ''; if(d===0) return '<span class="tz-dd e0">오늘 마감</span>'; if(d===1) return '<span class="tz-dd e1">내일 마감</span>'; return '<span class="tz-dd">D-'+d+'</span>'; }   
 function _rkHtml(arr){
@@ -4301,7 +4302,7 @@ function _rkHtml(arr){
 
 var TZ_N=20;
 function _tzArr(){ const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0);
-  return DATA.filter(it=>!isExpired(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b)))).slice(0,TZ_N); }
+  return _ownLift(DATA.filter(it=>!isExpired(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b))))).slice(0,TZ_N); }
 function _tzDd(it){ if(it.always) return ''; const e=realEnd(it), o=it.openDate||''; const dE=e?_ggDd(todayStr,e):99, dO=o>todayStr?_ggDd(todayStr,o):(o===todayStr?0:-1); if(e===todayStr) return '<span class="tz-dd e0">오늘 마감</span>'; if(dE===1) return '<span class="tz-dd e1">내일 마감</span>'; if(dO===0) return '<span class="tz-dd o0">오늘 오픈</span>'; if(dO===1) return '<span class="tz-dd o1">내일 오픈</span>'; return ''; }   
 function renderTopZone(){
   const z=document.getElementById('topZone'), sc=document.getElementById('topScroll'); if(!z||!sc) return;
