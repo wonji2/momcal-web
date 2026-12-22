@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-21T21:02:45Z",
+ "updatedAt": "2026-12-22T21:02:55Z",
  "items": [
   {
    "id": "3b2150bd96a3",
@@ -81,22 +81,6 @@
    "updatedAt": "2026-12-09T21:01:30Z"
   },
   {
-   "id": "da766e07204d",
-   "title": "충북 베이비페어 & 유아교육전",
-   "category": "베이비페어",
-   "startDate": "2027-01-21",
-   "endDate": "2027-01-24",
-   "location": "청주 오스코 HALL 1, HALL 2",
-   "brand": "",
-   "benefits": "",
-   "link": "",
-   "newsUrl": "https://osco.or.kr/event_schedule/event_list/?kboard_option_start_date=2026-12-15&kboard_option_end_date=2027-10-18&uid=1428&mod=document",
-   "preRegister": false,
-   "source": "hall",
-   "src": "osco",
-   "updatedAt": "2026-12-17T21:02:34Z"
-  },
-  {
    "id": "89018730c5d1",
    "title": "수원 코베 베이비페어&유아교육전",
    "category": "베이비페어",
@@ -106,11 +90,27 @@
    "brand": "㈜메쎄이상",
    "benefits": "",
    "link": "https://cobe.co.kr/__suwon.php",
-   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-26&uid=711",
+   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-27&uid=711",
    "preRegister": false,
    "source": "hall",
    "src": "suwon",
    "updatedAt": "2026-12-17T21:02:34Z"
+  },
+  {
+   "id": "64dcab483101",
+   "title": "2027 인천 코베 베이비페어&유아교육전",
+   "category": "베이비페어",
+   "startDate": "2027-02-18",
+   "endDate": "2027-02-21",
+   "location": "인천 송도컨벤시아 Hall 3, Hall 4",
+   "brand": "",
+   "benefits": "",
+   "link": "https://cobe.co.kr/__songdo.php",
+   "newsUrl": "https://songdoconvensia.visitincheon.or.kr/page/exhibit-schedule.do?ac=view&addNo=ADD00017293&eventCd=E202702006",
+   "preRegister": false,
+   "source": "hall",
+   "src": "songdo",
+   "updatedAt": "2026-12-22T21:02:55Z"
   },
   {
    "id": "e75124cda8d7",
@@ -122,7 +122,7 @@
    "brand": "㈜메쎄이상",
    "benefits": "",
    "link": "https://cobe.co.kr/__suwon.php",
-   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-26&uid=712",
+   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-27&uid=712",
    "preRegister": false,
    "source": "hall",
    "src": "suwon",
@@ -186,7 +186,7 @@
    "brand": "㈜메쎄이상",
    "benefits": "",
    "link": "https://cobe.co.kr/__suwon.php",
-   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-26&uid=713",
+   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-27&uid=713",
    "preRegister": false,
    "source": "hall",
    "src": "suwon",
@@ -234,7 +234,7 @@
    "brand": "㈜메쎄이상",
    "benefits": "",
    "link": "https://cobe.co.kr/__suwon.php",
-   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-26&uid=714",
+   "newsUrl": "https://suwonmesse.com/event_schedule/event_list/?mod=document&pageid=1&target=title&kboard_option_start_date=2026-12-01&kboard_option_end_date=2028-01-27&uid=714",
    "preRegister": false,
    "source": "hall",
    "src": "suwon",
