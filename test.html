@@ -4761,7 +4761,7 @@ function hdFreshForSearch(h){
 }
 
 let _saCatTab = 'all';   
-var _saSaleRows=null;
+var _saSaleRows=null, _SA_KO={cos:'코스',hm:'에이치앤엠 에이치엔엠',bhc:'비에이치씨',stories:'앤아더스토리즈 앤드아더스토리즈',arket:'아르켓',mango:'망고',spao:'스파오',zara:'자라',ikea:'이케아',musinsa:'무신사',wconcept:'더블유컨셉 w컨셉'};
 function _saSaleGo(id){ const e=(_saSaleRows||[]).find(x=>x.id===id); if(!e||!String(e.url||'').trim()) return; try{ trackEvent('sale_go', e.brand+'|'+e.title+'|search'+((e.aff||e.aff_merchant)?'|aff':'')); }catch(_){} openLink(_saleUrl(e)); }
 async function renderSearchAll(){
   const el=document.getElementById('searchAllView');
@@ -4814,7 +4814,7 @@ async function renderSearchAll(){
   const _keepOf=a=>{ const k=new Set(_cl(a).concat(wsKeepSuspects(_cl(a), _su(a), x=>x.major, _mjAll))); return a.map(x=>x[0]).filter(x=>k.has(x)); };
   const hd = _keepOf(_hdA);
   const ex = _keepOf(_exA);
-  const slS=(Array.isArray(_saSaleRows)?_saSaleRows:[]).filter(e=>(!e.end_date||e.end_date>=todayStr) && hit(e.brand,e.title)).sort((a,b)=>(_saleDay(a.start_date)<=0?0:1)-(_saleDay(b.start_date)<=0?0:1)||String(a.end_date||a.start_date).localeCompare(String(b.end_date||b.start_date))).slice(0,5);
+  const slS=(Array.isArray(_saSaleRows)?_saSaleRows:[]).filter(e=>(!e.end_date||e.end_date>=todayStr) && hit(e.brand,e.title,_SA_KO[String(e.slug||'').toLowerCase()]||'')).sort((a,b)=>(_saleDay(a.start_date)<=0?0:1)-(_saleDay(b.start_date)<=0?0:1)||String(a.end_date||a.start_date).localeCompare(String(b.end_date||b.start_date))).slice(0,5);
   const hdU = hdDedupe(hd);                                                                  
   const cm = (typeof _commData!=='undefined'&&_commData||[]).filter(c=>(typeof _commVisible!=='function'||_commVisible(c))&&hit(c.title,c.summary,c.board,c.nick));                   
 
