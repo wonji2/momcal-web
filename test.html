@@ -4761,6 +4761,8 @@ function hdFreshForSearch(h){
 }
 
 let _saCatTab = 'all';   
+var _saSaleRows=null;
+function _saSaleGo(id){ const e=(_saSaleRows||[]).find(x=>x.id===id); if(!e||!String(e.url||'').trim()) return; try{ trackEvent('sale_go', e.brand+'|'+e.title+'|search'+((e.aff||e.aff_merchant)?'|aff':'')); }catch(_){} openLink(_saleUrl(e)); }
 async function renderSearchAll(){
   const el=document.getElementById('searchAllView');
   if(!el) return;
@@ -4791,6 +4793,10 @@ async function renderSearchAll(){
   }
 
   
+  if(!_saSaleRows){
+    try{ const sr=await fetch(`${SUPABASE_URL}/api/v1/public/sales`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`},signal:AbortSignal.timeout?AbortSignal.timeout(6000):undefined}); if(sr.ok) _saSaleRows=await sr.json(); }catch(_){}
+    if((fSearch||'').trim().toLowerCase()!==q) return;
+  }
   const _qs=expandQuery(q).map(x=>x.replace(/\s+/g,''));
   
   const hit=(...vals)=>!denyHit(q, ...vals) && vals.some(v=>{const s=(v||'').toString().toLowerCase().replace(/\s+/g,''); return _qs.some(x=>s.includes(x));});
@@ -4808,6 +4814,7 @@ async function renderSearchAll(){
   const _keepOf=a=>{ const k=new Set(_cl(a).concat(wsKeepSuspects(_cl(a), _su(a), x=>x.major, _mjAll))); return a.map(x=>x[0]).filter(x=>k.has(x)); };
   const hd = _keepOf(_hdA);
   const ex = _keepOf(_exA);
+  const slS=(Array.isArray(_saSaleRows)?_saSaleRows:[]).filter(e=>(!e.end_date||e.end_date>=todayStr) && hit(e.brand,e.title)).sort((a,b)=>(_saleDay(a.start_date)<=0?0:1)-(_saleDay(b.start_date)<=0?0:1)||String(a.end_date||a.start_date).localeCompare(String(b.end_date||b.start_date))).slice(0,5);
   const hdU = hdDedupe(hd);                                                                  
   const cm = (typeof _commData!=='undefined'&&_commData||[]).filter(c=>(typeof _commVisible!=='function'||_commVisible(c))&&hit(c.title,c.summary,c.board,c.nick));                   
 
@@ -4845,7 +4852,7 @@ async function renderSearchAll(){
 
   
   
-  const total=ggS.length+hdU.length+ex.length+cm.length;
+  const total=ggS.length+hdU.length+ex.length+cm.length+slS.length;
   
   
   const catTabsHtml = total ? `
@@ -4920,6 +4927,19 @@ async function renderSearchAll(){
     html += promoSearch;
   }
 
+  const _sMD2=d=>{ const p=String(d).split('-'); return (+p[1])+'월 '+(+p[2])+'일'; };
+  const secSale = (_saCatTab==='all') && slS.length ? `
+    <div style="font-size:13px;font-weight:800;color:#3B3546;margin:12px 10px 8px;display:flex;align-items:center;gap:6px">
+      <span>🛍 세일</span>
+      <span style="font-size:11.5px;font-weight:700;color:#9A93A6">${slS.length}건</span>
+    </div>
+    <div style="padding:0 10px">${slS.map(e=>{ const ds=_saleDay(e.start_date), de=e.end_date?_saleDay(e.end_date):null; let when, hot=false;
+      if(ds>0) when=_sMD2(e.start_date)+' 시작'; else if(de===null) when='진행 중'; else if(de===0){ when='오늘 마감'; hot=true; } else if(de<=7){ when=de+'일 남음'; hot=de<=2; } else when=_sMD2(e.end_date)+'까지';
+      const off=e.max_off?`<b class="sale-off">${escHtml(e.max_off)}</b>`:'';
+      return `<div class="sale-row" onclick="_saSaleGo(${Number(e.id)})">${_saleLogo(e)}<div class="sale-body"><div class="sale-br"><span class="sale-bn">${escHtml(e.brand)}</span></div><div class="sale-ti">${escHtml(e.title)}</div></div><div class="sale-r"><div class="sale-w">${off}<span class="sale-when${hot?' hot':''}">${when}</span></div></div></div>`; }).join('')}</div>
+    <div style="height:12px"></div>
+  ` : '';
+  html = secSale + html;
   const meta = total ? `<div class="sa-meta"><div><b>${total}건</b> 결과</div>
     <div class="sa-sort">
       <span class="${_saSort==='open'?'on':''}" onclick="setSaSort('open')">오픈일순</span>
