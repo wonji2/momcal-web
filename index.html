@@ -4274,7 +4274,9 @@ function _rkSub(it){
   if(it.always) dd=''; else if(e===todayStr) dd='<b class="rk-u">오늘 마감</b>'; else if(e){ const d=_ggDd(todayStr,e); dd=disp(e)+' 마감 · D-'+d; }
   return (seller?'<span class="rk-sl">'+escHtml(seller)+'</span>':'')+(dd?'<span class="rk-dd">'+dd+'</span>':'');
 }
-function _ownLift(arr){ const own=arr.filter(isMomcal), rest=arr.filter(it=>!isMomcal(it)), out=[]; let i=0,j=0; while(i<own.length||j<rest.length){ if(i<own.length&&(out.length%2===0||j>=rest.length)) out.push(own[i++]); else out.push(rest[j++]); } return out; }
+const OWN_RANK={53247:1,46820:5,46821:9};
+function _ownAlt(arr){ const own=arr.filter(isMomcal), rest=arr.filter(it=>!isMomcal(it)), out=[]; let i=0,j=0; while(i<own.length||j<rest.length){ if(i<own.length&&(out.length%2===0||j>=rest.length)) out.push(own[i++]); else out.push(rest[j++]); } return out; }
+function _ownLift(arr){ const pin=arr.filter(it=>OWN_RANK[it.id]&&isMomcal(it)).sort((a,b)=>OWN_RANK[a.id]-OWN_RANK[b.id]), left=arr.filter(it=>!pin.includes(it)), n=Math.max(0,10-pin.length), out=left.slice(0,n).concat(_ownAlt(left.slice(n))); pin.forEach(p=>out.splice(Math.min(OWN_RANK[p.id]-1,out.length),0,p)); return out; }
 function _rkArr(){   
   const vc=window.__viewCounts||{}; const v=it=>(vc[it.id]||0);
   return _ownLift(DATA.filter(it=>!isExpired(it)&&filterCat(it)&&it.openDate<=todayStr&&realEnd(it)>=todayStr).sort((a,b)=>(v(b)-v(a))||String(realEnd(a)).localeCompare(String(realEnd(b))))).slice(0,100);
