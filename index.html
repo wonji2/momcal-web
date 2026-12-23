@@ -6316,7 +6316,7 @@ async function openHdSheet(id){
 
   let h=_hdFind(id);
   if(!h && +id>0){ try{ h=_hdReg((await _hdGet('hotdeals?id='+(+id))).filter(_hdShowable))[0]; }catch(_){} }   
-  if(!h) return;
+  if(!h){ if(+id>0){ try{ if(typeof mcToast==='function') mcToast('끝났거나 같은 상품의 더 좋은 딜로 바뀐 핫딜이에요'); }catch(_){} } return; }
 
   let pts=[];
   try{
