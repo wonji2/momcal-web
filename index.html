@@ -8117,6 +8117,7 @@ function mcCloseSheets(except){
 })();
 function kkoLater(){
   window.__kkoUserClosed=1;
+  try{ if(window.__mcLoginArrive && !window.__mcArriveClosed){ window.__mcArriveClosed=1; trackEvent('kakao_login_arrive_close', 'later'); } }catch(_){}
   try{
     if(!window.__loginIntent && window.__kkoAutoOpen){   
       localStorage.setItem('mc_login_asked','1');
@@ -8562,6 +8563,7 @@ function _kkoRestartOnce(why){
       
       try{ history.replaceState({},'', location.pathname); }catch(_){}
       if(_kkoNative()){ if(kst.indexOf('w.')===0 && __kkoDiag.st==='0' && __kkoDiag.wn==='0' && !window.__kkoHandoff){ window.__kkoHandoff=1; var _lk=null; try{ _lk=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.MomcalLink; }catch(_){} if(_lk && _lk.openBrowser && _kkoHref.indexOf('https://momcalendar.com/')===0){ _lk.openBrowser({url:_kkoHref}).then(function(r){ try{ trackEvent('kakao_state_handoff', 'ok|'+String((r&&r.pkg)||'').slice(0,30)+'|ref='+__kkoDiag.ref); }catch(_){} }, function(e){ try{ trackEvent('kakao_state_handoff', 'fail|'+String((e&&e.message)||e).slice(0,40)); }catch(_){} var _m2=null; try{ _m2=JSON.parse(localStorage.getItem('mc_member')||'null'); }catch(_){} if(!(_m2 && _m2.kakao_id && _m2.token)) kkoLoginFailed('app_state'); }); return; } } if(kst){ var _mLg=null; try{ _mLg=JSON.parse(localStorage.getItem('mc_member')||'null'); }catch(_){} if(_mLg && _mLg.kakao_id && _mLg.token && __kkoDiag.st==='0' && __kkoDiag.wn==='0'){ try{ trackEvent('kakao_state_foreign', 'logged_in|wn='+__kkoDiag.wn+'|ref='+__kkoDiag.ref); }catch(_){} return; } try{ trackEvent('kakao_state_diag', 'ls='+__kkoDiag.ls+'|did='+__kkoDiag.did+'|wn='+__kkoDiag.wn+'|vis='+__kkoDiag.vis+'|ref='+__kkoDiag.ref+'|st='+__kkoDiag.st); }catch(_){} kkoLoginFailed('app_state'); return; } try{ trackEvent('kakao_login_fail', 'app_state_none'); }catch(_){} return; }   
+      try{ if(typeof isLoggedIn==='function' && isLoggedIn()){ try{ trackEvent('kakao_state_foreign', 'logged_in_web|'+(kst?'state':'state_none')); }catch(_){} setTimeout(function(){ try{ if(typeof mcToast==='function') mcToast('이미 로그인돼 있어요'); }catch(_){} },300); return; } }catch(_){}
       if(_kkoRestartOnce(kst ? 'state' : 'state_none')) return;
       kkoLoginFailed(kst ? 'state' : 'state_none'); return;
     }
@@ -9752,8 +9754,9 @@ function _autoLoginFromChrome(){
     if(typeof isLoggedIn==="function" && isLoggedIn()){ try{ trackEvent('kakao_login_already', 'chrome'+(window.__kkoFrom?'|f='+window.__kkoFrom:'')); }catch(_){} try{ history.replaceState({},"", location.pathname); }catch(_){} try{ localStorage.removeItem("mc_login_intent"); }catch(_){} setTimeout(function(){ try{ if(_it==="attend" && typeof openAttendSheet==="function") openAttendSheet(); else if(_it==="ics" && typeof exportWishIcs==="function") exportWishIcs(); else if(_it==="mypage" && typeof appNavGo==="function") appNavGo("mypage"); else if(typeof mcToast==="function") mcToast('이미 로그인돼 있어요'); }catch(_){} }, 1200); return; }
     window.__mcLoginArrive=1;
     try{ history.replaceState({},"", location.pathname); }catch(_){}
-    var open = function(){ if(typeof openLoginSheet==="function")
-      openLoginSheet("이제 한 번에 로그인돼요","카카오톡이 바로 떠서 아이디를 치지 않아도 돼요","닉네임만 받아요", _it); };
+    var open = function(){ if(typeof openLoginSheet==="function"){
+      openLoginSheet("이제 한 번에 로그인돼요","카카오톡이 바로 떠서 아이디를 치지 않아도 돼요","닉네임만 받아요", _it);
+      if(!window.__mcArriveShown){ window.__mcArriveShown=1; try{ var _bg=document.getElementById("kkoBg"); trackEvent('kakao_login_arrive_sheet', (_bg && _bg.style.display==='block') ? 'shown' : 'not_shown'); }catch(_){} } } };
     
     setTimeout(open, 2200);
     setTimeout(function(){ var m=document.getElementById("kkoSheet");
