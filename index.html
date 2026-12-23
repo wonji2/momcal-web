@@ -5621,8 +5621,8 @@ function saleCodeSheet(e, go){
     +`<button class="mc-btn scs-go" type="button">코드 복사하고 세일 보러가기</button>`);
   const cp=el.querySelector('.scs-cp');
   const copy=then=>_saleCopy(c, ok=>{ try{ trackEvent('sale_code_copy', c+(ok?'':'|fail')); }catch(_){}
-    if(ok){ cp.textContent='복사됨'; cp.classList.add('ok'); mcToast('입장코드를 복사했어요'); if(then) setTimeout(then, 500); }
-    else { mcToast('복사가 안 돼요. 코드를 길게 눌러 복사해 주세요'); gb.textContent='세일 보러가기'; gb.dataset.f='1'; }   
+    if(ok){ cp.textContent='복사됨'; cp.classList.add('ok'); if(then) setTimeout(then, 500); }
+    else { const tp=el.querySelector('.scs-tip'); if(tp){ tp.textContent='복사가 안 돼요. 코드를 길게 눌러 복사해 주세요'; tp.style.color='#F04452'; } gb.textContent='세일 보러가기'; gb.dataset.f='1'; }   
   });
   const gb=el.querySelector('.scs-go'), goNow=()=>{ el.classList.remove('open'); go(); };
   cp.onclick=()=>copy(null);
