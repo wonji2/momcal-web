@@ -727,6 +727,17 @@ body.srch-suggest #searchDrop{display:block}
 .sale-bn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .sale-br em{flex:none;font-style:normal;font-size:11px;font-weight:700;color:#7C54C4;background:#F6F3FA;border-radius:6px;padding:0 5px;line-height:17px}
 .sale-ti{font-size:15px;font-weight:700;color:#191F28;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.scs-hd{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.scs-hd .sale-logo{flex:0 0 48px!important;width:48px!important;height:48px!important;border-radius:14px!important;border:1px solid #F2F4F6}
+.scs-hd small{display:block;font-size:13px;color:#8B95A1;line-height:1.4}
+.scs-hd .mc-t{display:block;word-break:keep-all}
+.scs-box{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F9FAFB;border-radius:16px;padding:16px 16px 16px 20px}
+.scs-box small{display:block;font-size:13px;color:#8B95A1;line-height:1.4}
+.scs-box b{display:block;font-size:22px;font-weight:800;color:#191F28;letter-spacing:.02em;line-height:1.35;word-break:break-all;-webkit-user-select:all;user-select:all}
+.scs-cp{flex:none;height:36px;padding:0 14px;border:none;border-radius:100px;background:#F6F3FA;color:#7C54C4;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.scs-cp:active{transform:scale(.97)}
+.scs-cp.ok{background:#7C54C4;color:#fff}
+.scs-tip{font-size:13px;color:#8B95A1;line-height:1.45;margin:12px 4px 0;word-break:keep-all}
 .sale-w{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
 .sale-off{font-size:16px;font-weight:800;color:#7C54C4;line-height:1.3;white-space:nowrap}
 .sale-when{font-size:12px;font-weight:500;color:#8B95A1;white-space:nowrap}
@@ -4654,7 +4665,7 @@ function hdFreshForSearch(h){
 let _saCatTab = 'all';   
 var _saSaleRows=null, _SA_KO={cos:'코스',hm:'hm 에이치앤엠 에이치엔엠',himart:'하이마트',bhc:'비에이치씨',stories:'앤아더스토리즈 앤드아더스토리즈',arket:'아르켓',mango:'망고',spao:'스파오',zara:'자라',ikea:'이케아',musinsa:'무신사',wconcept:'더블유컨셉 w컨셉'};
 function _saHitBrand(e,qs){ const n=x=>String(x||'').toLowerCase().replace(/[\s&·.\-]/g,''); const nm=[e.brand].concat(String(_SA_KO[String(e.slug||'').toLowerCase()]||'').split(' ')).map(n).filter(x=>x.length>=2); const tail=/^(세일|할인|시즌오프|아울렛|쿠폰|행사|일정|언제|기간|특가|이벤트|블프|블랙프라이데이|공구|핫딜|온라인|매장|치킨|코리아|정보|오늘|이번주)+$/; return qs.some(x=>{ const y=n(x); return nm.some(b=>b===y||(y.startsWith(b)&&tail.test(y.slice(b.length)))); }); }
-function _saSaleGo(id){ const e=(_saSaleRows||[]).find(x=>x.id===id); if(!e||!String(e.url||'').trim()) return; try{ trackEvent('sale_go', e.brand+'|'+e.title+'|search'+((e.aff||e.aff_merchant)?'|aff':'')); }catch(_){} openLink(_saleUrl(e)); }
+function _saSaleGo(id){ const e=(_saSaleRows||[]).find(x=>x.id===id); if(!e||!String(e.url||'').trim()) return; if(_saleCode(e)){ saleCodeSheet(e, function(){ try{ trackEvent('sale_go', e.brand+'|'+e.title+'|search'+((e.aff||e.aff_merchant)?'|aff':'')); }catch(_){} openLink(_saleUrl(e)); }); return; } try{ trackEvent('sale_go', e.brand+'|'+e.title+'|search'+((e.aff||e.aff_merchant)?'|aff':'')); }catch(_){} openLink(_saleUrl(e)); }
 async function renderSearchAll(){
   const el=document.getElementById('searchAllView');
   if(!el) return;
@@ -4828,7 +4839,7 @@ async function renderSearchAll(){
     <div style="padding:0 10px">${slS.map(e=>{ const ds=_saleDay(e.start_date), de=e.end_date?_saleDay(e.end_date):null; let when, hot=false;
       const mun=e.tag==='문센'; if(ds>0) when=_sMD2(e.start_date)+(mun?' 접수':' 시작'); else if(mun) when=ds===0?'오늘 접수 시작':'접수 중'; else if(de===null) when='진행 중'; else if(de===0){ when='오늘 마감'; hot=true; } else if(de<=7){ when=de+'일 남음'; hot=de<=2; } else when=_sMD2(e.end_date)+'까지';
       const off=e.max_off?`<b class="sale-off">${escHtml(e.max_off)}</b>`:'';
-      return `<div class="sale-row" onclick="_saSaleGo(${Number(e.id)})">${_saleLogo(e)}<div class="sale-body"><div class="sale-br"><span class="sale-bn">${escHtml(e.brand)}</span></div><div class="sale-ti">${escHtml(e.title)}</div></div><div class="sale-r"><div class="sale-w">${off}<span class="sale-when${hot?' hot':''}">${when}</span></div></div></div>`; }).join('')}</div>
+      return `<div class="sale-row" onclick="_saSaleGo(${Number(e.id)})">${_saleLogo(e)}<div class="sale-body"><div class="sale-br"><span class="sale-bn">${escHtml(e.brand)}</span></div>${_saleTiHtml(e)}</div><div class="sale-r"><div class="sale-w">${off}<span class="sale-when${hot?' hot':''}">${when}</span></div></div></div>`; }).join('')}</div>
     <div style="height:12px"></div>
   ` : '';
   html = secSale + html;
@@ -5572,7 +5583,7 @@ function renderSale(){
     const tag=e.tag?`<em>${escHtml(e.tag)}</em>`:'';
     const sw=SALEW[e.id]||{}, on=!!(sw.w||sw.b);
     const wishBtn=_saleCanWish(e)?`<button class="sale-wish" aria-label="찜하기" aria-pressed="${on?'true':'false'}" onclick="saleWish(${e.id},event,this)">${heartSvg(on)}</button>`:'';
-    return `<div class="sale-row" onclick="saleGo(${e.id})">${_saleLogo(e)}<div class="sale-body"><div class="sale-br"><span class="sale-bn">${escHtml(e.brand)}</span>${tag}</div><div class="sale-ti">${escHtml(e.title)}</div></div><div class="sale-r">${wishBtn}<div class="sale-w">${off}<span class="sale-when${hot?' hot':''}">${when}</span></div></div></div>`;
+    return `<div class="sale-row" onclick="saleGo(${e.id})">${_saleLogo(e)}<div class="sale-body"><div class="sale-br"><span class="sale-bn">${escHtml(e.brand)}</span>${tag}</div>${_saleTiHtml(e)}</div><div class="sale-r">${wishBtn}<div class="sale-w">${off}<span class="sale-when${hot?' hot':''}">${when}</span></div></div></div>`;
   };
   const g={endT:[],endW:[],startT:[],ing:[]};
   ing.forEach(e=>{
@@ -5589,9 +5600,38 @@ function renderSale(){
   let h=sec('오늘 끝나요',g.endT,'ing',1)+sec('이번 주에 끝나요',g.endW,'ing')+sec('오늘 시작했어요',g.startT,'ing')+sec('진행 중',g.ing,'ing')+sec('곧 시작해요',soon,'soon')+sec('이후 예정',later,'later');
   list.innerHTML=h;
 }
+
+
+const _SALE_CODE_RE=/\s*[\(\[]\s*입장\s*코드\s*[:：]?\s*([A-Za-z0-9_\-]{2,30})\s*[\)\]]/;
+function _saleCode(e){ const m=_SALE_CODE_RE.exec(String((e&&e.title)||'')); return m?m[1]:''; }
+function _saleTiText(e){ return String((e&&e.title)||'').replace(_SALE_CODE_RE,'').trim()||String((e&&e.title)||''); }
+function _saleTiHtml(e){ return `<div class="sale-ti">${escHtml(_saleTiText(e))}</div>`; }
+function _saleCopy(c, cb){   
+  if(_copyFallback(c)){ cb(true); return; }
+  let done=false; const fin=ok=>{ if(done) return; done=true; cb(!!ok); };
+  setTimeout(()=>fin(false), 1200);
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(c).then(()=>fin(true),()=>fin(false)); return; } }catch(_){}
+  fin(false);
+}
+function saleCodeSheet(e, go){
+  const c=_saleCode(e);
+  const el=mcSheet('saleCodeSheet', `<div class="scs-hd">${_saleLogo(e)}<div><small>${escHtml(e.brand||'')}</small><b class="mc-t">${escHtml(_saleTiText(e))}</b></div></div>`
+    +`<div class="scs-box"><div><small>입장코드</small><b>${escHtml(c)}</b></div><button class="scs-cp" type="button">복사</button></div>`
+    +`<p class="scs-tip">세일 페이지에 들어갈 때 입장코드를 붙여넣어 주세요</p>`
+    +`<button class="mc-btn scs-go" type="button">코드 복사하고 세일 보러가기</button>`);
+  const cp=el.querySelector('.scs-cp');
+  const copy=then=>_saleCopy(c, ok=>{ try{ trackEvent('sale_code_copy', c+(ok?'':'|fail')); }catch(_){}
+    if(ok){ cp.textContent='복사됨'; cp.classList.add('ok'); mcToast('입장코드를 복사했어요'); if(then) setTimeout(then, 500); }
+    else { mcToast('복사가 안 돼요. 코드를 길게 눌러 복사해 주세요'); gb.textContent='세일 보러가기'; gb.dataset.f='1'; }   
+  });
+  const gb=el.querySelector('.scs-go'), goNow=()=>{ el.classList.remove('open'); go(); };
+  cp.onclick=()=>copy(null);
+  gb.onclick=()=>{ if(gb.dataset.f) goNow(); else copy(goNow); };
+}
 function saleGo(id){
   const e=(_saleData||[]).find(x=>x.id===id); if(!e) return;
   if(!String(e.url||'').trim()) return;   
+  if(_saleCode(e)){ saleCodeSheet(e, function(){ trackEvent('sale_go', e.brand+'|'+e.title+((e.aff||e.aff_merchant)?'|aff':'')); openLink(_saleUrl(e)); }); return; }
   trackEvent('sale_go', e.brand+'|'+e.title+((e.aff||e.aff_merchant)?'|aff':''));
   openLink(_saleUrl(e));
 }
