@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>오늘·내일 공구카드 받기</title>
+<style>body{margin:0;font-family:-apple-system,'Pretendard',sans-serif;background:#F9FAFB;color:#191F28;letter-spacing:-.02em}
+.top{padding:20px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:19px}h2{margin:0;font-size:17px}small{color:#8B95A1;font-weight:600}
+button{border:0;border-radius:999px;background:#7C54C4;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;cursor:pointer}
+button:active{transform:scale(.97)}section{margin:12px 0;background:#fff;padding:18px 20px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.g img{width:100%;border-radius:10px;display:block;border:1px solid #eee}</style></head><body>
+<div class="top"><h1>오늘·내일 공구카드</h1><button onclick="getAll('')">전부 받기</button></div>
+<section><div class="hd"><h2>오늘 공구카드 <small>12/24(목)</small></h2><button onclick="getAll('today')">오늘 카드 받기</button></div>
+<div class="g"><a href="today.png?v=2026122423" download="오늘_공구카드_1.png" data-k="today"><img src="today.png?v=2026122423" alt="오늘 공구카드 1장" onerror="this.parentNode.style.display='none'"></a><a href="today-p2.png?v=2026122423" download="오늘_공구카드_2.png" data-k="today"><img src="today-p2.png?v=2026122423" alt="오늘 공구카드 2장" onerror="this.parentNode.style.display='none'"></a><a href="today-p3.png?v=2026122423" download="오늘_공구카드_3.png" data-k="today"><img src="today-p3.png?v=2026122423" alt="오늘 공구카드 3장" onerror="this.parentNode.style.display='none'"></a><a href="today-p4.png?v=2026122423" download="오늘_공구카드_4.png" data-k="today"><img src="today-p4.png?v=2026122423" alt="오늘 공구카드 4장" onerror="this.parentNode.style.display='none'"></a></div></section>
+<section><div class="hd"><h2>내일 공구카드 <small>12/25(금)</small></h2><button onclick="getAll('tomorrow')">내일 카드 받기</button></div>
+<div class="g"><a href="tomorrow.png?v=2026122423" download="내일_공구카드_1.png" data-k="tomorrow"><img src="tomorrow.png?v=2026122423" alt="내일 공구카드 1장" onerror="this.parentNode.style.display='none'"></a><a href="tomorrow-p2.png?v=2026122423" download="내일_공구카드_2.png" data-k="tomorrow"><img src="tomorrow-p2.png?v=2026122423" alt="내일 공구카드 2장" onerror="this.parentNode.style.display='none'"></a><a href="tomorrow-p3.png?v=2026122423" download="내일_공구카드_3.png" data-k="tomorrow"><img src="tomorrow-p3.png?v=2026122423" alt="내일 공구카드 3장" onerror="this.parentNode.style.display='none'"></a><a href="tomorrow-p4.png?v=2026122423" download="내일_공구카드_4.png" data-k="tomorrow"><img src="tomorrow-p4.png?v=2026122423" alt="내일 공구카드 4장" onerror="this.parentNode.style.display='none'"></a></div></section>
+<script>async function getAll(k){const a=[...document.querySelectorAll('a[data-k]')].filter(x=>(!k||x.dataset.k===k)&&x.style.display!=='none');
+for(const x of a){try{const b=await (await fetch(x.href)).blob();const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=x.getAttribute('download');document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}catch(e){window.open(x.href,'_blank')}await new Promise(r=>setTimeout(r,500));}}</script>
+</body></html>
