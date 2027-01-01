@@ -9079,6 +9079,7 @@ function markSheetShown(){ try{ localStorage.setItem('mc_sheet_day', _dstr()); }
 
 var _attPopLoginRet=/[?&](code|error)=/.test(location.search);
 function maybeAskAttendPop(){
+  return false;
   try{
     if(window.__attLink) return false;
     if(_attPopLoginRet || window.__kkoAutoRet || /[?&](code|error)=/.test(location.search)) return false;
